@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-28 05:20 America/Mexico_City",
-  "lastCheckedAt": "2026-11-28T10:50:24.623Z",
-  "lastStatus": "sin_cambios",
-  "lastMessage": "Sin menús nuevos",
+  "updatedAt": "2026-11-29 00:21 America/Mexico_City",
+  "lastCheckedAt": "2026-11-29T05:50:51.611Z",
+  "lastStatus": "ok",
+  "lastMessage": "Menú nuevo: domingo 29 de noviembre de 2026 (publicado la noche anterior).",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -986,6 +986,50 @@
           "yogurt",
           "café",
           "agua de sabor"
+        ]
+      }
+    },
+    {
+      "menuDate": "2026-11-29",
+      "fechaLabel": "Domingo 29 de noviembre de 2026",
+      "postUrl": "https://www.instagram.com/p/DgUCzNaxkcC/",
+      "desayuno": {
+        "horario": "08:00 – 09:30",
+        "items": [
+          "huevos motuleños",
+          "frijoles guisados",
+          "cereal",
+          "mantecadas",
+          "café",
+          "leche"
+        ]
+      },
+      "comida": {
+        "horario": "13:15 – 15:00",
+        "items": [
+          "birria de res",
+          "arroz blanco",
+          "cebolla",
+          "cilantro",
+          "chile picado",
+          "limón",
+          "frijoles de la olla",
+          "fruta",
+          "tortilla",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 19:30",
+        "items": [
+          "espagueti a la boloñesa",
+          "baguette",
+          "ensalada dulce de zanahoria",
+          "queso parmesano",
+          "chiles curados",
+          "fruta",
+          "café",
+          "té helado"
         ]
       }
     }
