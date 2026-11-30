@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-29 01:20 America/Mexico_City",
-  "lastCheckedAt": "2026-11-29T06:50:52.444Z",
-  "lastStatus": "sin_cambios",
-  "lastMessage": "Sin menús nuevos",
+  "updatedAt": "2026-11-30 01:21 America/Mexico_City",
+  "lastCheckedAt": "2026-11-30T06:51:03.962Z",
+  "lastStatus": "ok",
+  "lastMessage": "Menú nuevo del 30 de noviembre de 2026 guardado.",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -1030,6 +1030,52 @@
           "fruta",
           "café",
           "té helado"
+        ]
+      }
+    },
+    {
+      "menuDate": "2026-11-30",
+      "fechaLabel": "Lunes 30 de noviembre de 2026",
+      "postUrl": "https://www.instagram.com/p/DgWteRlB3Pu/",
+      "desayuno": {
+        "horario": "06:50 – 09:00",
+        "items": [
+          "croissants de jamón y queso",
+          "lechuga",
+          "tomate",
+          "aguacate",
+          "mayonesa",
+          "chiles en escabeche",
+          "frijoles refritos",
+          "yogur",
+          "obleas Coronado",
+          "café",
+          "té"
+        ]
+      },
+      "comida": {
+        "horario": "12:00 – 15:00",
+        "items": [
+          "cerdo en chile guajillo con nopales",
+          "arroz blanco",
+          "frijoles rancheros",
+          "fruta",
+          "tortilla",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 20:00",
+        "items": [
+          "fajitas de pollo estilo Chicago",
+          "pasta de codito",
+          "frijoles refritos",
+          "salsa roja",
+          "tortilla",
+          "cereal",
+          "fruta",
+          "café",
+          "leche"
         ]
       }
     }
