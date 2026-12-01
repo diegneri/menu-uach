@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-30 07:21 America/Mexico_City",
-  "lastCheckedAt": "2026-11-30T12:50:35.545Z",
-  "lastStatus": "sin_cambios",
-  "lastMessage": "Sin menús nuevos",
+  "updatedAt": "2026-12-01 00:20 America/Mexico_City",
+  "lastCheckedAt": "2026-12-01T05:50:21.541Z",
+  "lastStatus": "ok",
+  "lastMessage": "Menú nuevo guardado: martes 1 de diciembre de 2026.",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -1076,6 +1076,50 @@
           "fruta",
           "café",
           "leche"
+        ]
+      }
+    },
+    {
+      "menuDate": "2026-12-01",
+      "fechaLabel": "Martes 1 de diciembre de 2026",
+      "postUrl": "https://www.instagram.com/p/DgZNgREBEun/",
+      "desayuno": {
+        "horario": "06:50 – 09:00",
+        "items": [
+          "enjitomatadas de queso manchego",
+          "lechuga",
+          "queso",
+          "crema",
+          "frijoles refritos",
+          "cereal",
+          "fruta",
+          "café",
+          "leche"
+        ]
+      },
+      "comida": {
+        "horario": "12:00 – 15:00",
+        "items": [
+          "bistec de res en salsa verde con papas",
+          "arroz rojo",
+          "frijoles de la olla",
+          "cacahuates tipo hot nuts",
+          "tortilla",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 20:00",
+        "items": [
+          "carne al pastor con piña",
+          "tortilla",
+          "cilantro y cebolla",
+          "pepino rebanado",
+          "limón",
+          "salsa roja",
+          "plátanos con crema",
+          "té",
+          "agua de sabor"
         ]
       }
     }
