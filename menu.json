@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-01 01:20 America/Mexico_City",
-  "lastCheckedAt": "2026-12-01T06:50:36.599Z",
-  "lastStatus": "sin_cambios",
-  "lastMessage": "Sin menús nuevos",
+  "updatedAt": "2026-12-02 00:20 America/Mexico_City",
+  "lastCheckedAt": "2026-12-02T05:50:43.308Z",
+  "lastStatus": "ok",
+  "lastMessage": "Nuevo menú guardado: miércoles 2 de diciembre de 2026 (post 17998324866020533, publicado 2026-12-01 19:44:59).",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -1119,6 +1119,49 @@
           "salsa roja",
           "plátanos con crema",
           "té",
+          "agua de sabor"
+        ]
+      }
+    },
+    {
+      "menuDate": "2026-12-02",
+      "fechaLabel": "Miércoles 2 de diciembre de 2026",
+      "postUrl": "https://www.instagram.com/p/DgbnmgtBLks/",
+      "desayuno": {
+        "horario": "06:50 – 09:00",
+        "items": [
+          "carne molida con calabaza y queso Oaxaca",
+          "salsa roja de chipotle",
+          "frijoles machacados",
+          "tortilla",
+          "fruta",
+          "doraditas",
+          "café",
+          "té"
+        ]
+      },
+      "comida": {
+        "horario": "12:00 – 15:00",
+        "items": [
+          "pollo en mole rojo",
+          "arroz blanco con plátano",
+          "frijoles de la olla",
+          "fruta",
+          "tortilla",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 20:00",
+        "items": [
+          "hamburguesa de res",
+          "queso amarillo",
+          "cebolla, jitomate y lechuga",
+          "chiles jalapeños",
+          "sobres de mayonesa, cátsup y mostaza",
+          "fruta",
+          "papas fritas",
+          "café",
           "agua de sabor"
         ]
       }
