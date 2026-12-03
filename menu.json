@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-03 00:20 America/Mexico_City",
-  "lastCheckedAt": "2026-12-03T05:50:18.499Z",
-  "lastStatus": "sin_cambios",
-  "lastMessage": "Sin menús nuevos",
+  "updatedAt": "2026-12-03 05:20 America/Mexico_City",
+  "lastCheckedAt": "2026-12-03T10:50:34.397Z",
+  "lastStatus": "ok",
+  "lastMessage": "Menú nuevo guardado: jueves 03 de diciembre de 2026.",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -1163,6 +1163,51 @@
           "papas fritas",
           "café",
           "agua de sabor"
+        ]
+      }
+    },
+    {
+      "menuDate": "2026-12-03",
+      "fechaLabel": "Jueves 03 de diciembre de 2026",
+      "postUrl": "https://www.instagram.com/p/Dgej-NTRFKO/",
+      "desayuno": {
+        "horario": "06:50 – 09:00",
+        "items": [
+          "huevo con jamón",
+          "frijoles refritos",
+          "salsa roja",
+          "tortilla",
+          "yogurt",
+          "fruta",
+          "café",
+          "té"
+        ]
+      },
+      "comida": {
+        "horario": "12:00 – 15:00",
+        "items": [
+          "cochinita pibil",
+          "arroz rojo",
+          "ensalada de habanero",
+          "pepino rebanado",
+          "frijoles refritos",
+          "paleta",
+          "tortilla",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 20:00",
+        "items": [
+          "pambazo de longaniza con papa",
+          "lechuga",
+          "queso",
+          "crema",
+          "salsa verde",
+          "cereal",
+          "fruta",
+          "café",
+          "leche"
         ]
       }
     }
