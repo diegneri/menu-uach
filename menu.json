@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-05 00:21 America/Mexico_City",
- "lastCheckedAt": "2026-12-05T05:50:33.788Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-05 00:42 America/Mexico_City",
+ "lastCheckedAt": "2026-12-05T06:41:03.294Z",
+ "lastStatus": "ok",
+ "lastMessage": "Menú nuevo del sábado 5 de diciembre de 2026, completo con desayuno, comida y cena.",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1285,6 +1285,54 @@
     ]
    },
    "specialPostUrl": "https://www.instagram.com/p/DgfpiQeR6ur/"
+  },
+  {
+   "menuDate": "2026-12-05",
+   "fechaLabel": "Sábado 5 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/DgjpVkQMihy/",
+   "desayuno": {
+    "horario": "08:00 – 09:30",
+    "items": [
+     "pan francés",
+     "mermelada",
+     "totopos",
+     "frijoles refritos",
+     "yogurt",
+     "barritas",
+     "café",
+     "té"
+    ]
+   },
+   "comida": {
+    "horario": "13:15 – 15:00",
+    "items": [
+     "caldo de res con verduras",
+     "arroz rojo",
+     "cilantro",
+     "cebolla",
+     "limón",
+     "chile picado",
+     "frijoles guisados",
+     "fruta",
+     "tortilla",
+     "Mini Runners",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 19:30",
+    "items": [
+     "canelones de pollo",
+     "pasta de codito blanco",
+     "crema de chipotle",
+     "frijoles refritos",
+     "fruta",
+     "cereal",
+     "té",
+     "leche"
+    ]
+   },
+   "specialPostUrl": null
   }
  ]
 }
