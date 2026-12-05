@@ -338,7 +338,7 @@ function nowMeal(){
   const m = menus.find(x=>x.menuDate===selected); if(!m) return null;
   const now = new Date(new Date().toLocaleString('en-US',{timeZone:TZ}));
   const hh = now.getHours() + now.getMinutes()/60;
-  for(const k of ['desayuno','comida','cena']){ const [a,b]=mealRange(m[k]); if(hh>=a && hh<b) return k; }
+  for(const k of ['desayuno','comida','cena']){ if(!m[k]) continue; const [a,b]=mealRange(m[k]); if(hh>=a && hh<b) return k; }
   return null;
 }
 function section(cls, id, title, meal, key){
@@ -374,14 +374,16 @@ function render(){
   $('jumpBar').style.display = showJump ? 'flex' : 'none';
   $('shareMenuBtn').style.display = m ? 'inline-flex' : 'none';
   const cur = nowMeal();
-  ['desayuno','comida','cena'].forEach(k=>{ $('jb-'+k).classList.toggle('current', k===cur); });
+  ['desayuno','comida','cena'].forEach(k=>{ $('jb-'+k).classList.toggle('current', k===cur); $('jb-'+k).style.display = m[k] ? '' : 'none'; });
 }
 function setDay(dateStr){ selected = dateStr; render(); }
 function menuText(){
   const m = menus.find(x=>x.menuDate===selected);
   if(!m) return null;
-  const part = (t,meal)=>`${t} (${meal.horario} hrs):\n` + meal.items.map(i=>'- '+cap(i)).join('\n');
-  return `Menú del día — ${m.fechaLabel}\nUniversidad Autónoma Chapingo\n\n${part('Desayuno',m.desayuno)}\n\n${part('Comida',m.comida)}\n\n${part('Cena',m.cena)}`;
+  const part = (t,meal)=> meal ? `${t} (${meal.horario} hrs):\n` + meal.items.map(i=>'- '+cap(i)).join('\n') : '';
+  const parts = [part('Desayuno',m.desayuno),part('Comida',m.comida),part('Cena',m.cena)].filter(Boolean);
+  if(!parts.length) return null;
+  return `Menú del día — ${m.fechaLabel}\nUniversidad Autónoma Chapingo\n\n` + parts.join('\n\n');
 }
 async function shareText(title, text, url){
   if(navigator.share){
