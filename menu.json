@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-05 00:42 America/Mexico_City",
- "lastCheckedAt": "2026-12-05T06:41:03.294Z",
- "lastStatus": "ok",
- "lastMessage": "Menú nuevo del sábado 5 de diciembre de 2026, completo con desayuno, comida y cena.",
+ "updatedAt": "2026-12-05 01:21 America/Mexico_City",
+ "lastCheckedAt": "2026-12-05T06:50:32.459Z",
+ "lastStatus": "error",
+ "lastMessage": "La última revisión no terminó; se reintentará en la próxima revisión programada.",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
