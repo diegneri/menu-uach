@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-05 07:21 America/Mexico_City",
- "lastCheckedAt": "2026-12-05T12:50:45.423Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-06 01:21 America/Mexico_City",
+ "lastCheckedAt": "2026-12-06T06:51:13.361Z",
+ "lastStatus": "ok",
+ "lastMessage": "Nuevo menú del domingo 6 de diciembre de 2026, completo con desayuno, comida y cena.",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1329,6 +1329,51 @@
      "fruta",
      "cereal",
      "té",
+     "leche"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-06",
+   "fechaLabel": "Domingo 06 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/DgmJ-ZcRTDw/",
+   "desayuno": {
+    "horario": "08:00 – 09:30",
+    "items": [
+     "huevos a la mexicana",
+     "frijoles refritos",
+     "salsa roja",
+     "tortilla",
+     "pan dulce",
+     "fruta",
+     "café",
+     "licuado de vainilla"
+    ]
+   },
+   "comida": {
+    "horario": "13:15 – 15:00",
+    "items": [
+     "puerco a la minera",
+     "arroz blanco",
+     "frijoles de la olla",
+     "fruta",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 19:30",
+    "items": [
+     "volován hawaiano",
+     "espagueti rojo",
+     "salsa Valentina",
+     "catsup",
+     "frijoles refritos",
+     "totopos",
+     "cereal",
+     "fruta",
+     "café",
      "leche"
     ]
    },
