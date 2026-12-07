@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-06 08:20 America/Mexico_City",
- "lastCheckedAt": "2026-12-06T13:50:54.860Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-07 05:20 America/Mexico_City",
+ "lastCheckedAt": "2026-12-07T10:50:33.100Z",
+ "lastStatus": "ok",
+ "lastMessage": "Nuevo menú del lunes 7 de diciembre de 2026 guardado completo (desayuno, comida y cena).",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1375,6 +1375,50 @@
      "fruta",
      "café",
      "leche"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-07",
+   "fechaLabel": "Lunes 7 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/Dgo_lQKBSMi/",
+   "desayuno": {
+    "horario": "06:50 – 09:00",
+    "items": [
+     "chilaquiles verdes con pollo",
+     "frijoles molidos",
+     "queso",
+     "crema",
+     "baguette",
+     "fruta",
+     "café",
+     "té"
+    ]
+   },
+   "comida": {
+    "horario": "12:00 – 15:00",
+    "items": [
+     "albóndigas enchipotladas",
+     "arroz rojo",
+     "frijoles guisados",
+     "fruta",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 20:00",
+    "items": [
+     "sopa azteca con bistec",
+     "frijoles de la olla",
+     "queso",
+     "crema",
+     "aguacate",
+     "yogurt",
+     "granola",
+     "café",
+     "agua de sabor"
     ]
    },
    "specialPostUrl": null
