@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-08 01:20 America/Mexico_City",
- "lastCheckedAt": "2026-12-08T06:50:35.795Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-08 07:21 America/Mexico_City",
+ "lastCheckedAt": "2026-12-08T12:50:30.270Z",
+ "lastStatus": "ok",
+ "lastMessage": "Menú nuevo del martes 8 de diciembre de 2026, completo (desayuno, comida y cena).",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1417,6 +1417,56 @@
      "aguacate",
      "yogurt",
      "granola",
+     "café",
+     "agua de sabor"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-08",
+   "fechaLabel": "Martes 8 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/Dgr82heRbip/",
+   "desayuno": {
+    "horario": "06:50 – 09:00",
+    "items": [
+     "chicharrón en salsa verde con papas",
+     "frijoles de la olla",
+     "tortilla",
+     "mantecadas",
+     "yogurt",
+     "café con leche",
+     "té"
+    ]
+   },
+   "comida": {
+    "horario": "12:00 – 15:00",
+    "items": [
+     "discada",
+     "arroz blanco",
+     "ensalada de nopales",
+     "cilantro",
+     "cebolla",
+     "guacamole",
+     "limón",
+     "frijoles refritos",
+     "malangas",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 20:00",
+    "items": [
+     "pozole verde",
+     "lechuga",
+     "rábano",
+     "limón",
+     "crema",
+     "chile piquín en polvo",
+     "frijoles refritos",
+     "tostada",
+     "gelatina",
      "café",
      "agua de sabor"
     ]
