@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-08 08:20 America/Mexico_City",
- "lastCheckedAt": "2026-12-08T13:50:30.879Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-09 05:20 America/Mexico_City",
+ "lastCheckedAt": "2026-12-09T10:50:48.755Z",
+ "lastStatus": "ok",
+ "lastMessage": "Menú nuevo del miércoles 9 de diciembre de 2026, completo con desayuno, comida y cena.",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1469,6 +1469,53 @@
      "gelatina",
      "café",
      "agua de sabor"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-09",
+   "fechaLabel": "Miércoles 9 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/DguKiatRfLT/",
+   "desayuno": {
+    "horario": "06:50 – 09:00",
+    "items": [
+     "huevo con chorizo",
+     "frijoles refritos",
+     "salsa roja",
+     "tortilla",
+     "fruta",
+     "cereal",
+     "té",
+     "leche"
+    ]
+   },
+   "comida": {
+    "horario": "12:00 – 15:00",
+    "items": [
+     "ceviche de pescado",
+     "arroz rojo",
+     "caldo de camarón",
+     "aguacate",
+     "salsa valentina",
+     "limón",
+     "paleta de hielo",
+     "tostada",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 20:00",
+    "items": [
+     "enchiladas rojas con pollo",
+     "frijoles refritos",
+     "queso",
+     "crema",
+     "lechuga",
+     "fruta",
+     "Rocko",
+     "café",
+     "té"
     ]
    },
    "specialPostUrl": null
