@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-09 07:21 America/Mexico_City",
- "lastCheckedAt": "2026-12-09T12:50:26.860Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-10 00:20 America/Mexico_City",
+ "lastCheckedAt": "2026-12-10T05:50:31.518Z",
+ "lastStatus": "ok",
+ "lastMessage": "Menú nuevo: jueves 10 de diciembre de 2026 (publicado la noche anterior). Las demás publicaciones recientes eran menús ya guardados completos, avisos o encuestas; no había comidas especiales pendientes.",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1516,6 +1516,50 @@
      "Rocko",
      "café",
      "té"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-10",
+   "fechaLabel": "Jueves 10 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/DgwbbZjBiAp/",
+   "desayuno": {
+    "horario": "06:50 – 09:00",
+    "items": [
+     "hot cakes integrales",
+     "frijoles refritos",
+     "totopos",
+     "miel maple",
+     "yogurt",
+     "fruta",
+     "malteada de chocolate",
+     "té"
+    ]
+   },
+   "comida": {
+    "horario": "12:00 – 15:00",
+    "items": [
+     "cerdo en mole verde con calabacitas",
+     "arroz blanco",
+     "frijoles guisados",
+     "Pringles",
+     "fruta",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 20:00",
+    "items": [
+     "lasaña de carne molida",
+     "baguette",
+     "frijoles refritos",
+     "chiles curados",
+     "ensalada de lechuga y jitomate",
+     "plátanos con crema",
+     "café",
+     "agua de sabor"
     ]
    },
    "specialPostUrl": null
