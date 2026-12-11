@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-10 01:20 America/Mexico_City",
- "lastCheckedAt": "2026-12-10T06:50:51.829Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-11 05:20 America/Mexico_City",
+ "lastCheckedAt": "2026-12-11T10:50:28.317Z",
+ "lastStatus": "ok",
+ "lastMessage": "Se guardaron 1 menú(s).",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1560,6 +1560,47 @@
      "plátanos con crema",
      "café",
      "agua de sabor"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-11",
+   "fechaLabel": "Viernes 11 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/DgzQr_kRUwk/",
+   "desayuno": {
+    "horario": "06:50 – 09:00",
+    "items": [
+     "chilorio estilo Sinaloa",
+     "frijoles",
+     "tortillas",
+     "pan dulce",
+     "café con leche y té"
+    ]
+   },
+   "comida": {
+    "horario": "12:00 – 15:00",
+    "items": [
+     "entomatado de res",
+     "arroz rojo",
+     "frijoles de olla",
+     "fruta en almíbar",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 20:00",
+    "items": [
+     "chilaquiles verdes con pollo",
+     "baguette",
+     "crema",
+     "queso",
+     "frijoles refritos",
+     "cereal",
+     "mezcla de dulces",
+     "café",
+     "leche"
     ]
    },
    "specialPostUrl": null
