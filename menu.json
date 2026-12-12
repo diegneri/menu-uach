@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-12 00:20 America/Mexico_City",
- "lastCheckedAt": "2026-12-12T05:50:07.025Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-12 01:20 America/Mexico_City",
+ "lastCheckedAt": "2026-12-12T06:50:49.427Z",
+ "lastStatus": "ok",
+ "lastMessage": "Menú nuevo: 2026-12-12 (completo)",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1601,6 +1601,53 @@
      "mezcla de dulces",
      "café",
      "leche"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-12",
+   "fechaLabel": "Sábado 12 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/Dg1p8ZORTvV/",
+   "desayuno": {
+    "horario": "08:00 – 09:30",
+    "items": [
+     "huevo con papa",
+     "salsa roja",
+     "frijoles refritos",
+     "tortilla",
+     "yogurt",
+     "fruta",
+     "café",
+     "té"
+    ]
+   },
+   "comida": {
+    "horario": "13:15 – 15:00",
+    "items": [
+     "cerdo con calabacita a la mexicana",
+     "arroz blanco",
+     "frijoles guisados",
+     "crema",
+     "queso",
+     "fruta",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 19:30",
+    "items": [
+     "hot dog",
+     "espagueti rojo",
+     "jitomate",
+     "cebolla",
+     "chiles en vinagre picados",
+     "mayonesa",
+     "cátsup",
+     "papas fritas",
+     "café",
+     "agua de sabor"
     ]
    },
    "specialPostUrl": null
