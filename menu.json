@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-13 01:20 America/Mexico_City",
- "lastCheckedAt": "2026-12-13T06:50:34.744Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-13 05:20 America/Mexico_City",
+ "lastCheckedAt": "2026-12-13T10:50:31.642Z",
+ "lastStatus": "ok",
+ "lastMessage": "Menú nuevo del 2026-12-13 guardado completo.",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1647,6 +1647,52 @@
      "cátsup",
      "papas fritas",
      "café",
+     "agua de sabor"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-13",
+   "fechaLabel": "Domingo 13 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/Dg4kWPzxbui/",
+   "desayuno": {
+    "horario": "08:00 – 09:30",
+    "items": [
+     "molletes de jamón con queso",
+     "aguacate",
+     "pico de gallo",
+     "fruta",
+     "cereal",
+     "té",
+     "leche"
+    ]
+   },
+   "comida": {
+    "horario": "13:15 – 15:00",
+    "items": [
+     "bistec en salsa de pasilla con nopales",
+     "arroz rojo",
+     "frijoles guisados",
+     "ensalada de lechuga y jitomate",
+     "dulce Lucas Muecas",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 19:30",
+    "items": [
+     "suadero con rajas",
+     "tortilla",
+     "cebolla",
+     "cilantro",
+     "limón",
+     "pepino en rodajas",
+     "frijoles rancheros",
+     "salsa roja",
+     "yogurt",
+     "té",
      "agua de sabor"
     ]
    },
