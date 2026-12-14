@@ -504,11 +504,11 @@ $('codeUpdateBtn').onclick = doCodeUpdate;
 function fmtChecked(iso){ return cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(iso))); }
 function fmt12(h,m){ const hh=h%12||12; return hh + ':' + String(m).padStart(2,'0') + ' ' + (h<12?'AM':'PM'); }
 function nextCheck(){
-  const slots=[[4,50],[6,50],[7,50],[11,50],[23,50]];
+  const slots=[[0,50],[4,50],[6,50],[7,50],[11,50],[23,50]];
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
   const now=(+parts.find(p=>p.type==='hour').value)*60 + (+parts.find(p=>p.type==='minute').value);
   for(const [sh,sm] of slots){ if(sh*60+sm>now) return 'hoy a las ' + fmt12(sh,sm); }
-  return 'mañana a las ' + fmt12(4,50);
+  return 'mañana a las ' + fmt12(0,50);
 }
 async function doCodeUpdate(){
   const msg = $('codeMsg'); msg.textContent = 'Revisando si hay un menú nuevo…';
