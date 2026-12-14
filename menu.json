@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-13 12:20 America/Mexico_City",
- "lastCheckedAt": "2026-12-13T17:50:36.928Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-14 01:16 America/Mexico_City",
+ "lastCheckedAt": "2026-12-14T07:16:14.224Z",
+ "lastStatus": "ok",
+ "lastMessage": "Menú nuevo guardado: lunes 14 de diciembre de 2026 (desayuno, comida y cena).",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1693,6 +1693,52 @@
      "salsa roja",
      "yogurt",
      "té",
+     "agua de sabor"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-14",
+   "fechaLabel": "Lunes 14 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/Dg61PhjBwZE/",
+   "desayuno": {
+    "horario": "06:50 – 09:00",
+    "items": [
+     "sopes de carne molida",
+     "salsa roja",
+     "lechuga",
+     "queso",
+     "crema",
+     "frijoles refritos",
+     "yogurt",
+     "canelitas",
+     "café",
+     "té"
+    ]
+   },
+   "comida": {
+    "horario": "12:00 – 15:00",
+    "items": [
+     "pollo en rajas estilo sonora",
+     "arroz rojo",
+     "ensalada de lechuga, betabel y zanahoria",
+     "frijoles guisados",
+     "Pulparindo",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 20:00",
+    "items": [
+     "fajitas de res con verduras gratinadas",
+     "tortilla",
+     "salsa roja",
+     "frijoles refritos",
+     "barritas",
+     "fruta",
+     "café",
      "agua de sabor"
     ]
    },
