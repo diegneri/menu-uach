@@ -2236,6 +2236,39 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   });
   btn.onclick=()=>openSheet('savedSheet');
 })();
+
+/* restablecer horario / tareas / clases desde Configuración */
+(function(){
+  const bb=document.querySelector('.backup-btns'); if(!bb) return;
+  function confirmReset(title,text,fn){
+    const dlg=document.createElement('div'); dlg.className='confirm-backdrop';
+    const card=document.createElement('div'); card.className='confirm-card';
+    const t=document.createElement('p'); t.className='confirm-title'; t.textContent=title;
+    const tx=document.createElement('p'); tx.className='confirm-text'; tx.textContent=text;
+    card.appendChild(t); card.appendChild(tx);
+    const mk=(label,cls,f)=>{ const b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=label;
+      b.onclick=()=>{ dlg.remove(); f(); }; card.appendChild(b); };
+    mk('Sí, restablecer','confirm-btn danger',fn);
+    mk('Cancelar','confirm-btn',()=>{});
+    dlg.appendChild(card); document.body.appendChild(dlg);
+  }
+  const wrap=document.createElement('div');
+  wrap.style.display='flex'; wrap.style.flexDirection='column'; wrap.style.gap='10px'; wrap.style.marginTop='14px';
+  const mkBtn=(label,title,text,fn)=>{
+    const b=document.createElement('button'); b.type='button'; b.className='btn-surface';
+    b.style.color='#C62828'; b.style.borderColor='color-mix(in srgb,#C62828 45%,transparent)';
+    b.style.justifyContent='center'; b.textContent=label;
+    b.onclick=()=>confirmReset(title,text,fn);
+    wrap.appendChild(b);
+  };
+  mkBtn('Restablecer horario','¿Restablecer el horario?','Se borran todas tus clases del horario semanal. Tus materias, profesores, tareas y eventos se quedan.',
+    ()=>{ hor.classes=[]; saveHor(); renderHorario(); });
+  mkBtn('Restablecer tareas','¿Restablecer las tareas?','Se borran todas tus tareas, pendientes y completadas. Lo demás se queda como está.',
+    ()=>{ hor.tasks=[]; saveHor(); renderHorario(); });
+  mkBtn('Restablecer clases','¿Restablecer las clases?','Se borran todas tus materias y profesores. Las clases del horario se quedan, pero sin materia ni profesor ligados.',
+    ()=>{ hor.subjects={}; hor.professors=[]; saveHor(); renderHorario(); });
+  bb.parentNode.insertBefore(wrap,bb.nextSibling);
+})();
 </script>
 </body>
 </html>
