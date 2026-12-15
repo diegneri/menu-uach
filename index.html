@@ -2174,6 +2174,68 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   btn.onclick=()=>{ openSheet('avisosSheet'); render(); load().then(render); };
   load();
 })();
+
+/* horarios guardados */
+(function(){
+  const view=$('viewHorario'); if(!view) return;
+  const cfg=view.querySelector('.cfg-open'); if(!cfg) return;
+  const btn=document.createElement('button');
+  btn.type='button'; btn.className='btn-surface'; btn.style.marginLeft='10px';
+  btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Horarios guardados';
+  cfg.parentNode.insertBefore(btn,cfg.nextSibling);
+  const BIO='Biología y Taxonomía de la Maleza', OLE='Olericultura', EST='Estados Inmaduros de los Insectos', BAC='Bacteriología Agrícola', OPT='Optativas';
+  const DOM='Dr. José Alfredo Domínguez Valenzuela', CAS='Dr. Rogelio Castro Brindis', RES='Dr. Benito Reséndiz García', HER='Dr. Camilo Hernández Juárez';
+  const PRESETS=[{
+    name:'Parasitología 6º4',
+    desc:'Sexto Cuatro · Primer semestre 2026-2027 · 16 clases con profesores y aulas',
+    subjects:{[BIO]:{color:'#9AA800',professor:DOM},[OLE]:{color:'#00A3B4',professor:CAS},[EST]:{color:'#F07D00',professor:RES},[BAC]:{color:'#757575',professor:HER},[OPT]:{color:'#7C3AED',professor:''}},
+    professors:[{name:DOM,subjects:[BIO],contact:''},{name:CAS,subjects:[OLE],contact:''},{name:RES,subjects:[EST],contact:''},{name:HER,subjects:[BAC],contact:''}],
+    classes:[
+      [1,'09:30','11:00',BIO,'Teoría','AU 10',DOM],[1,'11:00','12:30',OLE,'Teoría','AU 4',CAS],[1,'15:00','16:30',EST,'Teoría','AU 1',RES],
+      [2,'08:00','09:30',EST,'Práctica','LAB ENTO',RES],[2,'09:30','11:00',BIO,'Teoría','AU 4',DOM],[2,'11:30','13:00',BAC,'Teoría','AU 2',HER],[2,'14:00','17:30',BAC,'Práctica','LAB FITOBAC CAT',HER],[2,'18:00','20:00',OPT,'Optativa','',''],
+      [3,'08:00','09:30',OLE,'Teoría','AU 4',CAS],[3,'09:30','11:00',EST,'Teoría','AU 1',RES],[3,'11:00','13:30',BIO,'Práctica','CAM PARA',DOM],
+      [4,'09:30','11:30',EST,'Práctica','LAB ENTO',RES],[4,'11:30','13:00',BAC,'Teoría','AU 3',HER],[4,'14:00','17:30',BAC,'Práctica','LAB FITOBAC CAT',HER],[4,'18:00','20:00',OPT,'Optativa','',''],
+      [5,'08:00','11:00',OLE,'Práctica','CAM FITOTECNIA',CAS]
+    ]
+  }];
+  const sheet=document.createElement('div'); sheet.className='sheet'; sheet.id='savedSheet';
+  const head=document.createElement('div'); head.className='sheet-head';
+  const h3=document.createElement('h3'); h3.className='plain'; h3.textContent='Horarios guardados';
+  const x=document.createElement('button'); x.className='x'; x.setAttribute('aria-label','Cerrar');
+  x.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  x.onclick=()=>closeSheets();
+  head.appendChild(h3); head.appendChild(x); sheet.appendChild(head);
+  const body=document.createElement('div'); sheet.appendChild(body);
+  document.body.appendChild(sheet);
+  function applyPreset(p){
+    hor.classes=p.classes.map(c=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),day:c[0],start:c[1],end:c[2],subject:c[3],type:c[4],room:c[5],professor:c[6]}));
+    hor.subjects=JSON.parse(JSON.stringify(p.subjects));
+    hor.professors=JSON.parse(JSON.stringify(p.professors));
+    saveHor(); closeSheets(); renderHorario();
+  }
+  function confirmApply(p){
+    const dlg=document.createElement('div'); dlg.className='confirm-backdrop';
+    const card=document.createElement('div'); card.className='confirm-card';
+    const t=document.createElement('p'); t.className='confirm-title'; t.textContent='¿Aplicar «'+p.name+'»?';
+    const tx=document.createElement('p'); tx.className='confirm-text';
+    tx.textContent='Reemplaza tus clases, materias y profesores actuales. Tus tareas y eventos se quedan como están.';
+    card.appendChild(t); card.appendChild(tx);
+    const mk=(label,cls,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=label;
+      b.onclick=()=>{ dlg.remove(); fn(); }; card.appendChild(b); };
+    mk('Aplicar horario','confirm-btn primary',()=>applyPreset(p));
+    mk('Cancelar','confirm-btn',()=>{});
+    dlg.appendChild(card); document.body.appendChild(dlg);
+  }
+  PRESETS.forEach(p=>{
+    const card=el('div','aviso-card');
+    card.appendChild(el('p','aviso-title',p.name));
+    card.appendChild(el('p','aviso-text',p.desc));
+    const b=document.createElement('button'); b.type='button'; b.className='btn-accent-soft'; b.textContent='Usar este horario';
+    b.onclick=()=>confirmApply(p);
+    card.appendChild(b); body.appendChild(card);
+  });
+  btn.onclick=()=>openSheet('savedSheet');
+})();
 </script>
 </body>
 </html>
