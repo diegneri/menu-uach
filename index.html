@@ -2103,7 +2103,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   function guardClose(e){
     if(dirty()){ e.preventDefault(); e.stopPropagation(); dlg.hidden=false; }
   }
-  fs.querySelector('[data-close]').addEventListener('click',guardClose,true);
+  const xBtn=fs.querySelector('[data-close]'); if(xBtn) xBtn.addEventListener('click',guardClose,true);
   $('overlay').addEventListener('click',guardClose,true);
 })();
 </script>
