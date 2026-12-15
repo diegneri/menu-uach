@@ -307,6 +307,15 @@
   .qr-box img{width:190px;height:190px;border-radius:16px;border:1px solid var(--border)}
   .hor-tabs{display:flex}
   .hor-tabs button{flex:1;min-width:0;white-space:nowrap;padding-left:4px;padding-right:4px;font-size:14.5px}
+  .btn-accent-soft{display:inline-flex;align-items:center;gap:8px;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);border-radius:999px;padding:12px 20px;font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer}
+  .btn-surface{display:inline-flex;align-items:center;gap:8px;background:var(--surface);color:var(--accent);border:1px solid var(--border);border-radius:999px;padding:12px 20px;font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer}
+  .c-tag{border:1px solid color-mix(in srgb, var(--accent) 35%, transparent)}
+  .cal-box{border:1px solid var(--border);border-radius:24px;padding:16px 14px 14px;margin-top:18px;background:var(--surface)}
+  .cal-month{text-align:center;font-size:21px;font-weight:700;margin:0 0 12px}
+  .cal-box .month-nav{margin-top:0;justify-content:center}
+  .cal-box .esc-grid{margin-top:14px}
+  .f-field input[type="date"]{-webkit-appearance:none;appearance:none;text-align:left;min-width:0;max-width:100%}
+  .en-curso{display:inline-block;color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 9px;border-radius:999px;margin-left:10px;vertical-align:2px}
 </style>
 </head>
 <body>
@@ -360,14 +369,17 @@
 <main id="viewCalendario" class="view" hidden>
   <h1>Calendario escolar</h1>
   <p class="view-sub">Calendario Académico 2026-2027</p>
-  <div class="month-nav">
+  <div class="cal-box">
+    <h2 id="calMonthTitle" class="cal-month"></h2>
+    <div class="month-nav">
     <button class="cal-btn" id="calPrev" aria-label="Mes anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-    <h2 id="calMonthTitle"></h2>
     <button class="today-btn" id="calToday">Hoy</button>
     <button class="cal-btn" id="calAddEvent" aria-label="Agregar evento"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="cal-btn" id="calNext" aria-label="Mes siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
   </div>
-  <div class="esc-grid" id="escGrid"></div>
+    </div>
+    <div class="esc-grid" id="escGrid"></div>
+  </div>
   <div id="calCard"></div>
   <p class="sec-title" style="margin-top:28px">Indicaciones</p>
   <div class="legend" id="calLegend"></div>
@@ -387,8 +399,7 @@
   <div class="tabs hor-tabs" id="horTabs">
     <button data-htab="horario" class="active">Horario</button>
     <button data-htab="tareas">Tareas</button>
-    <button data-htab="materias">Materias</button>
-    <button data-htab="profesores">Profesores</button>
+    <button data-htab="clases">Clases</button>
   </div>
   <div id="htab-horario">
     <div class="day-tabs" id="dayTabs"></div>
@@ -397,11 +408,11 @@
   <div id="htab-tareas" style="display:none">
     <div id="taskBody" style="margin-top:16px"></div>
   </div>
-  <div id="htab-materias" style="display:none">
+  <div id="htab-clases" style="display:none">
+    <p class="sec-title">Materias</p>
     <div id="subjBody"></div>
-  </div>
-  <div id="htab-profesores" style="display:none">
-    <div id="profBody" style="margin-top:16px"></div>
+    <p class="sec-title" style="margin-top:28px">Profesores</p>
+    <div id="profBody"></div>
   </div>
   <p class="cal-foot">Tu horario se guarda solo en este dispositivo. En Configuración → Ajustes puedes exportar un respaldo y restaurarlo cuando quieras.</p>
   <div class="foot-btns">
@@ -1054,7 +1065,7 @@ function renderCalendario(){
       li.appendChild(el('span',null,c.label));
       legend.appendChild(li);
     });
-    [['Entrega de tarea (tuya)', TASK_COLOR],['Evento personal (tuyo)', EVENT_COLOR]].forEach(([labelText,color])=>{
+    [['Entrega de tarea', TASK_COLOR],['Evento personal', EVENT_COLOR]].forEach(([labelText,color])=>{
       const li = el('div','li');
       const sw = el('span','sw'); sw.style.background = color; sw.style.borderRadius='999px';
       li.appendChild(sw);
@@ -1407,12 +1418,19 @@ function classCard(c){
   card.style.borderLeftColor = subjectColor(c.subject);
   const nowD = new Date(new Date().toLocaleString('en-US',{timeZone:TZ}));
   const nowHM = String(nowD.getHours()).padStart(2,'0') + ':' + String(nowD.getMinutes()).padStart(2,'0');
-  if(c.day===calDow(todayStr(0)) && nowHM>=c.start && nowHM<c.end){
+  const enCurso = c.day===calDow(todayStr(0)) && nowHM>=c.start && nowHM<c.end;
+  if(enCurso){
     card.style.background = 'color-mix(in srgb, ' + subjectColor(c.subject) + ' 14%, var(--surface))';
     card.style.borderColor = subjectColor(c.subject);
     card.style.borderLeftWidth = '8px';
   }
-  card.appendChild(el('div','c-time', fmtHora(c.start) + ' – ' + fmtHora(c.end) + ' hrs'));
+  const timeLine = el('div','c-time', fmtHora(c.start) + ' – ' + fmtHora(c.end) + ' hrs');
+  if(enCurso){
+    const tag = el('span','en-curso','En curso');
+    tag.style.background = subjectColor(c.subject);
+    timeLine.appendChild(tag);
+  }
+  card.appendChild(timeLine);
   card.appendChild(el('div','c-subj', c.subject));
   const meta = el('div','c-meta');
   meta.appendChild(el('span','c-tag', c.type));
@@ -1594,7 +1612,7 @@ function renderHorario(){
   $('horCycle').textContent = hor.header.cycle || '';
   $('horCycle').style.display = hor.header.cycle ? '' : 'none';
   document.querySelectorAll('#horTabs button').forEach(b=>b.classList.toggle('active', b.dataset.htab===horTab));
-  ['horario','tareas','materias','profesores'].forEach(t=>$('htab-'+t).style.display = t===horTab ? 'block' : 'none');
+  ['horario','tareas','clases'].forEach(t=>$('htab-'+t).style.display = t===horTab ? 'block' : 'none');
   refreshDatalists();
   renderDayTabs();
   renderHorarioBody();
