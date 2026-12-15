@@ -324,6 +324,12 @@
   .confirm-btn{display:block;width:100%;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:13px;font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer;margin-top:10px}
   .confirm-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   .confirm-btn.danger{color:#C62828;border-color:color-mix(in srgb,#C62828 45%,transparent)}
+  .avisos-btn{display:block;width:100%;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);border-radius:999px;padding:14px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;margin:18px 0 14px}
+  .aviso-card{border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:14px;background:var(--surface)}
+  .aviso-title{font-size:17px;font-weight:700;margin:0 0 4px}
+  .aviso-date{font-size:13px;color:var(--dim);margin:0 0 10px}
+  .aviso-text{font-size:15px;line-height:1.55;margin:0 0 8px}
+  .aviso-link{display:inline-block;margin-top:6px;color:var(--accent);font-weight:600;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -917,7 +923,9 @@ function renderCalCard(){
     st.cats.forEach(c=>row.appendChild(catChip(c)));
     card.appendChild(row);
   } else if(!st.weekend && st.inSem){
-    card.appendChild(el('div','b-sub','Sin actividad especial registrada en el calendario.'));
+    let propias = 0;
+    try{ if(typeof hor!=='undefined') propias = (hor.tasks||[]).filter(t=>t.due===ds).length + (hor.events||[]).filter(e=>e.date===ds).length; }catch(e){}
+    if(!propias) card.appendChild(el('div','b-sub','Sin actividad especial registrada en el calendario.'));
   }
   try{
     if(typeof hor!=='undefined'){
@@ -1817,7 +1825,6 @@ function setGroup(tab, title, nodes){
     if(title) fuentes.appendChild(title);
     setGroup(fuentes,'Páginas oficiales',[links]);
     const acerca = setGroup(fuentes,'Acerca de',rest);
-    acerca.appendChild(el('p','desc','Menú del día, Mi horario y Calendario escolar de la Universidad Autónoma Chapingo. Proyecto independiente, sin fines de lucro y sin afiliación oficial con la universidad.'));
     acerca.appendChild(el('p','desc','Versión 1.0'));
   }
 })();
@@ -2105,6 +2112,67 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   }
   const xBtn=fs.querySelector('[data-close]'); if(xBtn) xBtn.addEventListener('click',guardClose,true);
   $('overlay').addEventListener('click',guardClose,true);
+})();
+
+/* avisos de la comisión debajo del menú */
+(function(){
+  const upd=$('updated'); if(!upd || !upd.parentNode) return;
+  const btn=document.createElement('button');
+  btn.type='button'; btn.className='avisos-btn'; btn.id='avisosBtn';
+  btn.textContent='Avisos';
+  upd.parentNode.insertBefore(btn,upd);
+  const sheet=document.createElement('div');
+  sheet.className='sheet'; sheet.id='avisosSheet';
+  const head=document.createElement('div'); head.className='sheet-head';
+  const h3=document.createElement('h3'); h3.className='plain'; h3.textContent='Avisos de la comisión';
+  const x=document.createElement('button'); x.className='x'; x.setAttribute('aria-label','Cerrar');
+  x.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  x.onclick=()=>closeSheets();
+  head.appendChild(h3); head.appendChild(x); sheet.appendChild(head);
+  const body=document.createElement('div'); body.id='avisosBody'; sheet.appendChild(body);
+  document.body.appendChild(sheet);
+  let cache=null;
+  function vigentes(list){
+    const hoy=todayStr(0);
+    return (list||[]).filter(a=>{
+      if(a.vigenteHasta) return a.vigenteHasta>=hoy;
+      if(!a.publicado) return false;
+      const d=new Date(a.publicado+'T12:00:00'); d.setDate(d.getDate()+7);
+      return d.toISOString().slice(0,10)>=hoy;
+    });
+  }
+  function render(){
+    body.innerHTML='';
+    const list=vigentes(cache);
+    if(!list.length){
+      body.appendChild(el('p','desc','No hay avisos vigentes de la comisión por ahora. Cuando publiquen uno en Instagram, aparecerá aquí.'));
+      return;
+    }
+    list.forEach(a=>{
+      const card=el('div','aviso-card');
+      card.appendChild(el('p','aviso-title',a.titulo||'Aviso'));
+      if(a.publicado){
+        const f=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long',year:'numeric'}).format(new Date(a.publicado+'T12:00:00'));
+        card.appendChild(el('p','aviso-date','Publicado el '+f+(a.vigenteHasta?' · vigente hasta el '+new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'long'}).format(new Date(a.vigenteHasta+'T12:00:00')):'')));
+      }
+      String(a.texto||'').split('\n').forEach(line=>{ if(line.trim()) card.appendChild(el('p','aviso-text',line)); });
+      if(a.url){
+        const link=document.createElement('a');
+        link.className='aviso-link'; link.href=a.url; link.target='_blank'; link.rel='noopener';
+        link.textContent='Ver la publicación en Instagram';
+        card.appendChild(link);
+      }
+      body.appendChild(card);
+    });
+  }
+  function load(){
+    return fetch('avisos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{avisos:[]})
+      .then(j=>{ cache=j.avisos||[]; const n=vigentes(cache).length;
+        btn.textContent='Avisos'+(n?' ('+n+')':''); })
+      .catch(()=>{ cache=[]; });
+  }
+  btn.onclick=()=>{ openSheet('avisosSheet'); render(); load().then(render); };
+  load();
 })();
 </script>
 </body>
