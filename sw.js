@@ -24,7 +24,7 @@ self.addEventListener('fetch', event => {
   const networkFirst = url.pathname.endsWith('menu.json') || event.request.mode === 'navigate';
   if (networkFirst) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, {cache:'no-cache'})
         .then(response => {
           const copy = response.clone();
           caches.open(CACHE).then(cache => cache.put(event.request, copy));
