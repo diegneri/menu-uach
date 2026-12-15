@@ -1234,7 +1234,7 @@ function classForm(existing, presetDay){
   openForm({
     title: existing ? 'Editar clase' : 'Agregar clase',
     fields:[
-      {id:'subject', label:'Materia', type:'text', value:c.subject, list:'dlMaterias', placeholder:'Ej. Parasitología agrícola', maxLength:80},
+      {id:'subject', label:'Materia', type:'text', value:c.subject, list:'dlMaterias', placeholder:'Ej. Matemáticas', maxLength:80},
       {id:'color', label:'Color de la materia', type:'color', value: c.subject ? subjectColor(c.subject) : HOR_PALETTE[Object.keys(hor.subjects).length % HOR_PALETTE.length]},
       {id:'professor', label:'Profesor', type:'text', value:c.professor, list:'dlProfesores', placeholder:'Nombre del profesor', maxLength:80},
       {id:'day', label:'Día', type:'select', value:String(c.day), options:HOR_DAYS.map((d,i)=>({value:String(i+1), label:d}))},
