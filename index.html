@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -270,6 +270,24 @@
   .backup-btns button{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 
   .color-pick{flex:none}
+  .color-btn{position:relative;display:flex;align-items:center;gap:14px;border:1px solid var(--border);background:var(--surface);border-radius:18px;padding:12px 16px;cursor:pointer;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .color-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .color-ring{height:46px;width:46px;flex:none;border-radius:999px;padding:3px;background:conic-gradient(#f43f5e,#f59e0b,#84cc16,#06b6d4,#3b82f6,#a855f7,#f43f5e);display:flex}
+  .color-dot{flex:1;border-radius:999px;border:2px solid var(--surface);background:#1E4F8A}
+  .color-btn-text{flex:1;display:flex;flex-direction:column;gap:1px;color:var(--text)}
+  .color-btn-text b{font-size:16px}
+  .color-btn-text small{font-size:13px;color:var(--dim);text-transform:uppercase}
+  .set-group{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 16px 16px;margin-top:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .set-group .sec-label{margin:14px 0 8px}
+  .esc-day.today{box-shadow:inset 0 0 0 3px var(--accent);font-weight:700}
+  .esc-day .hoy-tag{position:absolute;left:50%;transform:translateX(-50%);bottom:3px;background:var(--accent);color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.06em;padding:1px 6px;border-radius:999px;line-height:1.5}
+  .esc-day{position:relative}
+  .hoy-chip{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px;vertical-align:2px;margin-right:8px}
+  .guide-art{background:var(--accent-soft);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;justify-content:center;margin:14px 0}
+  .browser-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .browser-chips button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 15px;font-family:inherit;font-size:14.5px;cursor:pointer}
+  .browser-chips button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .guide-note{background:var(--accent-soft);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:14px}
 </style>
 </head>
 <body>
@@ -339,7 +357,7 @@
   <div class="act-table" id="actPosgrado"></div>
   <p class="cal-foot">Transcrito del Calendario Académico 2026-2027 de la Dirección General Académica, aprobado por el HCU en su sesión ordinaria del 1 de junio de 2026, acuerdo 1278-3.</p>
   <div class="foot-btns">
-    <button class="btn-surface cfg-open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Configuración</button>
+    <button class="btn-surface cfg-open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button>
   </div>
 </main>
 
@@ -363,7 +381,7 @@
   </div>
   <p class="cal-foot">Tu horario se guarda solo en este dispositivo. En Configuración → Ajustes puedes exportar un respaldo y restaurarlo cuando quieras.</p>
   <div class="foot-btns">
-    <button class="btn-surface cfg-open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>Configuración</button>
+    <button class="btn-surface cfg-open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuración</button>
   </div>
 </main>
 
@@ -412,12 +430,15 @@
       <button data-theme="auto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg> Sistema</button>
     </div>
     <p class="sec-label">Elige un color</p>
-    <div class="chips" id="swatches"></div>
-
-    <div class="toggle-row" style="margin-top:8px">
-      <div><div class="lbl">Color personalizado</div><div class="desc">Elige cualquier color para la página, no solo los de arriba.</div></div>
-      <label class="color-pick" id="accentPick"><input type="color" id="accentColor" aria-label="Color personalizado"></label>
-    </div>
+    <div class="chips" id="swatches"></div><p class="sec-label">Elige un color</p>
+    <label class="color-btn" id="accentPick">
+      <span class="color-ring"><span class="color-dot" id="accentDot"></span></span>
+      <span class="color-btn-text"><b>Cambiar color</b><small id="accentHex">#1E4F8A</small></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.73 1.65-1.65 0-.42-.16-.8-.42-1.1-.25-.28-.4-.65-.4-1.05 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6C22 5.72 17.52 2 12 2z"/></svg>
+      <input type="color" id="accentColor" aria-label="Elige un color">
+    </label>
+    <p class="desc" style="font-size:13.5px;line-height:1.5;color:var(--dim);margin:8px 2px 0">El azul es el color predeterminado. Toca el botón y elige el que quieras.</p>
+    <div class="chips" id="swatches" style="display:none"></div>
   </div>
   <div id="tab-fuentes" style="display:none">
     <p class="sec-title">Fuentes</p>
@@ -846,7 +867,10 @@ function renderCalCard(){
   const ds = calSelected || todayStr(0);
   const st = calStatus(ds);
   const card = el('div','banner');
-  card.appendChild(el('div','b-date', (ds===todayStr(0) ? 'Hoy · ' : '') + label(ds)));
+  const dateLine = el('div','b-date');
+  if(ds===todayStr(0)) dateLine.appendChild(el('span','hoy-chip','HOY'));
+  dateLine.appendChild(document.createTextNode(label(ds)));
+  card.appendChild(dateLine);
   card.appendChild(el('div','b-title', st.title));
   if(st.cats.length){
     const row = el('div','chips-row');
@@ -889,6 +913,7 @@ function renderEscGrid(){
       num.style.cssText = catSwatchStyle(c0) + ';color:' + c0.text + ';font-weight:700';
     }
     btn.appendChild(num);
+    if(ds===today) btn.appendChild(el('span','hoy-tag','HOY'));
     if(circles.length > 1){
       const dots = el('span','dots');
       circles.slice(1).forEach(c=>{ const d=el('i'); d.style.background=c.color; dots.appendChild(d); });
@@ -1541,44 +1566,6 @@ $('importFile').addEventListener('change', e=>{
   $('cfgReload').addEventListener('click', function(){ location.reload(); });
 })();
 document.querySelectorAll('.cfg-open').forEach(b=>{ b.onclick = ()=>openSheet('settingsSheet'); });
-/* color personalizado en Apariencia: cualquier color, no solo los de la lista */
-function blendHex(hex, target, amt){
-  const p = h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-  const a=p(hex), b=p(target);
-  return '#' + a.map((v,i)=>Math.round(v+(b[i]-v)*amt).toString(16).padStart(2,'0')).join('');
-}
-const _applyAccentBase = applyAccent;
-applyAccent = function(){
-  const custom = store.get('menu-accent-custom','');
-  if(custom && /^#[0-9a-f]{6}$/i.test(custom)){
-    const r = document.documentElement.style;
-    if(isDark()){
-      r.setProperty('--accent', blendHex(custom,'#ffffff',.45));
-      r.setProperty('--accent-soft', blendHex(custom,'#101511',.78));
-    } else {
-      r.setProperty('--accent', custom);
-      r.setProperty('--accent-soft', blendHex(custom,'#ffffff',.88));
-    }
-    document.querySelectorAll('#swatches button').forEach(b=>{
-      b.classList.remove('active');
-      const chk = b.querySelector('.chk'); if(chk) chk.style.display='none';
-    });
-  } else _applyAccentBase();
-  const pick = $('accentPick'), inp = $('accentColor');
-  if(pick && inp){
-    const cur = custom || (ACCENTS[store.get('menu-accent','Azul')] || ACCENTS.Azul).main;
-    inp.value = cur;
-    pick.style.background = cur;
-    pick.style.outline = custom ? '2px solid var(--accent)' : 'none';
-    pick.style.outlineOffset = '2px';
-  }
-};
-$('accentColor').addEventListener('input', e=>{ store.set('menu-accent-custom', e.target.value); applyAccent(); });
-document.querySelectorAll('#swatches button').forEach(b=>{
-  const prev = b.onclick;
-  b.onclick = ()=>{ store.set('menu-accent-custom',''); if(prev) prev(); };
-});
-applyAccent();
 /* la clase en curso se resalta sola al cambiar la hora */
 setInterval(()=>{ if(!$('viewHorario').hidden && !$('formSheet').classList.contains('open')) renderHorarioBody(); }, 60000);
 /* navegación entre vistas */
@@ -1606,6 +1593,208 @@ window.addEventListener('hashchange', ()=>{
   const h = location.hash.replace('#','');
   showView(['calendario','horario'].includes(h) ? h : 'menu');
 })();
+
+/* un solo botón para elegir el color de la página (azul por defecto) */
+function blendHex(hex, target, amt){
+  const p = h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const a=p(hex), b=p(target);
+  return '#' + a.map((v,i)=>Math.round(v+(b[i]-v)*amt).toString(16).padStart(2,'0')).join('');
+}
+function currentAccent(){
+  const saved = store.get('menu-accent-color','') || store.get('menu-accent-custom','');
+  if(/^#[0-9a-f]{6}$/i.test(saved)) return saved;
+  const preset = ACCENTS[store.get('menu-accent','Azul')];
+  return preset ? preset.main : '#1E4F8A';
+}
+applyAccent = function(){
+  const color = currentAccent();
+  const r = document.documentElement.style;
+  if(isDark()){
+    r.setProperty('--accent', blendHex(color,'#ffffff',.45));
+    r.setProperty('--accent-soft', blendHex(color,'#101511',.78));
+  } else {
+    r.setProperty('--accent', color);
+    r.setProperty('--accent-soft', blendHex(color,'#ffffff',.88));
+  }
+  const dot = $('accentDot'), hex = $('accentHex'), inp = $('accentColor');
+  if(dot) dot.style.background = color;
+  if(hex) hex.textContent = color;
+  if(inp) inp.value = color;
+};
+$('accentColor').addEventListener('input', e=>{ store.set('menu-accent-color', e.target.value); applyAccent(); });
+applyAccent();
+
+/* Configuración ordenada por grupos, como en una app normal */
+function setGroup(tab, title, nodes){
+  const g = el('div','set-group');
+  g.appendChild(el('p','sec-label',title));
+  nodes.forEach(n=>{ if(n) g.appendChild(n); });
+  tab.appendChild(g);
+  return g;
+}
+(function organizeSettings(){
+  const ajustes = $('tab-ajustes'), apariencia = $('tab-apariencia'), fuentes = $('tab-fuentes');
+  if(ajustes){
+    const title = ajustes.querySelector('.sec-title');
+    const jumpRow = $('jumpToggle') ? $('jumpToggle').closest('.toggle-row') : null;
+    const fsBtns = $('cfgFs') ? $('cfgFs').closest('.backup-btns') : null;
+    const backupTitle = [...ajustes.querySelectorAll('.sec-title')].find(n=>n!==title);
+    const backupDesc = backupTitle ? backupTitle.nextElementSibling : null;
+    const backupBtns = $('exportBtn') ? $('exportBtn').closest('.backup-btns') : null;
+    const backupMsg = $('backupMsg');
+    ajustes.innerHTML='';
+    if(title) ajustes.appendChild(title);
+    setGroup(ajustes,'Pantalla',[fsBtns]);
+    setGroup(ajustes,'Menú del día',[jumpRow]);
+    const g = setGroup(ajustes,'Mi horario',[backupDesc, backupBtns, backupMsg]);
+    if(backupDesc) backupDesc.style.marginTop='2px';
+    if(g && backupTitle) backupTitle.remove();
+  }
+  if(apariencia){
+    const title = apariencia.querySelector('.sec-title');
+    const labels = [...apariencia.querySelectorAll('.sec-label')];
+    const themeRow = $('themeRow');
+    const colorBtn = $('accentPick');
+    const colorDesc = colorBtn ? colorBtn.nextElementSibling : null;
+    apariencia.innerHTML='';
+    if(title) apariencia.appendChild(title);
+    setGroup(apariencia,'Modo de la página',[themeRow]);
+    setGroup(apariencia,'Color',[colorBtn, colorDesc]);
+    labels.forEach(l=>l.remove());
+  }
+  if(fuentes){
+    const title = fuentes.querySelector('.sec-title');
+    const links = fuentes.querySelector('.links');
+    const rest = [...fuentes.children].filter(n=>n!==title && n!==links && !n.classList.contains('sec-label'));
+    fuentes.innerHTML='';
+    if(title) fuentes.appendChild(title);
+    setGroup(fuentes,'Páginas oficiales',[links]);
+    setGroup(fuentes,'Acerca de',rest);
+  }
+})();
+
+/* guía de instalación: ilustraciones propias y pasos por navegador */
+const GUIDE_ART_IPHONE = '<svg width="150" height="240" viewBox="0 0 150 240" fill="none" aria-hidden="true">'
+  + '<rect x="10" y="6" width="130" height="228" rx="24" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>'
+  + '<rect x="24" y="26" width="102" height="16" rx="8" fill="var(--accent-soft)"/>'
+  + '<rect x="24" y="56" width="70" height="12" rx="6" fill="var(--border)"/>'
+  + '<rect x="24" y="78" width="102" height="34" rx="10" fill="var(--accent-soft)"/>'
+  + '<rect x="24" y="122" width="102" height="34" rx="10" fill="var(--accent-soft)"/>'
+  + '<rect x="18" y="196" width="114" height="30" rx="15" fill="var(--surface)" stroke="var(--border)"/>'
+  + '<circle cx="75" cy="211" r="17" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
+  + '<path d="M75 219v-13M69.5 211.5 75 206l5.5 5.5" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<path d="M66 213v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const GUIDE_ART_ANDROID = '<svg width="150" height="240" viewBox="0 0 150 240" fill="none" aria-hidden="true">'
+  + '<rect x="10" y="6" width="130" height="228" rx="20" fill="var(--surface)" stroke="var(--border)" stroke-width="2"/>'
+  + '<rect x="22" y="22" width="88" height="20" rx="10" fill="var(--accent-soft)"/>'
+  + '<circle cx="126" cy="32" r="13" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'
+  + '<circle cx="126" cy="26" r="2" fill="var(--accent)"/><circle cx="126" cy="32" r="2" fill="var(--accent)"/><circle cx="126" cy="38" r="2" fill="var(--accent)"/>'
+  + '<rect x="24" y="58" width="70" height="12" rx="6" fill="var(--border)"/>'
+  + '<rect x="24" y="80" width="102" height="34" rx="10" fill="var(--accent-soft)"/>'
+  + '<rect x="24" y="124" width="102" height="34" rx="10" fill="var(--accent-soft)"/>'
+  + '<rect x="58" y="196" width="34" height="5" rx="2.5" fill="var(--border)"/></svg>';
+const ANDROID_BROWSERS = [
+  {id:'chrome', name:'Chrome', app:true, steps:[
+    'Abre esta página en <b>Chrome</b>.',
+    'Toca el menú <b>⋮</b> arriba a la derecha.',
+    'Toca <b>“Instalar y crear acceso directo”</b> y luego <b>“Instalar”</b>. Si tu versión solo dice <b>“Instalar app”</b>, toca esa.',
+    'Confirma con <b>Instalar</b>. Quedará como app, sin barra de dirección.'],
+   note:'Ojo: si eliges <b>“Crear acceso directo”</b> en vez de <b>“Instalar”</b>, se abrirá dentro de Chrome y se verá la barra con la dirección. Para que se vea como app, usa <b>Instalar</b>.'},
+  {id:'samsung', name:'Samsung', app:true, steps:[
+    'Abre esta página en <b>Samsung Internet</b>.',
+    'Toca el menú <b>☰</b> abajo a la derecha.',
+    'Toca <b>“Añadir página a”</b> y luego <b>“Pantalla de inicio”</b>.',
+    'Toca <b>Añadir</b> o <b>Instalar</b>. Quedará como app, sin barra de dirección.'],
+   note:'Algunas versiones muestran un icono de <b>instalar</b> en la barra de direcciones: hace lo mismo con un toque.'},
+  {id:'brave', name:'Brave', app:true, steps:[
+    'Abre esta página en <b>Brave</b>.',
+    'Toca el menú <b>⋮</b> arriba a la derecha.',
+    'Toca <b>“Instalar app”</b> si aparece; si no, <b>“Añadir a pantalla de inicio”</b>.',
+    'Confirma con <b>Instalar</b> o <b>Añadir</b>.'],
+   note:'Con <b>“Instalar app”</b> se abre como app, sin barra de dirección. Con solo el acceso directo puede abrirse dentro de Brave.'},
+  {id:'opera', name:'Opera', app:false, steps:[
+    'Abre esta página en <b>Opera</b>.',
+    'Toca el menú junto a la barra de direcciones.',
+    'Toca <b>“Añadir a”</b> y luego <b>“Pantalla de inicio”</b>.',
+    'Confirma con <b>Añadir</b>.'],
+   note:'En Opera queda como acceso directo y puede abrirse dentro del navegador, con la barra visible. Para que se abra como app sin barra, instálala desde <b>Chrome</b> o <b>Samsung Internet</b>.'},
+  {id:'firefox', name:'Firefox', app:true, steps:[
+    'Abre esta página en <b>Firefox</b>.',
+    'Toca el menú <b>⋮</b>.',
+    'Toca <b>“Instalar”</b> (en versiones anteriores, <b>“Añadir a pantalla de inicio”</b>).',
+    'Confirma. Quedará como app, sin barra de dirección.'],
+   note:''},
+  {id:'edge', name:'Edge', app:true, steps:[
+    'Abre esta página en <b>Microsoft Edge</b>.',
+    'Toca el menú <b>⋯</b> abajo.',
+    'Busca <b>“Añadir a pantalla de inicio”</b> o <b>“Instalar app”</b>; si no se ve, desliza el menú hacia un lado.',
+    'Confirma con <b>Añadir</b> o <b>Instalar</b>.'],
+   note:'Con <b>“Instalar app”</b> se abre como app, sin barra de dirección.'},
+  {id:'xiaomi', name:'Xiaomi', app:false, steps:[
+    'Abre esta página en el <b>navegador de Xiaomi</b> (Mi Browser).',
+    'Toca el menú <b>☰</b> abajo.',
+    'Busca <b>“Añadir a pantalla de inicio”</b> (a veces está dentro de <b>“Más”</b> o <b>“Herramientas”</b>).',
+    'Confirma con <b>Añadir</b>.'],
+   note:'En el navegador de Xiaomi queda como acceso directo y se abre dentro del navegador, con la barra visible. Para que se abra como app sin barra, abre esta página en <b>Chrome</b> y sigue los pasos de Chrome.'},
+  {id:'huawei', name:'Huawei', app:false, steps:[
+    'Abre esta página en <b>HUAWEI Browser</b>.',
+    'Toca el menú <b>⋮</b>.',
+    'Toca <b>“Añadir a pantalla de inicio”</b>.',
+    'Confirma con <b>Añadir</b>.'],
+   note:'En HUAWEI Browser queda como acceso directo y se abre dentro del navegador, con la barra visible. Para que se abra como app sin barra, ábrela en <b>Chrome</b> si tu teléfono lo tiene y sigue los pasos de Chrome.'}
+];
+function guideSteps(items){
+  const ol = el('ol');
+  items.forEach(html=>{ const li = el('li'); li.innerHTML = html; ol.appendChild(li); });
+  return ol;
+}
+(function buildInstallGuide(){
+  const iphone = $('home-iphone'), android = $('home-android');
+  if(iphone){
+    iphone.innerHTML='';
+    const art = el('div','guide-art'); art.innerHTML = GUIDE_ART_IPHONE; iphone.appendChild(art);
+    iphone.appendChild(guideSteps([
+      'Abre esta página en <b>Safari</b>.',
+      'Toca el botón <b>Compartir</b> (el cuadrito con la flecha hacia arriba).',
+      'Baja y toca <b>“Agregar a pantalla de inicio”</b>.',
+      'Toca <b>Agregar</b> arriba a la derecha. Listo, quedará como una app en tu inicio, sin barra de dirección.'
+    ]));
+  }
+  if(android){
+    android.innerHTML='';
+    const art = el('div','guide-art'); art.innerHTML = GUIDE_ART_ANDROID; android.appendChild(art);
+    android.appendChild(el('p','sec-label','Elige el navegador de tu dispositivo'));
+    const chips = el('div','browser-chips');
+    const body = el('div');
+    android.appendChild(chips);
+    android.appendChild(body);
+    const autoBtn = el('button','wide-btn','Agregar automáticamente');
+    autoBtn.id = 'autoInstallBtn';
+    autoBtn.onclick = async ()=>{
+      if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+      else alert('En este navegador no está disponible la instalación automática. Sigue los pasos de arriba.');
+    };
+    android.appendChild(autoBtn);
+    const show = b=>{
+      [...chips.children].forEach(c=>c.classList.toggle('active', c.dataset.browser===b.id));
+      body.innerHTML='';
+      body.appendChild(guideSteps(b.steps));
+      if(b.note){ const n = el('div','guide-note'); n.innerHTML = b.note; body.appendChild(n); }
+    };
+    ANDROID_BROWSERS.forEach(b=>{
+      const c = el('button',null,b.name);
+      c.type='button'; c.dataset.browser = b.id;
+      c.onclick = ()=>show(b);
+      chips.appendChild(c);
+    });
+    show(ANDROID_BROWSERS[0]);
+  }
+})();
+
+/* instalable como app (sin barra de dirección) y usable sin conexión */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
 </script>
 </body>
 </html>
