@@ -2239,7 +2239,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
 
 /* restablecer horario / tareas / clases desde Configuración */
 (function(){
-  const bb=document.querySelector('.backup-btns'); if(!bb) return;
+  const bb=document.querySelector ? document.querySelector('.backup-btns') : null; if(!bb || !bb.parentNode) return;
   function confirmReset(title,text,fn){
     const dlg=document.createElement('div'); dlg.className='confirm-backdrop';
     const card=document.createElement('div'); card.className='confirm-card';
