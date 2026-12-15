@@ -316,6 +316,14 @@
   .cal-box .esc-grid{margin-top:14px}
   .f-field input[type="date"]{-webkit-appearance:none;appearance:none;text-align:left;min-width:0;max-width:100%}
   .en-curso{display:inline-block;color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em;padding:2px 9px;border-radius:999px;margin-left:10px;vertical-align:2px}
+  .confirm-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:24px}
+  .confirm-backdrop[hidden]{display:none}
+  .confirm-card{background:var(--surface);color:var(--text);border-radius:24px;padding:22px;width:100%;max-width:340px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  .confirm-title{font-size:19px;font-weight:700;margin:0 0 6px;text-align:center}
+  .confirm-text{font-size:14.5px;color:var(--dim);margin:0 0 18px;text-align:center;line-height:1.45}
+  .confirm-btn{display:block;width:100%;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:13px;font-family:inherit;font-size:15.5px;font-weight:600;cursor:pointer;margin-top:10px}
+  .confirm-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .confirm-btn.danger{color:#C62828;border-color:color-mix(in srgb,#C62828 45%,transparent)}
 </style>
 </head>
 <body>
@@ -2047,6 +2055,57 @@ function eventForm(existing, presetDate){
   });
 }
 $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
+
+/* fondo bloqueado con ventana emergente abierta + aviso de cambios sin guardar */
+(function(){
+  let locked=false, savedY=0;
+  function anyOpen(){ return !!document.querySelector('.sheet.open'); }
+  function syncLock(){
+    const open=anyOpen();
+    if(open && !locked){
+      locked=true; savedY=window.scrollY;
+      document.body.style.position='fixed';
+      document.body.style.top=(-savedY)+'px';
+      document.body.style.left='0'; document.body.style.right='0';
+      document.body.style.overflow='hidden';
+    } else if(!open && locked){
+      locked=false;
+      document.body.style.position=''; document.body.style.top='';
+      document.body.style.left=''; document.body.style.right='';
+      document.body.style.overflow='';
+      window.scrollTo(0,savedY);
+    }
+  }
+  const mo=new MutationObserver(syncLock);
+  document.querySelectorAll('.sheet').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));
+
+  let snapshot=null;
+  const fs=$('formSheet');
+  new MutationObserver(()=>{
+    if(fs.classList.contains('open')) snapshot=JSON.stringify(formValues());
+  }).observe(fs,{attributes:true,attributeFilter:['class']});
+  function dirty(){
+    return fs.classList.contains('open') && snapshot!==null && JSON.stringify(formValues())!==snapshot;
+  }
+  const dlg=document.createElement('div');
+  dlg.className='confirm-backdrop'; dlg.hidden=true;
+  const card=document.createElement('div'); card.className='confirm-card';
+  const title=document.createElement('p'); title.className='confirm-title'; title.textContent='¿Guardar los cambios?';
+  const text=document.createElement('p'); text.className='confirm-text'; text.textContent='Tienes cambios sin guardar en este formulario.';
+  card.appendChild(title); card.appendChild(text);
+  const mk=(label,cls,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=label;
+    b.onclick=()=>{ dlg.hidden=true; fn(); }; card.appendChild(b); };
+  mk('Guardar','confirm-btn primary',()=>{ $('formSave').click(); });
+  mk('No guardar','confirm-btn danger',()=>{ snapshot=null; closeSheets(); });
+  mk('Seguir editando','confirm-btn',()=>{});
+  dlg.appendChild(card);
+  document.body.appendChild(dlg);
+  function guardClose(e){
+    if(dirty()){ e.preventDefault(); e.stopPropagation(); dlg.hidden=false; }
+  }
+  fs.querySelector('[data-close]').addEventListener('click',guardClose,true);
+  $('overlay').addEventListener('click',guardClose,true);
+})();
 </script>
 </body>
 </html>
