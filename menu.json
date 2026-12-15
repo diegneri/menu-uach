@@ -1,8 +1,8 @@
 {
- "updatedAt": "2026-12-15 01:20 America/Mexico_City",
- "lastCheckedAt": "2026-12-15T06:50:46.151Z",
- "lastStatus": "sin_cambios",
- "lastMessage": "Sin menús nuevos",
+ "updatedAt": "2026-12-15 05:20 America/Mexico_City",
+ "lastCheckedAt": "2026-12-15T10:50:41.628Z",
+ "lastStatus": "ok",
+ "lastMessage": "Menú nuevo del martes 15 de diciembre de 2026 guardado completo.",
  "source": "https://www.instagram.com/comisiondealimentacionuach",
  "menus": [
   {
@@ -1740,6 +1740,55 @@
      "fruta",
      "café",
      "agua de sabor"
+    ]
+   },
+   "specialPostUrl": null
+  },
+  {
+   "menuDate": "2026-12-15",
+   "fechaLabel": "Martes 15 de diciembre de 2026",
+   "postUrl": "https://www.instagram.com/p/Dg9kNkUSar5/",
+   "desayuno": {
+    "horario": "06:50 – 09:00",
+    "items": [
+     "tortitas de papa con atún",
+     "lechuga",
+     "salsa roja de morita",
+     "frijoles rancheros",
+     "tortilla",
+     "plátanos con crema",
+     "café",
+     "té"
+    ]
+   },
+   "comida": {
+    "horario": "12:00 – 15:00",
+    "items": [
+     "caldo tlalpeño de res",
+     "sopa de pasta",
+     "cilantro",
+     "cebolla",
+     "limón",
+     "chile picado",
+     "frijoles de la olla",
+     "mezcla de dulces",
+     "tortilla",
+     "agua de sabor"
+    ]
+   },
+   "cena": {
+    "horario": "18:00 – 20:00",
+    "items": [
+     "carne campechana con nopales",
+     "tortilla",
+     "cilantro",
+     "cebolla",
+     "pepino en rodajas",
+     "limón",
+     "salsa roja",
+     "gelatina de leche",
+     "agua de sabor",
+     "té"
     ]
    },
    "specialPostUrl": null
