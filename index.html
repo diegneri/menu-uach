@@ -2431,7 +2431,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
 /* fondo bloqueado con ventana emergente abierta + aviso de cambios sin guardar */
 (function(){
   let locked=false, savedY=0;
-  function anyOpen(){ return !!document.querySelector('.sheet.open'); }
+  function anyOpen(){ return !!document.querySelector('.sheet.open, .start-backdrop'); }
   function syncLock(){
     const open=anyOpen();
     if(open && !locked){
@@ -2450,6 +2450,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   }
   const mo=new MutationObserver(syncLock);
   document.querySelectorAll('.sheet').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));
+  mo.observe(document.body,{childList:true});
 
   let snapshot=null;
   const fs=$('formSheet');
@@ -2548,6 +2549,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   btn.type='button'; btn.className='btn-surface'; btn.id='savedBtn'; btn.style.marginLeft='10px';
   btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Horarios guardados';
   cfg.parentNode.insertBefore(btn,cfg.nextSibling);
+  try{ if(typeof hor!=='undefined' && !hor.classes.length) btn.classList.add('saved-highlight'); }catch(e){}
   const sheet=document.createElement('div'); sheet.className='sheet'; sheet.id='savedSheet';
   const head=document.createElement('div'); head.className='sheet-head';
   const h3=document.createElement('h3'); h3.className='plain'; h3.textContent='Horarios guardados';
@@ -2753,9 +2755,9 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     document.querySelectorAll('[data-go]').forEach(b=>{ b.onclick = ()=>showView(b.dataset.go); });
   }catch(e){}
     try{
-    const opens = (parseInt(store.get('menu-open-count-v2','0'),10) || 0) + 1;
-    store.set('menu-open-count-v2', String(opens));
-    if(opens >= 3 && store.get('menu-start-chosen','') !== '1'){
+    const opens = (parseInt(store.get('menu-open-count-v3','0'),10) || 0) + 1;
+    store.set('menu-open-count-v3', String(opens));
+    if(opens >= 3 && store.get('menu-start-chosen-v3','') !== '1'){
       setTimeout(()=>{
         let chosen = store.get('menu-start-view','menu');
         const back=document.createElement('div'); back.className='start-backdrop';
@@ -2780,7 +2782,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
         draw();
         card.querySelector('.start-save').onclick=()=>{
           store.set('menu-start-view', chosen);
-          store.set('menu-start-chosen','1');
+          store.set('menu-start-chosen-v3','1');
           document.querySelectorAll('[data-start-view]').forEach(o=>o.classList.toggle('active', o.dataset.startView===chosen));
           card.innerHTML = '<h3 class="start-title">¡Listo!</h3>'
             + '<p class="start-text">Puedes cambiar tu opción cuando quieras en <b>Configuración → Vista al abrir</b>, y cambiar de apartado en cualquier momento con los tres botones de arriba:</p>'
@@ -2791,11 +2793,13 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
             + '</div><button type="button" class="start-save">Entendido</button>';
           card.querySelector('.start-save').onclick=()=>{
             back.remove();
+            if(typeof unlockBackground==='function') unlockBackground();
             if(typeof showView==='function') showView(chosen);
           };
         };
         back.appendChild(card);
         document.body.appendChild(back);
+        if(typeof lockBackground==='function') lockBackground();
       }, 600);
     }
   }catch(e){}
