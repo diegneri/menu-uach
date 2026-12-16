@@ -2843,6 +2843,9 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
       if(cfg){ cfg.classList.add('cfg-full'); cfg.innerHTML=cfg.innerHTML.replace(/<\/svg>.*$/,'</svg>Configuración'); }
       const strip=footer.querySelector('.share-strip');
       if(avisos) footer.appendChild(avisos);
+      const upd=$('updated'); if(upd) footer.appendChild(upd);
+      const src=[...footer.querySelectorAll('p')].find(p=>p.textContent.startsWith('Fuente:'));
+      if(src) footer.appendChild(src);
       footer.appendChild(row);
       if(cfg) footer.appendChild(cfg);
       if(strip) footer.appendChild(strip);
@@ -2851,10 +2854,11 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     const hor=$('viewHorario');
     if(hor){
       const foot=hor.querySelector('.cal-foot');
-      if(foot) foot.textContent='Tu horario se guarda solo en este dispositivo. En Configuración → Ajustes, o en Horarios guardados → Subidos, puedes exportar un respaldo y restaurarlo cuando quieras.';
+      if(foot) foot.textContent='Tu horario queda guardado en este teléfono o computadora, no en internet. Para no perderlo, guarda una copia con «Exportar respaldo» en Configuración o en Horarios guardados → Subidos, y recupérala con «Restaurar respaldo» cuando la necesites.';
       const cfg=hor.querySelector('.cfg-open');
       const saved=$('savedHorBtn')||$('savedBtn');
       if(saved){ saved.style.marginLeft=''; saved.classList.add('saved-full'); hor.appendChild(saved); }
+      if(foot) hor.appendChild(foot);
       if(cfg) hor.appendChild(cfg);
       hor.appendChild(shareStrip());
       if(typeof renderHorario==='function') renderHorario();
