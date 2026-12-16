@@ -1952,7 +1952,14 @@ function renderHorario(){
   const sinHorario = !hor.classes.length;
   document.querySelectorAll('#viewHorario .cal-foot').forEach(p=>{ p.style.display = sinHorario ? 'none' : ''; });
   const savedBtn=$('savedBtn');
-  if(savedBtn) savedBtn.classList.toggle('saved-highlight', sinHorario);
+  if(savedBtn){
+    savedBtn.classList.toggle('saved-highlight', sinHorario);
+    savedBtn.style.background = sinHorario ? 'var(--accent)' : '';
+    savedBtn.style.color = sinHorario ? 'var(--on-accent,#fff)' : '';
+    savedBtn.style.borderColor = sinHorario ? 'var(--accent)' : '';
+    savedBtn.style.fontSize = sinHorario ? '17px' : '';
+    savedBtn.style.minHeight = sinHorario ? '58px' : '';
+  }
   setupClasesJump();
 }
 document.querySelectorAll('#horTabs button').forEach(b=>{
@@ -2549,7 +2556,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   btn.type='button'; btn.className='btn-surface'; btn.id='savedBtn'; btn.style.marginLeft='10px';
   btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Horarios guardados';
   cfg.parentNode.insertBefore(btn,cfg.nextSibling);
-  try{ if(typeof hor!=='undefined' && !hor.classes.length) btn.classList.add('saved-highlight'); }catch(e){}
+  try{ if(typeof hor!=='undefined' && !hor.classes.length){ btn.classList.add('saved-highlight'); btn.style.background='var(--accent)'; btn.style.color='var(--on-accent,#fff)'; btn.style.borderColor='var(--accent)'; btn.style.fontSize='17px'; btn.style.minHeight='58px'; } }catch(e){}
   const sheet=document.createElement('div'); sheet.className='sheet'; sheet.id='savedSheet';
   const head=document.createElement('div'); head.className='sheet-head';
   const h3=document.createElement('h3'); h3.className='plain'; h3.textContent='Horarios guardados';
@@ -2787,7 +2794,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
           card.innerHTML = '<h3 class="start-title">¡Listo!</h3>'
             + '<p class="start-text">Puedes cambiar tu opción cuando quieras en <b>Configuración → Vista al abrir</b>, y cambiar de apartado en cualquier momento con los tres botones de arriba:</p>'
             + '<div class="start-icons">'
-            + '<span class="start-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 12v9M17 3c-1.5 1.5-2 4-2 6 0 2 1 3 2 3v9"/></svg></span>'
+            + '<span class="start-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>'
             + '<span class="start-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>'
             + '<span class="start-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>'
             + '</div><button type="button" class="start-save">Entendido</button>';
