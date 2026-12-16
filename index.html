@@ -470,7 +470,7 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
     <p id="updated"></p>
     <p>Fuente: <a href="https://www.instagram.com/comisiondealimentacionuach" target="_blank" rel="noopener">@comisiondealimentacionuach</a> en Instagram. El menú está sujeto a las publicaciones de la comisión: aquí solo aparece lo que se publique, y si un día no se publica o se corrige un menú, esta página refleja lo que se haya publicado.</p>
     <div class="foot-btns">
-      <button class="btn-accent-soft" id="addHomeBtn">＋ Agregar a pantalla de inicio</button>
+      <button class="btn-accent-soft" id="addHomeBtn">＋ Agregar a pantalla</button>
       <button class="btn-surface" id="settingsBtn" aria-label="Abrir configuración"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Configuración</button>
       <button class="btn-accent-soft" id="shareMenuBtn" aria-label="Compartir solo este menú"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg> Compartir menú</button>
     </div>
@@ -721,9 +721,9 @@ function render(){
   let reviewText;
   if (st.lastStatus === 'revisando') reviewText = 'Revisando si hay un menú nuevo…';
   else if (st.lastStatus === 'error' && st.lastMessage) reviewText = st.lastMessage;
-  else if (st.lastCheckedAt) reviewText = 'Revisado: ' + cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',hour:'numeric',minute:'2-digit'}).format(new Date(st.lastCheckedAt))) + '.';
+  else if (st.lastCheckedAt) reviewText = 'Última revisión: ' + cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(st.lastCheckedAt))) + '.';
   else reviewText = 'La página se actualiza sola cuando la comisión publica un menú nuevo.';
-  $('updated').innerHTML = reviewText + (m ? ` <a href="${m.postUrl}" target="_blank" rel="noopener">Ver la publicación</a>` : '');
+  $('updated').innerHTML = reviewText + (m ? ` <a href="${m.postUrl}" target="_blank" rel="noopener">Ver la publicación de este menú</a>` : '');
   const off = Math.round((parseDate(selected) - parseDate(todayStr(0))) / 86400000);
   $('days').style.display = off < -1 ? 'none' : 'grid';
   document.querySelectorAll('#days button').forEach(b=>b.classList.toggle('active', b.dataset.date===selected));
@@ -2845,9 +2845,9 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
       if(avisos) footer.appendChild(avisos);
       footer.appendChild(row);
       const upd=$('updated');
-      if(upd){ upd.textContent=upd.textContent.replace(/^Última revisión:\s*/,'Revisado: '); footer.appendChild(upd); }
+      if(upd) footer.appendChild(upd);
       const src=[...footer.querySelectorAll('p')].find(p=>p.textContent.startsWith('Fuente:'));
-      if(src){ src.innerHTML='Fuente: <a href="https://www.instagram.com/comisiondealimentacionuach" target="_blank" rel="noopener">@comisiondealimentacionuach</a>'; footer.appendChild(src); }
+      if(src) footer.appendChild(src);
       if(cfg) footer.appendChild(cfg);
       if(strip) footer.appendChild(strip);
     }
