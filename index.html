@@ -433,7 +433,7 @@ body .jump button .dot{display:none !important}
 body .jump button{border:1px solid color-mix(in srgb, var(--text) 16%, transparent) !important;box-shadow:none !important}
 body .jump button.now,body .jump button.active{box-shadow:none !important}
 </style>
-<style>body .jump button.current{box-shadow:inset 0 0 0 1px var(--accent) !important}body .day-tabs button.today-tab{box-shadow:inset 0 0 0 1px var(--accent)}</style><style>body .contact-row{display:flex;gap:8px;margin-top:10px}body .contact-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);font-weight:600;font-size:14px;text-decoration:none}body .contact-btn.wa{color:#128C4B}body .contact-btn.mail{color:var(--accent)}</style><style>body .contact-btn{gap:8px}body .contact-btn svg{flex:0 0 auto}</style><style>body .contact-row{justify-content:center}body .contact-btn{flex:0 1 auto;min-width:132px;padding:0 18px}body .contact-opts{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface,#fff)}body .contact-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:none;border-bottom:1px solid var(--border);font:inherit;font-size:15px;color:var(--text);cursor:pointer;text-align:left}body .contact-opt:last-child{border-bottom:none}body .contact-opt svg{flex:0 0 auto}body .contact-opt .opt-check{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}body .contact-opt.active .opt-check{visibility:visible}body .contact-opt.active{background:color-mix(in srgb,var(--accent) 8%,transparent)}</style><style>body .logo-slot{width:26px;height:24px;flex:0 0 26px;display:inline-flex;align-items:center;justify-content:center}body .logo-slot img{display:block;object-fit:contain}body .contact-btn{gap:6px;flex:1 1 0;max-width:170px;min-width:0;padding:0 10px}body .contact-opt{gap:10px}</style><style>body .clases-jump{position:sticky;top:8px;z-index:5;margin:14px 0 4px}body .clases-jump button.current{background:color-mix(in srgb,var(--accent) 16%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}</style><style>body .prof-card .contact-line{margin-top:16px}body .confirm-btn.danger{background:#C62828;color:#fff;border-color:#C62828}</style><style>body .prof-card .contact-first{margin-top:16px}</style></head>
+<style>body .jump button.current{box-shadow:inset 0 0 0 1px var(--accent) !important}body .day-tabs button.today-tab{box-shadow:inset 0 0 0 1px var(--accent)}</style><style>body .contact-row{display:flex;gap:8px;margin-top:10px}body .contact-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);font-weight:600;font-size:14px;text-decoration:none}body .contact-btn.wa{color:#128C4B}body .contact-btn.mail{color:var(--accent)}</style><style>body .contact-btn{gap:8px}body .contact-btn svg{flex:0 0 auto}</style><style>body .contact-row{justify-content:center}body .contact-btn{flex:0 1 auto;min-width:132px;padding:0 18px}body .contact-opts{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface,#fff)}body .contact-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:none;border-bottom:1px solid var(--border);font:inherit;font-size:15px;color:var(--text);cursor:pointer;text-align:left}body .contact-opt:last-child{border-bottom:none}body .contact-opt svg{flex:0 0 auto}body .contact-opt .opt-check{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}body .contact-opt.active .opt-check{visibility:visible}body .contact-opt.active{background:color-mix(in srgb,var(--accent) 8%,transparent)}</style><style>body .logo-slot{width:26px;height:24px;flex:0 0 26px;display:inline-flex;align-items:center;justify-content:center}body .logo-slot img{display:block;object-fit:contain}body .contact-btn{gap:6px;flex:1 1 0;max-width:170px;min-width:0;padding:0 10px}body .contact-opt{gap:10px}</style><style>body .clases-jump{position:sticky;top:8px;z-index:5;margin:14px 0 4px}body .clases-jump button.current{background:color-mix(in srgb,var(--accent) 16%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}</style><style>body .prof-card .contact-line{margin-top:16px}body .confirm-btn.danger{background:#C62828;color:#fff;border-color:#C62828}</style><style>body .prof-card .contact-first{margin-top:16px}</style><style>body .prof-card .contact-title{font-weight:700;font-size:15px;margin-top:16px}body .sug-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}body .sug-chip{border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}</style></head>
 <body>
 <div class="topbar">
   <div class="uni-row">
@@ -1409,6 +1409,7 @@ function openForm(opts){
       addBtn.type='button';
       addRow.appendChild(addInput); addRow.appendChild(addBtn);
       wrap.appendChild(addRow);
+      const sug = el('div','sug-chips'); wrap.appendChild(sug);
       formState._subjects = [...(f.value||[])];
       const draw = ()=>{
         rows.innerHTML='';
@@ -1423,6 +1424,15 @@ function openForm(opts){
           row.appendChild(x);
           rows.appendChild(row);
         });
+        sug.innerHTML='';
+        const existing = (f.list==='dlProfesores') ? hor.professors.map(p=>p.name) : Object.keys(hor.subjects);
+        existing.sort((a,b)=>a.localeCompare(b,'es'))
+          .filter(n=>!formState._subjects.some(x=>x.toLowerCase()===n.toLowerCase()))
+          .forEach(n=>{
+            const chip=el('button','sug-chip','＋ '+n); chip.type='button';
+            chip.onclick=()=>{ formState._subjects.push(n); draw(); };
+            sug.appendChild(chip);
+          });
       };
       const add = ()=>{
         const name = cleanText(addInput.value, 80);
@@ -1866,10 +1876,13 @@ function renderProfesores(){
         });
         card.appendChild(list);
       }
-      const cb = contactBtns(profPhone(p), profEmail(p));
-      if(cb){ cb.classList.add('contact-first'); card.appendChild(cb); }
-      if(profPhone(p)){ const l=el('div','p-line contact-line', '• Teléfono: ' + profPhone(p)); card.appendChild(l); }
-      if(profEmail(p)) card.appendChild(el('div','p-line', '• Correo electrónico: ' + profEmail(p)));
+      if(profPhone(p) || profEmail(p)){
+        card.appendChild(el('div','contact-title','Contacto'));
+        if(profPhone(p)) card.appendChild(el('div','p-line', '• Teléfono: ' + profPhone(p)));
+        if(profEmail(p)) card.appendChild(el('div','p-line', '• Correo electrónico: ' + profEmail(p)));
+        const cb = contactBtns(profPhone(p), profEmail(p));
+        if(cb) card.appendChild(cb);
+      }
       card.appendChild(pencilBtn('Editar profesor', ()=>professorForm(p)));
       body.appendChild(card);
     });
