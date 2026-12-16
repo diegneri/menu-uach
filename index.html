@@ -1666,7 +1666,7 @@ function renderHorarioBody(){
     empty.appendChild(btn);
     const saved = el('button','add-btn');
     saved.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Horarios guardados';
-    saved.onclick = ()=>{ const b=$('savedBtn'); if(b) b.click(); };
+    saved.onclick = ()=>{ const b=$('savedHorBtn')||$('savedBtn'); if(b) b.click(); };
     empty.appendChild(saved);
     body.appendChild(empty);
     return;
@@ -1955,7 +1955,7 @@ function renderHorario(){
   renderProfesores();
   const sinHorario = !hor.classes.length;
   document.querySelectorAll('#viewHorario .cal-foot').forEach(p=>{ p.style.display = sinHorario ? 'none' : ''; });
-  const savedBtn=$('savedBtn');
+  const savedBtn=$('savedHorBtn')||$('savedBtn');
   if(savedBtn){
     savedBtn.classList.toggle('saved-highlight', sinHorario);
     savedBtn.style.display = sinHorario ? 'none' : '';
