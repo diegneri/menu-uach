@@ -2351,7 +2351,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
 /* botón icono: restablecer color al azul predeterminado */
 (function(){
   const inp=$('accentColor'); if(!inp) return;
-  const pick=$('accentPick'); if(!pick) return;
+  const pick=$('accentPick'); if(!pick || !pick.parentNode) return;
   pick.style.display='inline-flex'; pick.style.width='calc(100% - 56px)'; pick.style.verticalAlign='middle'; pick.style.boxSizing='border-box';
   const b=document.createElement('button');
   b.type='button'; b.className='reset-color-btn'; b.setAttribute('aria-label','Restablecer color'); b.title='Restablecer color';
