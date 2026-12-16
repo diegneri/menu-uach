@@ -1,7 +1,7 @@
 /* Menú UACh: la página abre al instante con la copia guardada;
    menú y avisos se piden primero a internet si hay conexión.
    Sin conexión se muestra lo último guardado. */
-const CACHE = 'menu-uach-v3';
+const CACHE = 'menu-uach-v4';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'menu.json', 'avisos.json'];
 
 self.addEventListener('install', event => {
@@ -23,7 +23,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
-  const isData = /\/(menu|avisos)\.json$/.test(url.pathname);
+  const isData = true; /* todo primero a internet */
 
   event.respondWith(
     caches.open(CACHE).then(async cache => {
