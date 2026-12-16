@@ -393,6 +393,13 @@
   body .day-tabs button.today-tab{ box-shadow:inset 0 0 0 2px var(--accent); }
   body .day-tabs button.today-tab.active{ background:color-mix(in srgb, var(--accent) 16%, var(--surface)); }
   body .jump button.current{ background:color-mix(in srgb, var(--accent) 16%, var(--surface)) !important; box-shadow:inset 0 0 0 2px var(--accent) !important; }
+  html[data-theme="dark"]{ color-scheme:dark; }
+  html[data-theme="light"]{ color-scheme:light; }
+  html[data-theme="dark"] body .tabs button.active,html[data-theme="dark"] body .day-tabs button.active,
+  html[data-theme="dark"] body .seg button.active,html[data-theme="dark"] body #days button.active{
+    background:#333E35 !important; border:1px solid #46534A; }
+  body .esc-day.today{ box-shadow:inset 0 0 0 3px var(--accent); font-weight:700; }
+  body .cal-grid button.today,body .mini-cal button.today{ color:var(--on-accent); }
 </style>
 </head>
 <body>
