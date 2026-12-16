@@ -2872,6 +2872,18 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     }
   }catch(e){}
 })();
+
+/* agregar a pantalla de inicio también en Configuración → Pantalla */
+(function(){
+  try{
+    const fs=$('cfgFs'); if(!fs) return;
+    const row=fs.closest('.backup-btns'); if(!row) return;
+    const b=document.createElement('button'); b.type='button'; b.className='btn-surface';
+    b.textContent='＋ Agregar a pantalla de inicio';
+    b.onclick=()=>{ const a=$('addHomeBtn'); if(a) a.click(); };
+    row.appendChild(b);
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
