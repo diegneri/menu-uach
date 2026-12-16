@@ -1915,7 +1915,8 @@ function setGroup(tab, title, nodes){
       };
       seg.appendChild(b);
     });
-    setGroup(ajustes,'Vista al abrir',[seg]);
+    const startDesc = el('p','desc','Elige el apartado que quieres ver primero al abrir la aplicación.');
+    setGroup(ajustes,'Vista al abrir',[seg, startDesc]);
     setGroup(ajustes,'Pantalla',[fsBtns]);
     setGroup(ajustes,'Menú del día',[jumpRow]);
     const g = setGroup(ajustes,'Mi horario',[backupDesc, backupBtns, backupMsg]);
