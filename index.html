@@ -1725,19 +1725,11 @@ function mailLink(email){
     ? 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(email)
     : 'https://outlook.live.com/mail/0/deeplink/compose?to='+encodeURIComponent(email);
 }
-function contactMethod(){ return store.get('menu-contact-method','preguntar'); }
+function contactMethod(){ const m=store.get('menu-contact-method','outlook'); return ['whatsapp','outlook','gmail'].includes(m) ? m : 'outlook'; }
 function openContact(kind,value){
-  const method = contactMethod();
-  const wa = kind==='phone' ? waLink(value) : '';
-  const mail = kind==='email' ? mailLink(value) : '';
-  if(method==='whatsapp' && wa){ window.open(wa,'_blank','noopener'); return; }
-  if((method==='outlook' || method==='gmail') && mail){ window.open(mail,'_blank','noopener'); return; }
-  if(method!=='preguntar' && (wa || mail)){ window.open(wa||mail,'_blank','noopener'); return; }
-  const data = kind==='phone'
-    ? {title:'Contacto', text:value, url:wa||undefined}
-    : {title:'Contacto', text:value, url:mail||undefined};
-  if(navigator.share){ navigator.share(data).catch(()=>{}); }
-  else if(wa || mail){ window.open(wa||mail,'_blank','noopener'); }
+  /* directo a escribirle: WhatsApp abre el chat y el correo abre el mensaje dirigido */
+  const url = kind==='phone' ? waLink(value) : mailLink(value);
+  if(url) window.open(url,'_blank','noopener');
 }
 function contactBtns(phone,email){
   const row=document.createElement('div'); row.className='contact-row';
@@ -1748,7 +1740,7 @@ function contactBtns(phone,email){
   if(email && email.includes('@')){
     const b=document.createElement('button'); b.type='button'; b.className='contact-btn mail';
     const m=contactMethod();
-    b.textContent = m==='gmail' ? 'Gmail' : (m==='outlook' ? 'Outlook' : 'Correo');
+    b.textContent = m==='gmail' ? 'Gmail' : 'Outlook';
     b.onclick=()=>openContact('email',email); row.appendChild(b);
   }
   return row.children.length ? row : null;
@@ -2028,10 +2020,10 @@ function setGroup(tab, title, nodes){
     };
     qrBox.appendChild(shareBtn);
     const mailSeg = el('div','seg');
-    [['preguntar','Preguntar'],['whatsapp','WhatsApp'],['outlook','Outlook'],['gmail','Gmail']].forEach(([val,labelText])=>{
+    [['whatsapp','WhatsApp'],['outlook','Outlook'],['gmail','Gmail']].forEach(([val,labelText])=>{
       const b = el('button',null,labelText);
       b.type='button';
-      b.classList.toggle('active', store.get('menu-contact-method','preguntar')===val);
+      b.classList.toggle('active', contactMethod()===val);
       b.onclick = ()=>{
         store.set('menu-contact-method', val);
         [...mailSeg.children].forEach(x=>x.classList.toggle('active', x===b));
@@ -2039,7 +2031,7 @@ function setGroup(tab, title, nodes){
       };
       mailSeg.appendChild(b);
     });
-    const mailDesc = el('p','desc','Cómo contactar a tus profesores. Con «Preguntar» se abre la ventana del teléfono para elegir la aplicación.');
+    const mailDesc = el('p','desc','Al tocar el contacto de un profesor te lleva directo a escribirle: WhatsApp abre el chat y el correo abre el mensaje en la aplicación que elijas.');
     mailDesc.style.cssText='font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 0';
     setGroup(ajustes,'Método de contacto',[mailSeg, mailDesc]);
     setGroup(ajustes,'Compartir por QR',[qrBox]);
