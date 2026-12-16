@@ -1731,9 +1731,21 @@ const LOGO_OUTLOOK = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidde
 const LOGO_GMAIL = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h3v14H3z" fill="#4285F4"/><path d="M18 5h3v14h-3z" fill="#34A853"/><path d="M3 5l9 6.5L21 5h-3l-6 4.3L6 5Z" fill="#EA4335"/><path d="M6 5v4.2L3 7V5Z" fill="#FBBC04"/><path d="M18 5v4.2L21 7V5Z" fill="#FBBC04"/></svg>';
 function contactMethod(){ const m=store.get('menu-contact-method','outlook'); return ['whatsapp','outlook','gmail'].includes(m) ? m : 'outlook'; }
 function openContact(kind,value){
-  /* directo a escribirle: WhatsApp abre el chat y el correo abre el mensaje dirigido */
-  const url = kind==='phone' ? waLink(value) : 'mailto:'+encodeURIComponent(value);
-  if(url) window.open(url,'_blank','noopener');
+  /* directo a escribirle: WhatsApp abre el chat; el correo abre la app elegida */
+  if(kind==='phone'){
+    const url = waLink(value);
+    if(url) window.open(url,'_blank','noopener');
+    return;
+  }
+  const to = encodeURIComponent(value);
+  const app = contactMethod()==='gmail'
+    ? 'googlegmail:///co?to='+to
+    : 'ms-outlook://compose?to='+to;
+  const t = Date.now();
+  window.location.href = app;
+  setTimeout(()=>{
+    if(!document.hidden && Date.now()-t < 2500) window.location.href = 'mailto:'+to;
+  }, 1600);
 }
 function contactBtns(phone,email){
   const row=document.createElement('div'); row.className='contact-row';
@@ -2035,7 +2047,7 @@ function setGroup(tab, title, nodes){
       };
       mailSeg.appendChild(b);
     });
-    const mailDesc = el('p','desc','Al tocar el contacto de un profesor te lleva directo a escribirle: WhatsApp abre el chat y el correo abre el menú de correo de tu teléfono. Aquí eliges el logo que se muestra junto al correo.');
+    const mailDesc = el('p','desc','Al tocar el contacto de un profesor te lleva directo a escribirle: WhatsApp abre el chat y el correo abre la aplicación que elijas aquí.');
     mailDesc.style.cssText='font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 0';
     setGroup(ajustes,'Método de contacto',[mailSeg, mailDesc]);
     setGroup(ajustes,'Compartir por QR',[qrBox]);
