@@ -721,9 +721,9 @@ function render(){
   let reviewText;
   if (st.lastStatus === 'revisando') reviewText = 'Revisando si hay un menú nuevo…';
   else if (st.lastStatus === 'error' && st.lastMessage) reviewText = st.lastMessage;
-  else if (st.lastCheckedAt) reviewText = 'Última revisión: ' + cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(st.lastCheckedAt))) + '.';
+  else if (st.lastCheckedAt) reviewText = 'Revisado: ' + cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',hour:'numeric',minute:'2-digit'}).format(new Date(st.lastCheckedAt))) + '.';
   else reviewText = 'La página se actualiza sola cuando la comisión publica un menú nuevo.';
-  $('updated').innerHTML = reviewText + (m ? ` <a href="${m.postUrl}" target="_blank" rel="noopener">Ver la publicación de este menú</a>` : '');
+  $('updated').innerHTML = reviewText + (m ? ` <a href="${m.postUrl}" target="_blank" rel="noopener">Ver la publicación</a>` : '');
   const off = Math.round((parseDate(selected) - parseDate(todayStr(0))) / 86400000);
   $('days').style.display = off < -1 ? 'none' : 'grid';
   document.querySelectorAll('#days button').forEach(b=>b.classList.toggle('active', b.dataset.date===selected));
@@ -2843,10 +2843,11 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
       if(cfg){ cfg.classList.add('cfg-full'); cfg.innerHTML=cfg.innerHTML.replace(/<\/svg>.*$/,'</svg>Configuración'); }
       const strip=footer.querySelector('.share-strip');
       if(avisos) footer.appendChild(avisos);
-      const upd=$('updated'); if(upd) footer.appendChild(upd);
-      const src=[...footer.querySelectorAll('p')].find(p=>p.textContent.startsWith('Fuente:'));
-      if(src) footer.appendChild(src);
       footer.appendChild(row);
+      const upd=$('updated');
+      if(upd){ upd.textContent=upd.textContent.replace(/^Última revisión:\s*/,'Revisado: '); footer.appendChild(upd); }
+      const src=[...footer.querySelectorAll('p')].find(p=>p.textContent.startsWith('Fuente:'));
+      if(src){ src.innerHTML='Fuente: <a href="https://www.instagram.com/comisiondealimentacionuach" target="_blank" rel="noopener">@comisiondealimentacionuach</a>'; footer.appendChild(src); }
       if(cfg) footer.appendChild(cfg);
       if(strip) footer.appendChild(strip);
     }
@@ -2854,11 +2855,10 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     const hor=$('viewHorario');
     if(hor){
       const foot=hor.querySelector('.cal-foot');
-      if(foot) foot.textContent='Tu horario queda guardado en este teléfono o computadora, no en internet. Para no perderlo, guarda una copia con «Exportar respaldo» en Configuración o en Horarios guardados → Subidos, y recupérala con «Restaurar respaldo» cuando la necesites.';
+      if(foot) foot.remove();
       const cfg=hor.querySelector('.cfg-open');
       const saved=$('savedHorBtn')||$('savedBtn');
       if(saved){ saved.style.marginLeft=''; saved.classList.add('saved-full'); hor.appendChild(saved); }
-      if(foot) hor.appendChild(foot);
       if(cfg) hor.appendChild(cfg);
       hor.appendChild(shareStrip());
       if(typeof renderHorario==='function') renderHorario();
