@@ -2444,7 +2444,18 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   function applyPreset(p){
     hor.classes=p.classes.map(c=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),day:c.day,start:c.start,end:c.end,subject:c.subject,type:c.type,room:c.room,professor:c.professor}));
     hor.subjects=JSON.parse(JSON.stringify(p.subjects));
-    hor.professors=JSON.parse(JSON.stringify(p.professors));
+    /* profesores se acumulan: se conservan los contactos anteriores */
+    const merged = hor.professors.map(x=>({...x, subjects:[...(x.subjects||[])]}));
+    JSON.parse(JSON.stringify(p.professors)).forEach(np=>{
+      const ex = merged.find(x=>x.name.toLowerCase()===np.name.toLowerCase());
+      if(ex){
+        (np.subjects||[]).forEach(s=>{ if(!ex.subjects.includes(s)) ex.subjects.push(s); });
+        if(!ex.phone && np.phone) ex.phone=np.phone;
+        if(!ex.email && np.email) ex.email=np.email;
+        if(!ex.contact && np.contact) ex.contact=np.contact;
+      } else merged.push(np);
+    });
+    hor.professors=merged;
     hor = sanitizeHor(hor);
     saveHor(); closeSheets(); renderHorario();
   }
@@ -2453,7 +2464,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     const card=document.createElement('div'); card.className='confirm-card';
     const t=document.createElement('p'); t.className='confirm-title'; t.textContent='¿Aplicar «'+label+'»?';
     const tx=document.createElement('p'); tx.className='confirm-text';
-    tx.textContent='Reemplaza tus clases, materias y profesores actuales. Tus tareas y eventos se quedan como están.';
+    tx.textContent='Reemplaza tus clases y materias actuales. Tus tareas, eventos y profesores se quedan: los contactos se van acumulando.';
     card.appendChild(t); card.appendChild(tx);
     const mk=(label2,cls,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=label2;
       b.onclick=()=>{ dlg.remove(); fn(); }; card.appendChild(b); };
