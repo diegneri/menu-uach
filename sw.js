@@ -1,11 +1,13 @@
-/* Menú UACh: instalable como app y usable sin conexión.
-   El menú siempre se pide primero a la red para no mostrar datos viejos. */
-const CACHE = 'menu-uach-v1';
-const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png'];
+/* Menú UACh: abre al instante con lo último guardado y se actualiza
+   en segundo plano cuando hay conexión. Sin conexión muestra la copia. */
+const CACHE = 'menu-uach-v2';
+const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'menu.json', 'avisos.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then(cache => Promise.allSettled(SHELL.map(u => cache.add(u))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -21,25 +23,22 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  const networkFirst = url.pathname.endsWith('menu.json') || event.request.mode === 'navigate';
-  if (networkFirst) {
-    event.respondWith(
-      fetch(event.request, {cache:'no-cache'})
+  /* copia inmediata + actualización en segundo plano */
+  event.respondWith(
+    caches.open(CACHE).then(async cache => {
+      const hit = await cache.match(event.request, {ignoreSearch: true});
+      const network = fetch(event.request, {cache: 'no-cache'})
         .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(event.request, copy));
+          if (response && response.ok) cache.put(event.request, response.clone());
           return response;
         })
-        .catch(() => caches.match(event.request).then(hit => hit || caches.match('index.html')))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then(hit => hit || fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy));
-      return response;
-    }))
+        .catch(() => null);
+      if (hit) {
+        event.waitUntil(network);
+        return hit;
+      }
+      const fresh = await network;
+      return fresh || cache.match('index.html');
+    })
   );
 });
