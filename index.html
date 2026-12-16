@@ -424,6 +424,10 @@ body .hint-label{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--di
 body .hint-seg{display:flex;background:var(--track,#E8E8E8);border-radius:12px;padding:3px;gap:3px}
 body .hint-seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--dim);font:inherit;font-weight:600;font-size:13px;cursor:pointer}
 body .hint-seg button.active{background:var(--surface,#fff);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+body .subidos-title{margin-top:20px}
+body .subidos-row{display:flex;gap:8px;margin-top:8px}
+body .subidos-row .btn-accent-soft{flex:1}
+body .subidos-del{flex:0 0 auto;color:#B3261E}
 </style>
 </head>
 <body>
@@ -1744,6 +1748,24 @@ function renderHorario(){
 document.querySelectorAll('#horTabs button').forEach(b=>{
   b.onclick = ()=>{ horTab = b.dataset.htab; renderHorario(); };
 });
+
+/* subidos: horarios importados o exportados manualmente por el usuario */
+const SUBIDOS_KEY='menu-uach-subidos-v1';
+function loadSubidos(){
+  try{ const a=JSON.parse(localStorage.getItem(SUBIDOS_KEY)||'[]'); return Array.isArray(a)?a.filter(x=>x&&x.horario):[]; }
+  catch(e){ return []; }
+}
+function recordSubido(kind,name,horario){
+  try{
+    const list=loadSubidos();
+    list.unshift({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),kind:kind,name:name||'',at:new Date().toISOString(),horario:sanitizeHor(JSON.parse(JSON.stringify(horario)))});
+    localStorage.setItem(SUBIDOS_KEY, JSON.stringify(list.slice(0,30)));
+  }catch(e){}
+}
+function deleteSubido(id){
+  try{ localStorage.setItem(SUBIDOS_KEY, JSON.stringify(loadSubidos().filter(x=>x.id!==id))); }catch(e){}
+}
+
 /* respaldo: exportar / restaurar */
 $('exportBtn').onclick = ()=>{
   const data = {app:'menu-uach', version:1, exportedAt:new Date().toISOString(), horario:hor};
@@ -1755,6 +1777,7 @@ $('exportBtn').onclick = ()=>{
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  recordSubido('Exportado','respaldo-horario-uach.json',hor);
   $('backupMsg').textContent = 'Respaldo exportado. Guárdalo en tus archivos para restaurarlo cuando lo necesites.';
 };
 $('importBtn').onclick = ()=>$('importFile').click();
@@ -1779,6 +1802,7 @@ $('importFile').addEventListener('change', e=>{
       fields:[{type:'note', text:'El respaldo trae ' + restored.classes.length + ' clases, ' + Object.keys(restored.subjects).length + ' materias y ' + restored.professors.length + ' profesores. Al restaurarlo se reemplaza el horario guardado en este dispositivo.'}],
       onSave(){
         hor = restored;
+        recordSubido('Importado',file.name,restored);
         saveHor(); renderHorario();
         $('backupMsg').textContent = 'Respaldo restaurado. Tu horario ya está como en el archivo.';
         return null;
@@ -2337,6 +2361,28 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
       HORARIOS_CARRERAS.forEach(c=>{
         body.appendChild(navBtn(c.name,'',()=>{ selCareer=c; level=1; renderSaved(); }));
       });
+      body.appendChild(el('p','aviso-title subidos-title','Subidos'));
+      const subidos=loadSubidos();
+      if(!subidos.length){
+        body.appendChild(el('p','aviso-text','Aquí aparecerán los horarios que importes o exportes manualmente desde Configuración.'));
+      }else{
+        subidos.forEach(item=>{
+          const card=el('div','aviso-card saved-group');
+          const when=new Date(item.at);
+          const fecha=isNaN(when)?'':when.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})+' · '+when.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'});
+          card.appendChild(el('p','aviso-title',item.kind+(fecha?' · '+fecha:'')));
+          if(item.name) card.appendChild(el('p','aviso-text',item.name));
+          const row=document.createElement('div'); row.className='subidos-row';
+          const use=document.createElement('button'); use.type='button'; use.className='btn-accent-soft'; use.textContent='Usar este horario';
+          use.onclick=()=>{
+            const h=sanitizeHor(JSON.parse(JSON.stringify(item.horario)));
+            confirmApply({classes:h.classes,subjects:h.subjects,professors:h.professors}, item.kind.toLowerCase()+(fecha?' del '+fecha:''));
+          };
+          const del=document.createElement('button'); del.type='button'; del.className='btn-surface subidos-del'; del.textContent='Eliminar';
+          del.onclick=()=>{ deleteSubido(item.id); renderSaved(); };
+          row.append(use,del); card.appendChild(row); body.appendChild(card);
+        });
+      }
     }else if(level===1){
       body.appendChild(backBtn(()=>{ level=0; renderSaved(); }));
       body.appendChild(el('p','aviso-title',selCareer.name));
