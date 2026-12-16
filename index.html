@@ -330,6 +330,40 @@
   .aviso-date{font-size:13px;color:var(--dim);margin:0 0 10px}
   .aviso-text{font-size:15px;line-height:1.55;margin:0 0 8px}
   .aviso-link{display:inline-block;margin-top:6px;color:var(--accent);font-weight:600;font-size:14.5px}
+
+  /* ===== pulido uniforme: botones, contraste y modo oscuro ===== */
+  :root{ --on-accent:#FFFFFF; --track:#ECE9E1; --shadow:0 1px 2px rgba(20,26,22,.06),0 4px 14px rgba(20,26,22,.05); }
+  html[data-theme="dark"]{
+    --bg:#0E120F; --surface:#1B211C; --text:#EEF3EF; --dim:#A7B3AA; --border:#2E3830;
+    --track:#232B25; --shadow:0 1px 2px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.35);
+  }
+  .btn-surface,.btn-accent-soft,.mini-btn,.today-btn,.confirm-btn{
+    min-height:48px; padding:0 20px; font-size:15px; font-weight:600; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border-radius:999px; box-shadow:var(--shadow); -webkit-tap-highlight-color:transparent;
+  }
+  .btn-surface{ background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .btn-surface svg{ color:var(--accent); flex:none; }
+  .btn-accent-soft{ background:var(--accent-soft); color:var(--accent-ink,var(--accent)); border:1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .btn-accent-soft svg{ color:var(--accent); flex:none; }
+  .mini-btn,.today-btn{ min-height:40px; padding:0 16px; font-size:13.5px; background:var(--surface); color:var(--text); border:1px solid var(--border); }
+  .view .cfg-open{ display:flex; width:100%; max-width:380px; margin-top:18px; }
+  #savedHorBtn{ display:flex; width:100%; max-width:380px; margin:10px 0 0; }
+  .view-nav button{ color:var(--dim); box-shadow:var(--shadow); }
+  .view-nav button.active{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .tabs,.day-tabs,.seg{ background:var(--track); border:1px solid var(--border); }
+  .tabs button,.day-tabs button,.seg button{ color:var(--dim); }
+  .tabs button.active,.day-tabs button.active,.seg button.active{ background:var(--surface); color:var(--text); box-shadow:var(--shadow); }
+  .class-card,.subj-card,.prof-card,.task-card,.aviso-card,.banner{ box-shadow:var(--shadow); }
+  .edit-btn{ color:var(--dim); }
+  .chip,.cat-chip{ background:var(--track); color:var(--text); border:1px solid var(--border); }
+  .esc-day.sel{ border-color:var(--accent); }
+  .esc-day.today{ box-shadow:inset 0 0 0 2px var(--accent); }
+  .sheet{ background:var(--bg); }
+  input,select,textarea{ color:var(--text); }
+  html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{ background:var(--surface); border-color:var(--border); }
+  html[data-theme="dark"] .class-card,html[data-theme="dark"] .subj-card,html[data-theme="dark"] .prof-card,
+  html[data-theme="dark"] .task-card,html[data-theme="dark"] .aviso-card{ background:var(--surface); }
 </style>
 </head>
 <body>
@@ -2268,6 +2302,39 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   mkBtn('Restablecer clases','¿Restablecer las clases?','Se borran todas tus materias y profesores. Las clases del horario se quedan, pero sin materia ni profesor ligados.',
     ()=>{ hor.subjects={}; hor.professors=[]; saveHor(); renderHorario(); });
   bb.parentNode.insertBefore(wrap,bb.nextSibling);
+})();
+
+/* pulido: color elegido con contraste en claro y oscuro + fuera la llave */
+(function(){
+  const wb=$('wrenchBtn'); if(wb) wb.remove();
+  const savedBtn=[...document.querySelectorAll('#viewHorario .btn-surface')].find(b=>b.textContent.includes('Horarios guardados'));
+  if(savedBtn){ savedBtn.id='savedHorBtn'; savedBtn.style.marginLeft=''; }
+  function rgb(hex){ return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)); }
+  function lum(hex){ const c=rgb(hex).map(v=>{ v/=255; return v<=.03928? v/12.92 : Math.pow((v+.055)/1.055,2.4); });
+    return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+  const baseApply=applyAccent;
+  applyAccent=function(){
+    const color=currentAccent(); const r=document.documentElement.style; const L=lum(color);
+    if(isDark()){
+      const acc = L<.18 ? blendHex(color,'#ffffff',.55) : blendHex(color,'#ffffff',.25);
+      r.setProperty('--accent',acc);
+      r.setProperty('--accent-soft',blendHex(color,'#141A15',.72));
+      r.setProperty('--accent-ink',blendHex(color,'#ffffff',.72));
+      r.setProperty('--on-accent', lum(acc)>.35 ? '#101511' : '#FFFFFF');
+    } else {
+      const acc = L>.22 ? blendHex(color,'#000000',.38) : color;
+      r.setProperty('--accent',acc);
+      r.setProperty('--accent-soft',blendHex(color,'#ffffff',.90));
+      r.setProperty('--accent-ink', L>.22 ? blendHex(color,'#000000',.45) : color);
+      r.setProperty('--on-accent', lum(acc)>.35 ? '#101511' : '#FFFFFF');
+    }
+    const dot=$('accentDot'), hex=$('accentHex'), inp=$('accentColor');
+    if(dot) dot.style.background=color;
+    if(hex) hex.textContent=color;
+    if(inp) inp.value=color;
+  };
+  applyAccent();
+  new MutationObserver(()=>applyAccent()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
 </script>
 </body>
