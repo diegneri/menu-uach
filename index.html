@@ -406,6 +406,9 @@
   body .saved-back{ background:none; border:0; color:var(--accent); font:inherit; font-weight:600; padding:4px 0 10px; cursor:pointer; }
   body .saved-years{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
   body .saved-year{ justify-content:center; font-size:20px; font-weight:700; min-height:64px; }
+  body .saved-group{ display:flex; align-items:center; gap:12px; }
+  body .saved-group .aviso-title{ margin:0; font-size:20px; }
+  body .saved-group .btn-accent-soft{ margin-left:auto; }
 </style>
 </head>
 <body>
@@ -2313,8 +2316,8 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   function renderSaved(){
     body.innerHTML='';
     if(level===0){
-      body.appendChild(el('p','aviso-text','Elige tu carrera. Horarios oficiales del primer semestre 2026-2027.'));
-      body.appendChild(navBtn('Parasitología Agrícola','4º · 5º · 6º · 7º',()=>{ level=1; renderSaved(); }));
+      body.appendChild(el('p','aviso-text','Elige tu carrera.'));
+      body.appendChild(navBtn('Parasitología Agrícola','',()=>{ level=1; renderSaved(); }));
     }else if(level===1){
       body.appendChild(backBtn(()=>{ level=0; renderSaved(); }));
       body.appendChild(el('p','aviso-title','Parasitología Agrícola'));
@@ -2329,11 +2332,12 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     }else{
       body.appendChild(backBtn(()=>{ level=1; renderSaved(); }));
       body.appendChild(el('p','aviso-title','Parasitología Agrícola · '+selYear+'º'));
+      const NUM={'Uno':'1','Dos':'2','Tres':'3','Cuatro':'4'};
       (HORARIOS_PARASITOLOGIA[selYear]||[]).forEach(g=>{
-        const label='Parasitología '+g.name;
-        const card=el('div','aviso-card');
-        card.appendChild(el('p','aviso-title',g.name));
-        card.appendChild(el('p','aviso-text',g.classes.length+' clases · '+Object.keys(g.subjects).length+' materias, con profesores y aulas'));
+        const num=selYear+'º'+(NUM[g.name.split(' ').pop()]||'');
+        const label='Parasitología '+num;
+        const card=el('div','aviso-card saved-group');
+        card.appendChild(el('p','aviso-title',num));
         const b=document.createElement('button'); b.type='button'; b.className='btn-accent-soft'; b.textContent='Usar este horario';
         b.onclick=()=>confirmApply(g,label);
         card.appendChild(b); body.appendChild(card);
