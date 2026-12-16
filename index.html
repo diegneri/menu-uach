@@ -2361,7 +2361,22 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
       HORARIOS_CARRERAS.forEach(c=>{
         body.appendChild(navBtn(c.name,'',()=>{ selCareer=c; level=1; renderSaved(); }));
       });
-      body.appendChild(el('p','aviso-title subidos-title','Subidos'));
+      body.appendChild(el('p','aviso-title subidos-title','Tus horarios'));
+      body.appendChild(navBtn('Subidos','',()=>{ level=3; renderSaved(); }));
+    }else if(level===1){
+      body.appendChild(backBtn(()=>{ level=0; renderSaved(); }));
+      body.appendChild(el('p','aviso-title',selCareer.name));
+      const grid=document.createElement('div'); grid.className='saved-years';
+      YEARS.filter(([y])=>selCareer.years[y]).forEach(([y,label])=>{
+        const b=document.createElement('button'); b.type='button'; b.className='btn-surface saved-year';
+        b.textContent=label;
+        b.onclick=()=>{ selYear=y; level=2; renderSaved(); };
+        grid.appendChild(b);
+      });
+      body.appendChild(grid);
+    }else if(level===3){
+      body.appendChild(backBtn(()=>{ level=0; renderSaved(); }));
+      body.appendChild(el('p','aviso-title','Subidos'));
       const subidos=loadSubidos();
       if(!subidos.length){
         body.appendChild(el('p','aviso-text','Aquí aparecerán los horarios que importes o exportes manualmente desde Configuración.'));
@@ -2383,17 +2398,6 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
           row.append(use,del); card.appendChild(row); body.appendChild(card);
         });
       }
-    }else if(level===1){
-      body.appendChild(backBtn(()=>{ level=0; renderSaved(); }));
-      body.appendChild(el('p','aviso-title',selCareer.name));
-      const grid=document.createElement('div'); grid.className='saved-years';
-      YEARS.filter(([y])=>selCareer.years[y]).forEach(([y,label])=>{
-        const b=document.createElement('button'); b.type='button'; b.className='btn-surface saved-year';
-        b.textContent=label;
-        b.onclick=()=>{ selYear=y; level=2; renderSaved(); };
-        grid.appendChild(b);
-      });
-      body.appendChild(grid);
     }else{
       body.appendChild(backBtn(()=>{ level=1; renderSaved(); }));
       body.appendChild(el('p','aviso-title',selCareer.name+' · '+selYear+'º'));
