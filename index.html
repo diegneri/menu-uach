@@ -2762,16 +2762,16 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     document.querySelectorAll('[data-go]').forEach(b=>{ b.onclick = ()=>showView(b.dataset.go); });
   }catch(e){}
     try{
-    const opens = (parseInt(store.get('menu-open-count-v3','0'),10) || 0) + 1;
-    store.set('menu-open-count-v3', String(opens));
-    if(opens >= 3 && store.get('menu-start-chosen-v3','') !== '1'){
+    const opens = (parseInt(store.get('menu-open-count-v4','0'),10) || 0) + 1;
+    store.set('menu-open-count-v4', String(opens));
+    if(opens >= 3 && store.get('menu-start-chosen-v4','') !== '1'){
       setTimeout(()=>{
         let chosen = store.get('menu-start-view','menu');
         const back=document.createElement('div'); back.className='start-backdrop';
         const card=document.createElement('div'); card.className='start-card';
         const previews = {
           menu:'<div class="pv"><div class="pv-title">Menú del día</div><div class="pv-meal" style="color:#B45309">Desayuno</div><div class="pv-line">Huevos a la mexicana</div><div class="pv-meal" style="color:#1E5B3E">Comida</div><div class="pv-line">Pollo en mole rojo</div><div class="pv-meal" style="color:#1D4E89">Cena</div><div class="pv-line">Sopa azteca</div></div>',
-          horario:'<div class="pv"><div class="pv-title">Mi horario · 6º4 Parasitología</div><div class="pv-class" style="border-left-color:#5F9E5F">9:30 Biología y Taxonomía de la Maleza</div><div class="pv-class" style="border-left-color:#E08A2E">11:00 Olericultura</div><div class="pv-class" style="border-left-color:#7C5CBF">15:00 Estados Inmaduros de los Insectos</div></div>',
+          horario:'<div class="pv"><div class="pv-title">Mi horario · Parasitología</div><div class="pv-class" style="border-left-color:#5F9E5F">9:30 Biología y Taxonomía de la Maleza</div><div class="pv-class" style="border-left-color:#E08A2E">11:00 Olericultura</div><div class="pv-class" style="border-left-color:#7C5CBF">15:00 Estados Inmaduros de los Insectos</div></div>',
           calendario:'<div class="pv"><div class="pv-title">Calendario escolar 2026-2027</div><div class="pv-cal">'+Array.from({length:28},(_,i)=>'<span class="'+(i===14?'pv-today':'')+'">'+(i+1)+'</span>').join('')+'</div><div class="pv-line">Inicio de semestre: 25 de enero</div></div>'
         };
         card.innerHTML = '<h3 class="start-title">Elige qué quieres ver primero</h3>'
@@ -2789,7 +2789,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
         draw();
         card.querySelector('.start-save').onclick=()=>{
           store.set('menu-start-view', chosen);
-          store.set('menu-start-chosen-v3','1');
+          store.set('menu-start-chosen-v4','1');
           document.querySelectorAll('[data-start-view]').forEach(o=>o.classList.toggle('active', o.dataset.startView===chosen));
           card.innerHTML = '<h3 class="start-title">¡Listo!</h3>'
             + '<p class="start-text">Puedes cambiar tu opción cuando quieras en <b>Configuración → Vista al abrir</b>, y cambiar de apartado en cualquier momento con los tres botones de arriba:</p>'
