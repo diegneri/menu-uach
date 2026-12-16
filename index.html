@@ -370,6 +370,11 @@
   .share-strip p{ color:var(--text); }
   .share-strip button{ background:var(--surface); color:var(--accent-ink,var(--accent)); border:1px solid color-mix(in srgb, var(--accent) 40%, transparent); min-height:44px; padding:0 18px; box-shadow:var(--shadow); }
   .share-note{ color:var(--dim); }
+  :root{ --track:#E8E8E8; }
+  .chip,.cat-chip{ background:#F2F2F2; }
+  html[data-theme="dark"]{ --track:#232B25; }
+  html[data-theme="dark"] .chip,html[data-theme="dark"] .cat-chip{ background:var(--track); }
+  .reset-color-btn{ height:44px; width:44px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--dim); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; box-shadow:var(--shadow); vertical-align:middle; margin-left:10px; }
 </style>
 </head>
 <body>
@@ -2341,6 +2346,18 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   };
   applyAccent();
   new MutationObserver(()=>applyAccent()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+
+/* botón icono: restablecer color al azul predeterminado */
+(function(){
+  const inp=$('accentColor'); if(!inp) return;
+  const anchor=$('accentDot')||inp;
+  const row=anchor.closest('div')||anchor.parentNode;
+  const b=document.createElement('button');
+  b.type='button'; b.className='reset-color-btn'; b.setAttribute('aria-label','Restablecer color'); b.title='Restablecer color';
+  b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>';
+  b.onclick=()=>{ store.set('menu-accent-color','#1E4F8A'); applyAccent(); };
+  if(row && row.parentNode) row.parentNode.insertBefore(b,row.nextSibling);
 })();
 </script>
 </body>
