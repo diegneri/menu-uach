@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-16 00:21 America/Mexico_City",
-  "lastCheckedAt": "2026-12-16T05:50:21.774Z",
-  "lastStatus": "sin_cambios",
+  "updatedAt": "2026-12-16T06:59:13.682305+00:00",
+  "lastCheckedAt": "2026-12-16T06:59:13.682305+00:00",
+  "lastStatus": "ok",
   "lastMessage": "Sin menús nuevos",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
@@ -1787,6 +1787,51 @@
           "limón",
           "salsa roja",
           "gelatina de leche",
+          "agua de sabor",
+          "té"
+        ]
+      },
+      "specialPostUrl": null
+    },
+    {
+      "menuDate": "2026-12-16",
+      "fechaLabel": "Miércoles 16 de diciembre de 2026",
+      "postUrl": "https://www.instagram.com/p/Dg__GVWxhnQ/",
+      "desayuno": {
+        "horario": "06:50 – 09:00",
+        "items": [
+          "huevo con nopales en salsa verde",
+          "frijoles de la olla",
+          "tortillas",
+          "doraditas",
+          "cereal",
+          "leche",
+          "té"
+        ]
+      },
+      "comida": {
+        "horario": "12:00 – 15:00",
+        "items": [
+          "tinga de pollo",
+          "pasta de codito blanco",
+          "lechuga",
+          "queso",
+          "crema",
+          "frijoles refritos",
+          "fruta en almíbar",
+          "tostada",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 20:00",
+        "items": [
+          "pocholas en salsa roja",
+          "tortilla",
+          "ensalada de lechuga y jitomate",
+          "frijoles guisados",
+          "fruta",
+          "yogurt",
           "agua de sabor",
           "té"
         ]
