@@ -1683,8 +1683,8 @@ function renderMaterias(){
       card.appendChild(el('div','s-name', name));
       const count = hor.classes.filter(c=>c.subject===name).length;
       const profs = subjectProfessors(name);
-      card.appendChild(el('div','s-count',
-        (count===1 ? '1 clase en tu horario' : count + ' clases en tu horario') + (profs.length ? ' · ' + profs.join(', ') : '')));
+      profs.forEach(n=>card.appendChild(el('div','s-count s-prof','• ' + n)));
+      card.appendChild(el('div','s-count', count===1 ? '1 clase por semana' : count + ' clases por semana'));
       card.appendChild(pencilBtn('Editar materia', ()=>subjectForm(name)));
       grid.appendChild(card);
     });
