@@ -387,6 +387,8 @@
   body #days button.active{ background:var(--surface) !important; color:var(--text) !important; box-shadow:var(--shadow); }
   body .jump button{ border-color:transparent !important; }
   body .jump button.now,body .jump button.active{ border-color:var(--border) !important; }
+  body .day-tabs button.today-tab{ box-shadow:inset 0 0 0 2px var(--warm); font-weight:700; }
+  body .day-tabs button.today-tab.active{ background:color-mix(in srgb, var(--warm) 16%, var(--surface)); }
 </style>
 </head>
 <body>
@@ -1492,6 +1494,7 @@ function classCard(c){
   const nowHM = String(nowD.getHours()).padStart(2,'0') + ':' + String(nowD.getMinutes()).padStart(2,'0');
   const enCurso = c.day===calDow(todayStr(0)) && nowHM>=c.start && nowHM<c.end;
   if(enCurso){
+    card.dataset.enCurso = '1';
     card.style.background = 'color-mix(in srgb, ' + subjectColor(c.subject) + ' 14%, var(--surface))';
     card.style.borderColor = subjectColor(c.subject);
     card.style.borderLeftWidth = '8px';
@@ -1549,11 +1552,17 @@ function renderDayTabs(){
   const todayDow = calDow(todayStr(0));
   HOR_DAYS.forEach((d,i)=>{
     const day = i+1;
-    const b = el('button', day===horDay ? 'active' : '');
+    const b = el('button', (day===horDay ? 'active' : '') + (day===todayDow ? ' today-tab' : ''));
     b.type='button';
     b.appendChild(document.createTextNode(d.slice(0,3)));
-    if(day===todayDow) b.appendChild(el('span','hoy-dot','Hoy'));
-    b.onclick = ()=>{ horDay = day; renderDayTabs(); renderHorarioBody(); };
+    b.onclick = ()=>{
+      if(day===horDay){
+        const cur = document.querySelector('.class-card[data-en-curso="1"]');
+        if(cur) cur.scrollIntoView({behavior:'smooth', block:'center'});
+        return;
+      }
+      horDay = day; renderDayTabs(); renderHorarioBody();
+    };
     tabs.appendChild(b);
   });
 }
