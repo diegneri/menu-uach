@@ -1939,6 +1939,7 @@ function setGroup(tab, title, nodes){
       seg.appendChild(b);
     });
     const startDesc = el('p','desc','Elige el apartado que quieres ver primero al abrir la aplicación.');
+    startDesc.style.cssText='font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 0';
     setGroup(ajustes,'Vista al abrir',[seg, startDesc]);
     setGroup(ajustes,'Pantalla',[fsBtns]);
     setGroup(ajustes,'Menú del día',[jumpRow]);
