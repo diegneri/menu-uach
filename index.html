@@ -433,7 +433,7 @@ body .jump button .dot{display:none !important}
 body .jump button{border:1px solid color-mix(in srgb, var(--text) 16%, transparent) !important;box-shadow:none !important}
 body .jump button.now,body .jump button.active{box-shadow:none !important}
 </style>
-<style>body .jump button.current{box-shadow:inset 0 0 0 1px var(--accent) !important}body .day-tabs button.today-tab{box-shadow:inset 0 0 0 1px var(--accent)}</style><style>body .contact-row{display:flex;gap:8px;margin-top:10px}body .contact-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);font-weight:600;font-size:14px;text-decoration:none}body .contact-btn.wa{color:#128C4B}body .contact-btn.mail{color:var(--accent)}</style><style>body .contact-btn{gap:8px}body .contact-btn svg{flex:0 0 auto}</style></head>
+<style>body .jump button.current{box-shadow:inset 0 0 0 1px var(--accent) !important}body .day-tabs button.today-tab{box-shadow:inset 0 0 0 1px var(--accent)}</style><style>body .contact-row{display:flex;gap:8px;margin-top:10px}body .contact-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);font-weight:600;font-size:14px;text-decoration:none}body .contact-btn.wa{color:#128C4B}body .contact-btn.mail{color:var(--accent)}</style><style>body .contact-btn{gap:8px}body .contact-btn svg{flex:0 0 auto}</style><style>body .contact-row{justify-content:center}body .contact-btn{flex:0 1 auto;min-width:132px;padding:0 18px}body .contact-opts{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface,#fff)}body .contact-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:none;border-bottom:1px solid var(--border);font:inherit;font-size:15px;color:var(--text);cursor:pointer;text-align:left}body .contact-opt:last-child{border-bottom:none}body .contact-opt svg{flex:0 0 auto}body .contact-opt .opt-check{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}body .contact-opt.active .opt-check{visibility:visible}body .contact-opt.active{background:color-mix(in srgb,var(--accent) 8%,transparent)}</style></head>
 <body>
 <div class="topbar">
   <div class="uni-row">
@@ -1726,10 +1726,10 @@ function mailLink(email){
     : 'https://outlook.live.com/mail/0/deeplink/compose?to='+encodeURIComponent(email);
 }
 
-const LOGO_WA = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 258"><defs><linearGradient id="SVGK3KZq49U" x1="50%" x2="50%" y1="100%" y2="0%"><stop offset="0%" stop-color="#1faf38"/><stop offset="100%" stop-color="#60d669"/></linearGradient><linearGradient id="SVGefMkoEOd" x1="50%" x2="50%" y1="100%" y2="0%"><stop offset="0%" stop-color="#f9f9f9"/><stop offset="100%" stop-color="#fff"/></linearGradient></defs><path fill="url(#SVGK3KZq49U)" d="M5.463 127.456c-.006 21.677 5.658 42.843 16.428 61.499L4.433 252.697l65.232-17.104a123 123 0 0 0 58.8 14.97h.054c67.815 0 123.018-55.183 123.047-123.01c.013-32.867-12.775-63.773-36.009-87.025c-23.23-23.25-54.125-36.061-87.043-36.076c-67.823 0-123.022 55.18-123.05 123.004"/><path fill="url(#SVGefMkoEOd)" d="M1.07 127.416c-.007 22.457 5.86 44.38 17.014 63.704L0 257.147l67.571-17.717c18.618 10.151 39.58 15.503 60.91 15.511h.055c70.248 0 127.434-57.168 127.464-127.423c.012-34.048-13.236-66.065-37.3-90.15C194.633 13.286 162.633.014 128.536 0C58.276 0 1.099 57.16 1.071 127.416m40.24 60.376l-2.523-4.005c-10.606-16.864-16.204-36.352-16.196-56.363C22.614 69.029 70.138 21.52 128.576 21.52c28.3.012 54.896 11.044 74.9 31.06c20.003 20.018 31.01 46.628 31.003 74.93c-.026 58.395-47.551 105.91-105.943 105.91h-.042c-19.013-.01-37.66-5.116-53.922-14.765l-3.87-2.295l-40.098 10.513z"/><path fill="#fff" d="M96.678 74.148c-2.386-5.303-4.897-5.41-7.166-5.503c-1.858-.08-3.982-.074-6.104-.074c-2.124 0-5.575.799-8.492 3.984c-2.92 3.188-11.148 10.892-11.148 26.561s11.413 30.813 13.004 32.94c1.593 2.123 22.033 35.307 54.405 48.073c26.904 10.609 32.379 8.499 38.218 7.967c5.84-.53 18.844-7.702 21.497-15.139c2.655-7.436 2.655-13.81 1.859-15.142c-.796-1.327-2.92-2.124-6.105-3.716s-18.844-9.298-21.763-10.361c-2.92-1.062-5.043-1.592-7.167 1.597c-2.124 3.184-8.223 10.356-10.082 12.48c-1.857 2.129-3.716 2.394-6.9.801c-3.187-1.598-13.444-4.957-25.613-15.806c-9.468-8.442-15.86-18.867-17.718-22.056c-1.858-3.184-.199-4.91 1.398-6.497c1.431-1.427 3.186-3.719 4.78-5.578c1.588-1.86 2.118-3.187 3.18-5.311c1.063-2.126.531-3.986-.264-5.579c-.798-1.593-6.987-17.343-9.819-23.64"/></svg>';
+const LOGO_WA = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><g transform="translate(3.6 3.6) scale(0.7)"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></g></svg>';
 const LOGO_OUTLOOK = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 32 32"><path fill="#0072c6" d="M19.484 7.937v5.477l1.916 1.205a.5.5 0 0 0 .21 0l8.238-5.554a1.174 1.174 0 0 0-.959-1.128Z"/><path fill="#0072c6" d="m19.484 15.457l1.747 1.2a.52.52 0 0 0 .543 0c-.3.181 8.073-5.378 8.073-5.378v10.066a1.408 1.408 0 0 1-1.49 1.555h-8.874zm-9.044-2.525a1.61 1.61 0 0 0-1.42.838a4.13 4.13 0 0 0-.526 2.218A4.05 4.05 0 0 0 9.02 18.2a1.6 1.6 0 0 0 2.771.022a4 4 0 0 0 .515-2.2a4.37 4.37 0 0 0-.5-2.281a1.54 1.54 0 0 0-1.366-.809"/><path fill="#0072c6" d="M2.153 5.155v21.427L18.453 30V2Zm10.908 14.336a3.23 3.23 0 0 1-2.7 1.361a3.19 3.19 0 0 1-2.64-1.318A5.46 5.46 0 0 1 6.706 16.1a5.87 5.87 0 0 1 1.036-3.616a3.27 3.27 0 0 1 2.744-1.384a3.12 3.12 0 0 1 2.61 1.321a5.64 5.64 0 0 1 1 3.484a5.76 5.76 0 0 1-1.035 3.586"/></svg>';
 const LOGO_GMAIL = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 193"><path fill="#4285f4" d="M58.182 192.05V93.14L27.507 65.077L0 49.504v125.091c0 9.658 7.825 17.455 17.455 17.455z"/><path fill="#34a853" d="M197.818 192.05h40.727c9.659 0 17.455-7.826 17.455-17.455V49.505l-31.156 17.837l-27.026 25.798z"/><path fill="#ea4335" d="m58.182 93.14l-4.174-38.647l4.174-36.989L128 69.868l69.818-52.364l4.669 34.992l-4.669 40.644L128 145.504z"/><path fill="#fbbc04" d="M197.818 17.504V93.14L256 49.504V26.231c0-21.585-24.64-33.89-41.89-20.945z"/><path fill="#c5221f" d="m0 49.504l26.759 20.07L58.182 93.14V17.504L41.89 5.286C24.61-7.66 0 4.646 0 26.23z"/></svg>';
-const LOGO_PHONE = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="phg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65D95E"/><stop offset="1" stop-color="#1DB954"/></linearGradient></defs><rect width="24" height="24" rx="5.5" fill="url(#phg)"/><path fill="#fff" d="M17.6 15.9c-.3-.1-1.7-.9-2-1-.3-.1-.5-.2-.7.1-.2.3-.8 1-1 1.2-.2.2-.3.2-.6.1a7.6 7.6 0 0 1-3.7-3.2c-.3-.5.3-.5.8-1.6a.7.7 0 0 0 0-.6c-.1-.2-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.3 5.2 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4Z"/></svg>';
+const LOGO_PHONE = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#34C759"/><g transform="translate(4.2 4.2) scale(0.65)"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g></svg>';
 const LOGO_MSG = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="msg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65D95E"/><stop offset="1" stop-color="#1DB954"/></linearGradient></defs><rect width="24" height="24" rx="5.5" fill="url(#msg)"/><path fill="#fff" d="M12 4.5c-4 0-7.2 2.9-7.2 6.5 0 2 1 3.8 2.7 5L6.8 19l3.4-1.7c.6.2 1.2.2 1.8.2 4 0 7.2-2.9 7.2-6.5S16 4.5 12 4.5Z"/></svg>';
 function phoneMethod(){ const m=store.get('menu-phone-method','whatsapp'); return ['whatsapp','telefono','mensajes'].includes(m) ? m : 'whatsapp'; }
 function contactMethod(){ const m=store.get('menu-contact-method','outlook'); return ['whatsapp','outlook','gmail'].includes(m) ? m : 'outlook'; }
@@ -2044,28 +2044,29 @@ function setGroup(tab, title, nodes){
       try{ if(navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); shareBtn.textContent='Enlace copiado'; setTimeout(()=>shareBtn.textContent='Compartir la página',2000); } }catch(e){}
     };
     qrBox.appendChild(shareBtn);
-    const subHead = txt=>{ const h=el('p',null,txt); h.style.cssText='font-size:14px;font-weight:600;color:var(--text);margin:14px 0 8px'; return h; };
-    const mkSeg = (opts,current,key)=>{
-      const seg = el('div','seg');
-      opts.forEach(([val,labelText])=>{
-        const b = el('button',null,labelText);
+    const subHead = txt=>{ const h=el('p',null,txt); h.style.cssText='font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);margin:16px 0 6px'; return h; };
+    const optList = (opts,current,key)=>{
+      const list=el('div','contact-opts');
+      opts.forEach(([val,labelText,logo])=>{
+        const b=el('button','contact-opt');
         b.type='button';
+        b.innerHTML=logo+'<span>'+labelText+'</span><span class="opt-check">✓</span>';
         b.classList.toggle('active', current()===val);
-        b.onclick = ()=>{
-          store.set(key, val);
-          [...seg.children].forEach(x=>x.classList.toggle('active', x===b));
+        b.onclick=()=>{
+          store.set(key,val);
+          [...list.children].forEach(x=>x.classList.toggle('active', x===b));
           renderHorario();
         };
-        seg.appendChild(b);
+        list.appendChild(b);
       });
-      return seg;
+      return list;
     };
-    const phoneSeg = mkSeg([['whatsapp','WhatsApp'],['telefono','Teléfono'],['mensajes','Mensajes']], phoneMethod, 'menu-phone-method');
-    const mailSeg = mkSeg([['outlook','Outlook'],['gmail','Gmail']], contactMethod, 'menu-contact-method');
+    const phoneOpts = optList([['whatsapp','WhatsApp',LOGO_WA],['telefono','Teléfono',LOGO_PHONE],['mensajes','Mensajes de texto',LOGO_MSG]], phoneMethod, 'menu-phone-method');
+    const mailOpts = optList([['outlook','Outlook',LOGO_OUTLOOK],['gmail','Gmail',LOGO_GMAIL]], contactMethod, 'menu-contact-method');
     const mailDesc = el('p','desc','Al tocar el contacto de un profesor se abre directo la aplicación que elijas aquí.');
     mailDesc.style.cssText='font-size:14px;line-height:1.5;color:var(--dim);margin:10px 0 0';
     const firstHead = subHead('Número de teléfono'); firstHead.style.marginTop='0';
-    setGroup(ajustes,'Método de contacto',[firstHead, phoneSeg, subHead('Correo'), mailSeg, mailDesc]);
+    setGroup(ajustes,'Método de contacto',[firstHead, phoneOpts, subHead('Correo'), mailOpts, mailDesc]);
     setGroup(ajustes,'Compartir por QR',[qrBox]);
     if(backupDesc) backupDesc.style.marginTop='2px';
     if(g && backupTitle) backupTitle.remove();
