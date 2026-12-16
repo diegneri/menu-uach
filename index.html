@@ -433,7 +433,7 @@ body .jump button .dot{display:none !important}
 body .jump button{border:1px solid color-mix(in srgb, var(--text) 16%, transparent) !important;box-shadow:none !important}
 body .jump button.now,body .jump button.active{box-shadow:none !important}
 </style>
-<style>body .jump button.current{box-shadow:inset 0 0 0 1px var(--accent) !important}body .day-tabs button.today-tab{box-shadow:inset 0 0 0 1px var(--accent)}</style><style>body .contact-row{display:flex;gap:8px;margin-top:10px}body .contact-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);font-weight:600;font-size:14px;text-decoration:none}body .contact-btn.wa{color:#128C4B}body .contact-btn.mail{color:var(--accent)}</style><style>body .contact-btn{gap:8px}body .contact-btn svg{flex:0 0 auto}</style><style>body .contact-row{justify-content:center}body .contact-btn{flex:0 1 auto;min-width:132px;padding:0 18px}body .contact-opts{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface,#fff)}body .contact-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:none;border-bottom:1px solid var(--border);font:inherit;font-size:15px;color:var(--text);cursor:pointer;text-align:left}body .contact-opt:last-child{border-bottom:none}body .contact-opt svg{flex:0 0 auto}body .contact-opt .opt-check{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}body .contact-opt.active .opt-check{visibility:visible}body .contact-opt.active{background:color-mix(in srgb,var(--accent) 8%,transparent)}</style><style>body .logo-slot{width:26px;height:24px;flex:0 0 26px;display:inline-flex;align-items:center;justify-content:center}body .logo-slot img{display:block;object-fit:contain}body .contact-btn{gap:6px;flex:1 1 0;max-width:170px;min-width:0;padding:0 10px}body .contact-opt{gap:10px}</style></head>
+<style>body .jump button.current{box-shadow:inset 0 0 0 1px var(--accent) !important}body .day-tabs button.today-tab{box-shadow:inset 0 0 0 1px var(--accent)}</style><style>body .contact-row{display:flex;gap:8px;margin-top:10px}body .contact-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);font-weight:600;font-size:14px;text-decoration:none}body .contact-btn.wa{color:#128C4B}body .contact-btn.mail{color:var(--accent)}</style><style>body .contact-btn{gap:8px}body .contact-btn svg{flex:0 0 auto}</style><style>body .contact-row{justify-content:center}body .contact-btn{flex:0 1 auto;min-width:132px;padding:0 18px}body .contact-opts{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface,#fff)}body .contact-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:none;border-bottom:1px solid var(--border);font:inherit;font-size:15px;color:var(--text);cursor:pointer;text-align:left}body .contact-opt:last-child{border-bottom:none}body .contact-opt svg{flex:0 0 auto}body .contact-opt .opt-check{margin-left:auto;color:var(--accent);font-weight:700;visibility:hidden}body .contact-opt.active .opt-check{visibility:visible}body .contact-opt.active{background:color-mix(in srgb,var(--accent) 8%,transparent)}</style><style>body .logo-slot{width:26px;height:24px;flex:0 0 26px;display:inline-flex;align-items:center;justify-content:center}body .logo-slot img{display:block;object-fit:contain}body .contact-btn{gap:6px;flex:1 1 0;max-width:170px;min-width:0;padding:0 10px}body .contact-opt{gap:10px}</style><style>body .clases-jump{position:sticky;top:8px;z-index:5;margin:14px 0 4px}body .clases-jump button.current{background:color-mix(in srgb,var(--accent) 16%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}</style></head>
 <body>
 <div class="topbar">
   <div class="uni-row">
@@ -1740,8 +1740,13 @@ function openContact(kind,value){
     const m = phoneMethod();
     if(m==='telefono'){ window.location.href='tel:'+digits; return; }
     if(m==='mensajes'){ window.location.href='sms:'+digits; return; }
-    const url = waLink(value);
-    if(url) window.open(url,'_blank','noopener');
+    let d = String(value).replace(/\D/g,'');
+    if(d.length===10) d='52'+d;
+    if(d.length>=11){
+      const t=Date.now();
+      window.location.href='whatsapp://send?phone='+d;
+      setTimeout(()=>{ if(!document.hidden && Date.now()-t<2500) window.location.href='https://wa.me/'+d; },1600);
+    }
     return;
   }
   const to = encodeURIComponent(value);
@@ -1830,8 +1835,8 @@ function renderProfesores(){
         });
         card.appendChild(list);
       }
-      if(profPhone(p)) card.appendChild(el('div','p-line', profPhone(p)));
-      if(profEmail(p)) card.appendChild(el('div','p-line', profEmail(p)));
+      if(profPhone(p)) card.appendChild(el('div','p-line', '• Teléfono: ' + profPhone(p)));
+      if(profEmail(p)) card.appendChild(el('div','p-line', '• Correo electrónico: ' + profEmail(p)));
       const cb = contactBtns(profPhone(p), profEmail(p));
       if(cb) card.appendChild(cb);
       card.appendChild(pencilBtn('Editar profesor', ()=>professorForm(p)));
@@ -1841,6 +1846,38 @@ function renderProfesores(){
   const btn = el('button','add-btn ghost','＋ Agregar profesor');
   btn.onclick = ()=>professorForm(null);
   body.appendChild(btn);
+}
+let clasesJumpBuilt=false;
+function setupClasesJump(){
+  const tab=$('htab-clases'); if(!tab) return;
+  let bar=$('clasesJump');
+  if(!bar){
+    bar=el('div','jump clases-jump'); bar.id='clasesJump';
+    [['materias','Materias'],['profesores','Profesores']].forEach(([key,label])=>{
+      const b=el('button',null,label); b.type='button'; b.dataset.jump=key;
+      b.onclick=()=>{
+        setClasesJump(key);
+        const target = key==='materias' ? tab.querySelector('.sec-title') : tab.querySelectorAll('.sec-title')[1];
+        if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+      };
+      bar.appendChild(b);
+    });
+    tab.insertBefore(bar, tab.firstChild);
+    if(!clasesJumpBuilt){
+      clasesJumpBuilt=true;
+      window.addEventListener('scroll',()=>{
+        if(horTab!=='clases') return;
+        const titles=tab.querySelectorAll('.sec-title');
+        if(titles.length<2) return;
+        const y=titles[1].getBoundingClientRect().top;
+        setClasesJump(y < window.innerHeight*0.45 ? 'profesores' : 'materias');
+      },{passive:true});
+    }
+  }
+  setClasesJump('materias');
+}
+function setClasesJump(key){
+  document.querySelectorAll('#clasesJump button').forEach(b=>b.classList.toggle('current', b.dataset.jump===key));
 }
 function renderHorario(){
   if(horDay===null) horDay = todayHorDay();
@@ -1855,6 +1892,7 @@ function renderHorario(){
   renderTasks();
   renderMaterias();
   renderProfesores();
+  setupClasesJump();
 }
 document.querySelectorAll('#horTabs button').forEach(b=>{
   b.onclick = ()=>{ horTab = b.dataset.htab; renderHorario(); };
