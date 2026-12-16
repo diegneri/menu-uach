@@ -2491,7 +2491,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   pick.parentNode.insertBefore(b,pick.nextSibling);
 })();
 
-/* sugerencia de nuevas pestañas: solo a quien no las ha probado, máximo 2 veces */
+/* sugerencia de nuevas pestañas: para todos, máximo 2 veces */
 (function(){
   try{
     const origShow = showView;
@@ -2502,15 +2502,13 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     document.querySelectorAll('[data-go]').forEach(b=>{ b.onclick = ()=>showView(b.dataset.go); });
   }catch(e){}
   try{
-    if(store.get('menu-visited-tabs','')==='1') return;
-    const seen = parseInt(store.get('menu-hint-seen','0'),10) || 0;
+    const seen = parseInt(store.get('menu-hint-seen-v2','0'),10) || 0;
     if(seen >= 2) return;
     setTimeout(()=>{
-      if(store.get('menu-visited-tabs','')==='1') return;
       if(!$('viewMenu') || $('viewMenu').hidden) return;
       const card=document.createElement('div'); card.className='hint-card'; card.id='hintCard';
       const close=(count)=>{
-        if(count) store.set('menu-hint-seen', String(seen+1));
+        if(count) store.set('menu-hint-seen-v2', String(seen+1));
         card.remove();
       };
       const title=document.createElement('div'); title.className='hint-title';
@@ -2523,9 +2521,9 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
       text.textContent='Ahora puedes guardar tu horario con tus clases y tareas, y ver el calendario escolar, desde los botones de arriba.';
       const row1=document.createElement('div'); row1.className='hint-row';
       const bHor=document.createElement('button'); bHor.type='button'; bHor.className='hint-btn hint-main'; bHor.textContent='Ver Mi horario';
-      bHor.onclick=()=>{ store.set('menu-hint-seen','2'); card.remove(); showView('horario'); };
+      bHor.onclick=()=>{ store.set('menu-hint-seen-v2','2'); card.remove(); showView('horario'); };
       const bCal=document.createElement('button'); bCal.type='button'; bCal.className='hint-btn'; bCal.textContent='Ver Calendario';
-      bCal.onclick=()=>{ store.set('menu-hint-seen','2'); card.remove(); showView('calendario'); };
+      bCal.onclick=()=>{ store.set('menu-hint-seen-v2','2'); card.remove(); showView('calendario'); };
       row1.append(bHor,bCal);
       const lab=document.createElement('div'); lab.className='hint-label'; lab.textContent='Vista al abrir la página:';
       const seg=document.createElement('div'); seg.className='hint-seg';
