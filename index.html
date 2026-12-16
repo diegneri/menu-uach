@@ -375,6 +375,13 @@
   html[data-theme="dark"]{ --track:#232B25; }
   html[data-theme="dark"] .chip,html[data-theme="dark"] .cat-chip{ background:var(--track); }
   .reset-color-btn{ height:44px; width:44px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--dim); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; box-shadow:var(--shadow); vertical-align:middle; margin-left:10px; }
+  body .seg{ background:var(--track) !important; border:1px solid var(--border); }
+  body .seg button{ color:var(--dim) !important; }
+  body .seg button.active{ background:var(--surface) !important; color:var(--text) !important; box-shadow:var(--shadow); }
+  body .date-pill{ background:var(--track) !important; color:var(--text) !important; border:1px solid var(--border); }
+  body .jump{ background:var(--track); border:1px solid var(--border); box-shadow:none; }
+  body .jump button{ background:transparent; border:1px solid transparent; box-shadow:none; color:var(--text); }
+  body .jump button.now,body .jump button.active{ background:var(--surface); border-color:var(--border); box-shadow:var(--shadow); }
 </style>
 </head>
 <body>
