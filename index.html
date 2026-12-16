@@ -1880,9 +1880,6 @@ function setGroup(tab, title, nodes){
     const backupMsg = $('backupMsg');
     ajustes.innerHTML='';
     if(title) ajustes.appendChild(title);
-    setGroup(ajustes,'Pantalla',[fsBtns]);
-    setGroup(ajustes,'Menú del día',[jumpRow]);
-    const g = setGroup(ajustes,'Mi horario',[backupDesc, backupBtns, backupMsg]);
     const seg = el('div','seg');
     [['menu','Menú'],['horario','Horario'],['calendario','Calendario']].forEach(([val,labelText])=>{
       const b = el('button',null,labelText);
@@ -1895,6 +1892,9 @@ function setGroup(tab, title, nodes){
       seg.appendChild(b);
     });
     setGroup(ajustes,'Vista al abrir',[seg]);
+    setGroup(ajustes,'Pantalla',[fsBtns]);
+    setGroup(ajustes,'Menú del día',[jumpRow]);
+    const g = setGroup(ajustes,'Mi horario',[backupDesc, backupBtns, backupMsg]);
     const qrBox = el('div','qr-box');
     const qrImg = el('img'); qrImg.src = QR_IMG; qrImg.alt = 'Código QR de la página del menú';
     qrBox.appendChild(qrImg);
