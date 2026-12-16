@@ -433,7 +433,7 @@ body .jump button .dot{display:none !important}
 body .jump button{border:1px solid color-mix(in srgb, var(--text) 16%, transparent) !important;box-shadow:none !important}
 body .jump button.now,body .jump button.active{box-shadow:none !important}
 </style>
-<style>body .jump button.current{box-shadow:inset 0 0 0 1px var(--accent) !important}body .day-tabs button.today-tab{box-shadow:inset 0 0 0 1px var(--accent)}</style></head>
+<style>body .jump button.current{box-shadow:inset 0 0 0 1px var(--accent) !important}body .day-tabs button.today-tab{box-shadow:inset 0 0 0 1px var(--accent)}</style><style>body .contact-row{display:flex;gap:8px;margin-top:10px}body .contact-btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:12px;border:1px solid var(--border);background:var(--surface,#fff);color:var(--text);font-weight:600;font-size:14px;text-decoration:none}body .contact-btn.wa{color:#128C4B}body .contact-btn.mail{color:var(--accent)}</style></head>
 <body>
 <div class="topbar">
   <div class="uni-row">
@@ -1246,7 +1246,7 @@ function sanitizeHor(raw){
       let subjects = [];
       if(Array.isArray(p.subjects)) subjects = p.subjects.map(s=>cleanText(s,80)).filter(Boolean);
       else if(p.subject) subjects = [cleanText(p.subject,80)].filter(Boolean);
-      h.professors.push({name, subjects: [...new Set(subjects)].slice(0,50), contact: cleanText(p.contact,80)});
+      h.professors.push({name, subjects: [...new Set(subjects)].slice(0,50), contact: cleanText(p.contact,80), phone: cleanText(p.phone,30), email: cleanText(p.email,80)});
     });
   }
   if(Array.isArray(raw.classes)){
@@ -1434,6 +1434,22 @@ function openForm(opts){
       box.appendChild(wrap);
       return;
     }
+    if(f.type==='contact-links'){
+      const wrap = el('div','f-field');
+      const drawLinks = ()=>{
+        wrap.innerHTML='';
+        const ph = $('ff-phone') ? $('ff-phone').value : '';
+        const em = $('ff-email') ? $('ff-email').value : '';
+        const cb = contactBtns(ph, em);
+        if(cb) wrap.appendChild(cb);
+      };
+      setTimeout(()=>{
+        ['ff-phone','ff-email'].forEach(id=>{ const i=$(id); if(i) i.addEventListener('input', drawLinks); });
+        drawLinks();
+      },0);
+      box.appendChild(wrap);
+      return;
+    }
     if(f.type==='note'){
       const p = el('p',null,f.text);
       p.style.cssText='font-size:15px;line-height:1.6;margin:16px 0 0';
@@ -1476,7 +1492,7 @@ function openForm(opts){
 function formValues(){
   const v = {};
   (formState.fields||[]).forEach(f=>{
-    if(f.type==='note') return;
+    if(f.type==='note' || f.type==='contact-links') return;
     if(f.type==='subjects'){ v[f.id] = [...(formState._subjects||[])]; return; }
     const input = $('ff-' + f.id);
     v[f.id] = input ? input.value : '';
@@ -1694,15 +1710,47 @@ function renderMaterias(){
   btn.onclick = ()=>subjectForm(null);
   body.appendChild(btn);
 }
+
+/* contacto de profesores: teléfono (WhatsApp) y correo (Outlook/Gmail) */
+function profPhone(p){ return (p && p.phone) || (p && p.contact && !p.contact.includes('@') ? p.contact : ''); }
+function profEmail(p){ return (p && p.email) || (p && p.contact && p.contact.includes('@') ? p.contact : ''); }
+function waLink(phone){
+  let d = String(phone||'').replace(/\D/g,'');
+  if(d.length===10) d='52'+d;
+  return d.length>=11 ? 'https://wa.me/'+d : '';
+}
+function mailLink(email){
+  const app = store.get('menu-mail-app','outlook');
+  return app==='gmail'
+    ? 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(email)
+    : 'https://outlook.live.com/mail/0/deeplink/compose?to='+encodeURIComponent(email);
+}
+function contactBtns(phone,email){
+  const row=document.createElement('div'); row.className='contact-row';
+  const wa=waLink(phone);
+  if(wa){
+    const a=document.createElement('a'); a.className='contact-btn wa'; a.href=wa; a.target='_blank'; a.rel='noopener';
+    a.textContent='WhatsApp'; row.appendChild(a);
+  }
+  if(email && email.includes('@')){
+    const a=document.createElement('a'); a.className='contact-btn mail'; a.href=mailLink(email); a.target='_blank'; a.rel='noopener';
+    a.textContent = store.get('menu-mail-app','outlook')==='gmail' ? 'Gmail' : 'Outlook';
+    row.appendChild(a);
+  }
+  return row.children.length ? row : null;
+}
+
 /* profesores */
 function professorForm(existing){
-  const p = existing || {name:'', subjects:[], contact:''};
+  const p = existing || {name:'', subjects:[], contact:'', phone:'', email:''};
   openForm({
     title: existing ? 'Editar profesor' : 'Agregar profesor',
     fields:[
       {id:'name', label:'Nombre', type:'text', value:p.name, maxLength:80, placeholder:'Ej. Dra. María López'},
       {id:'subjects', label:'Materias que imparte', type:'subjects', value:[...p.subjects]},
-      {id:'contact', label:'Contacto', type:'text', value:p.contact, maxLength:80, placeholder:'Correo o teléfono (opcional)'}
+      {id:'phone', label:'Teléfono (opcional)', type:'tel', value:profPhone(p), maxLength:30, placeholder:'Ej. 55 1234 5678'},
+      {id:'email', label:'Correo electrónico (opcional)', type:'email', value:profEmail(p), maxLength:80, placeholder:'Ej. profesor@chapingo.mx'},
+      {id:'contactLinks', type:'contact-links'}
     ],
     onSave(v){
       const name = cleanText(v.name, 80);
@@ -1714,7 +1762,9 @@ function professorForm(existing){
         existing.name = name;
       }
       const prof = setProfessorSubjects(name, v.subjects);
-      prof.contact = cleanText(v.contact, 80);
+      prof.phone = cleanText(v.phone, 30);
+      prof.email = cleanText(v.email, 80);
+      prof.contact = prof.email || prof.phone || '';
       saveHor(); renderHorario();
       return null;
     },
@@ -1749,7 +1799,10 @@ function renderProfesores(){
         });
         card.appendChild(list);
       }
-      if(p.contact) card.appendChild(el('div','p-line', p.contact));
+      if(profPhone(p)) card.appendChild(el('div','p-line', profPhone(p)));
+      if(profEmail(p)) card.appendChild(el('div','p-line', profEmail(p)));
+      const cb = contactBtns(profPhone(p), profEmail(p));
+      if(cb) card.appendChild(cb);
       card.appendChild(pencilBtn('Editar profesor', ()=>professorForm(p)));
       body.appendChild(card);
     });
@@ -1960,6 +2013,21 @@ function setGroup(tab, title, nodes){
       try{ if(navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); shareBtn.textContent='Enlace copiado'; setTimeout(()=>shareBtn.textContent='Compartir la página',2000); } }catch(e){}
     };
     qrBox.appendChild(shareBtn);
+    const mailSeg = el('div','seg');
+    [['outlook','Outlook'],['gmail','Gmail']].forEach(([val,labelText])=>{
+      const b = el('button',null,labelText);
+      b.type='button';
+      b.classList.toggle('active', store.get('menu-mail-app','outlook')===val);
+      b.onclick = ()=>{
+        store.set('menu-mail-app', val);
+        [...mailSeg.children].forEach(x=>x.classList.toggle('active', x===b));
+        renderHorario();
+      };
+      mailSeg.appendChild(b);
+    });
+    const mailDesc = el('p','desc','La aplicación que se abre al tocar el correo de un profesor.');
+    mailDesc.style.cssText='font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 0';
+    setGroup(ajustes,'Correo de profesores',[mailSeg, mailDesc]);
     setGroup(ajustes,'Compartir por QR',[qrBox]);
     if(backupDesc) backupDesc.style.marginTop='2px';
     if(g && backupTitle) backupTitle.remove();
