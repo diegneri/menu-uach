@@ -1,6 +1,7 @@
-/* Menú UACh: abre al instante con lo último guardado y se actualiza
-   en segundo plano cuando hay conexión. Sin conexión muestra la copia. */
-const CACHE = 'menu-uach-v2';
+/* Menú UACh: la página abre al instante con la copia guardada;
+   menú y avisos se piden primero a internet si hay conexión.
+   Sin conexión se muestra lo último guardado. */
+const CACHE = 'menu-uach-v3';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'menu.json', 'avisos.json'];
 
 self.addEventListener('install', event => {
@@ -22,8 +23,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  const isData = /\/(menu|avisos)\.json$/.test(url.pathname);
 
-  /* copia inmediata + actualización en segundo plano */
   event.respondWith(
     caches.open(CACHE).then(async cache => {
       const hit = await cache.match(event.request, {ignoreSearch: true});
@@ -33,10 +34,18 @@ self.addEventListener('fetch', event => {
           return response;
         })
         .catch(() => null);
-      if (hit) {
-        event.waitUntil(network);
-        return hit;
+      if (isData) {
+        /* menú/avisos: espera lo nuevo hasta 2.5s; si no, la copia */
+        const fresh = await Promise.race([
+          network,
+          new Promise(r => setTimeout(() => r(null), 2500))
+        ]);
+        if (fresh) return fresh;
+        if (hit) { event.waitUntil(network); return hit; }
+        return (await network) || cache.match('index.html');
       }
+      /* página: copia inmediata + actualización en segundo plano */
+      if (hit) { event.waitUntil(network); return hit; }
       const fresh = await network;
       return fresh || cache.match('index.html');
     })
