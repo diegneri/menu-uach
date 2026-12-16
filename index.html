@@ -409,6 +409,21 @@
   body .saved-group{ display:flex; align-items:center; gap:12px; }
   body .saved-group .aviso-title{ margin:0; font-size:20px; }
   body .saved-group .btn-accent-soft{ margin-left:auto; }
+/* sugerencia de nuevas pestañas */
+body .hint-card{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:60;background:var(--surface,#fff);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.20);padding:16px;box-sizing:border-box}
+body .hint-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+body .hint-title{font-weight:700;font-size:16px;line-height:1.3}
+body .hint-x{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:50%;background:var(--track,#E8E8E8);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+body .hint-text{margin:6px 0 12px;font-size:14px;line-height:1.45;color:var(--dim)}
+body .hint-row{display:flex;gap:8px}
+body .hint-row2{margin-top:12px}
+body .hint-btn{flex:1;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--surface,#fff);color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer;padding:8px 10px}
+body .hint-main{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+body .hint-quiet{color:var(--dim)}
+body .hint-label{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--dim)}
+body .hint-seg{display:flex;background:var(--track,#E8E8E8);border-radius:12px;padding:3px;gap:3px}
+body .hint-seg button{flex:1;min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--dim);font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+body .hint-seg button.active{background:var(--surface,#fff);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.14)}
 </style>
 </head>
 <body>
@@ -2428,6 +2443,66 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>';
   b.onclick=()=>{ store.set('menu-accent-color','#1E4F8A'); applyAccent(); };
   pick.parentNode.insertBefore(b,pick.nextSibling);
+})();
+
+/* sugerencia de nuevas pestañas: solo a quien no las ha probado, máximo 2 veces */
+(function(){
+  try{
+    const origShow = showView;
+    showView = function(name){
+      if(name==='horario' || name==='calendario') store.set('menu-visited-tabs','1');
+      return origShow(name);
+    };
+    document.querySelectorAll('[data-go]').forEach(b=>{ b.onclick = ()=>showView(b.dataset.go); });
+  }catch(e){}
+  try{
+    if(store.get('menu-visited-tabs','')==='1') return;
+    const seen = parseInt(store.get('menu-hint-seen','0'),10) || 0;
+    if(seen >= 2) return;
+    setTimeout(()=>{
+      if(store.get('menu-visited-tabs','')==='1') return;
+      if(!$('viewMenu') || $('viewMenu').hidden) return;
+      const card=document.createElement('div'); card.className='hint-card'; card.id='hintCard';
+      const close=(count)=>{
+        if(count) store.set('menu-hint-seen', String(seen+1));
+        card.remove();
+      };
+      const title=document.createElement('div'); title.className='hint-title';
+      title.textContent='Nuevo: Mi horario y Calendario escolar';
+      const x=document.createElement('button'); x.type='button'; x.className='hint-x'; x.setAttribute('aria-label','Cerrar sugerencia');
+      x.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+      x.onclick=()=>close(true);
+      const head=document.createElement('div'); head.className='hint-head'; head.append(title,x);
+      const text=document.createElement('p'); text.className='hint-text';
+      text.textContent='Ahora puedes guardar tu horario con tus clases y tareas, y ver el calendario escolar, desde los botones de arriba.';
+      const row1=document.createElement('div'); row1.className='hint-row';
+      const bHor=document.createElement('button'); bHor.type='button'; bHor.className='hint-btn hint-main'; bHor.textContent='Ver Mi horario';
+      bHor.onclick=()=>{ store.set('menu-hint-seen','2'); card.remove(); showView('horario'); };
+      const bCal=document.createElement('button'); bCal.type='button'; bCal.className='hint-btn'; bCal.textContent='Ver Calendario';
+      bCal.onclick=()=>{ store.set('menu-hint-seen','2'); card.remove(); showView('calendario'); };
+      row1.append(bHor,bCal);
+      const lab=document.createElement('div'); lab.className='hint-label'; lab.textContent='Vista al abrir la página:';
+      const seg=document.createElement('div'); seg.className='hint-seg';
+      [['menu','Menú'],['horario','Horario'],['calendario','Calendario']].forEach(([val,name])=>{
+        const b=document.createElement('button'); b.type='button'; b.textContent=name;
+        b.classList.toggle('active', store.get('menu-start-view','menu')===val);
+        b.onclick=()=>{
+          store.set('menu-start-view', val);
+          seg.querySelectorAll('button').forEach(o=>o.classList.toggle('active', o===b));
+          document.querySelectorAll('[data-start-view]').forEach(o=>o.classList.toggle('active', o.dataset.startView===val));
+        };
+        seg.appendChild(b);
+      });
+      const row2=document.createElement('div'); row2.className='hint-row hint-row2';
+      const bCfg=document.createElement('button'); bCfg.type='button'; bCfg.className='hint-btn'; bCfg.textContent='Configuración';
+      bCfg.onclick=()=>{ close(true); openSheet('settingsSheet'); };
+      const bNo=document.createElement('button'); bNo.type='button'; bNo.className='hint-btn hint-quiet'; bNo.textContent='Ahora no';
+      bNo.onclick=()=>close(true);
+      row2.append(bCfg,bNo);
+      card.append(head,text,row1,lab,seg,row2);
+      document.body.appendChild(card);
+    }, 900);
+  }catch(e){}
 })();
 </script>
 </body>
