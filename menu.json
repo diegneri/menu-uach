@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-16T12:20:55.207571-06:00",
-  "lastCheckedAt": "2026-12-16T17:50:40.966Z",
-  "lastStatus": "sin_cambios",
-  "lastMessage": "Sin menús nuevos",
+  "updatedAt": "2026-12-17T00:21:02.493084-06:00",
+  "lastCheckedAt": "2026-12-17T05:50:37.157Z",
+  "lastStatus": "ok",
+  "lastMessage": "Menú nuevo del 2026-12-17 guardado completo.",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -1833,6 +1833,52 @@
           "fruta",
           "yogurt",
           "agua de sabor",
+          "té"
+        ]
+      },
+      "specialPostUrl": null
+    },
+    {
+      "menuDate": "2026-12-17",
+      "fechaLabel": "Jueves 17 de diciembre de 2026",
+      "postUrl": "https://www.instagram.com/p/DhCKiGHR5O_/",
+      "desayuno": {
+        "horario": "06:50 – 09:00",
+        "items": [
+          "chilaquiles rojos con pollo",
+          "queso",
+          "crema",
+          "frijoles refritos",
+          "baguette",
+          "fruta",
+          "gelatina de leche",
+          "café",
+          "té"
+        ]
+      },
+      "comida": {
+        "horario": "12:00 – 15:00",
+        "items": [
+          "birria de res",
+          "arroz blanco",
+          "cilantro",
+          "cebolla",
+          "limón",
+          "chile picado",
+          "fruta",
+          "tortilla",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 20:00",
+        "items": [
+          "molletes de jamón con queso",
+          "aguacate",
+          "pico de gallo",
+          "mix de dulces",
+          "cereal",
+          "leche",
           "té"
         ]
       },
