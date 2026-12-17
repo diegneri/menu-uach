@@ -1,7 +1,7 @@
 /* Menú UACh: la página abre AL INSTANTE con la copia guardada y se
    actualiza en segundo plano; menú y avisos también salen de la copia
 y se actualizan en segundo plano. Sin conexión, lo último guardado. */
-const CACHE = 'menu-uach-v7';
+const CACHE = 'menu-uach-v8';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'menu.json', 'avisos.json'];
 
 self.addEventListener('install', event => {
@@ -36,6 +36,7 @@ self.addEventListener('fetch', event => {
         .catch(() => null);
       /* todo, incluidos menú y avisos: copia al instante,
          actualización en segundo plano para la próxima apertura */
+      if (url.searchParams.has('refresh')) { const fresh = await network; if (fresh) return fresh; }
       if (hit) { event.waitUntil(network); return hit; }
       if (isData) return (await network) || cache.match('index.html');
       /* página y recursos: copia inmediata + actualización en segundo plano */
