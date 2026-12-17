@@ -1,7 +1,7 @@
 /* Menú UACh: la página abre AL INSTANTE con la copia guardada y se
-   actualiza en segundo plano; menú y avisos se piden primero a
-   internet con espera corta. Sin conexión, lo último guardado. */
-const CACHE = 'menu-uach-v5';
+   actualiza en segundo plano; menú y avisos también salen de la copia
+y se actualizan en segundo plano. Sin conexión, lo último guardado. */
+const CACHE = 'menu-uach-v6';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'menu.json', 'avisos.json'];
 
 self.addEventListener('install', event => {
@@ -34,16 +34,10 @@ self.addEventListener('fetch', event => {
           return response;
         })
         .catch(() => null);
-      if (isData) {
-        /* menú/avisos: espera lo nuevo hasta 1.2s; si no, la copia */
-        const fresh = await Promise.race([
-          network,
-          new Promise(r => setTimeout(() => r(null), 1200))
-        ]);
-        if (fresh) return fresh;
-        if (hit) { event.waitUntil(network); return hit; }
-        return (await network) || cache.match('index.html');
-      }
+      /* todo, incluidos menú y avisos: copia al instante,
+         actualización en segundo plano para la próxima apertura */
+      if (hit) { event.waitUntil(network); return hit; }
+      if (isData) return (await network) || cache.match('index.html');
       /* página y recursos: copia inmediata + actualización en segundo plano */
       if (hit) { event.waitUntil(network); return hit; }
       const fresh = await network;
