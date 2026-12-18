@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-17T12:21:01.989213-06:00",
-  "lastCheckedAt": "2026-12-17T17:50:48.189Z",
-  "lastStatus": "sin_cambios",
-  "lastMessage": "Sin menús nuevos",
+  "updatedAt": "2026-12-18T00:22:27.251963-06:00",
+  "lastCheckedAt": "2026-12-18T06:21:48.003Z",
+  "lastStatus": "ok",
+  "lastMessage": "Menú nuevo: viernes 18 de diciembre de 2026 (completo).",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -1880,6 +1880,49 @@
           "cereal",
           "leche",
           "té"
+        ]
+      },
+      "specialPostUrl": null
+    },
+    {
+      "menuDate": "2026-12-18",
+      "fechaLabel": "Viernes 18 de diciembre de 2026",
+      "postUrl": "https://www.instagram.com/p/DhFFqxfRfp_/",
+      "desayuno": {
+        "horario": "06:50 – 09:00",
+        "items": [
+          "hot cakes de chocolate",
+          "frijoles refritos",
+          "totopos",
+          "mermelada",
+          "chispas de chocolate",
+          "yogurt con gelatina",
+          "café",
+          "malteada de vainilla"
+        ]
+      },
+      "comida": {
+        "horario": "12:00 – 15:00",
+        "items": [
+          "pollo enchipotlado",
+          "arroz rojo",
+          "frijoles guisados",
+          "mix de dulces",
+          "tortilla",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 20:00",
+        "items": [
+          "sincronizadas de tortilla de harina",
+          "espagueti rojo",
+          "pico de gallo",
+          "frijoles rancheros",
+          "aguacate",
+          "arroz con leche",
+          "té",
+          "agua de sabor"
         ]
       },
       "specialPostUrl": null
