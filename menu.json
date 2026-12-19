@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-19T08:20:29.918713-06:00",
-  "lastCheckedAt": "2026-12-19T13:50:34.128Z",
-  "lastStatus": "sin_cambios",
-  "lastMessage": "Sin menús nuevos",
+  "updatedAt": "2026-12-19T12:20:44.176356-06:00",
+  "lastCheckedAt": "2026-12-19T17:51:04.990Z",
+  "lastStatus": "ok",
+  "lastMessage": "Menú nuevo: sábado 19 de diciembre de 2026 (completo)",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -1923,6 +1923,54 @@
           "arroz con leche",
           "té",
           "agua de sabor"
+        ]
+      },
+      "specialPostUrl": null
+    },
+    {
+      "menuDate": "2026-12-19",
+      "fechaLabel": "Sábado 19 de diciembre de 2026",
+      "postUrl": "https://www.instagram.com/p/DhIjsHPxL2Y/",
+      "desayuno": {
+        "horario": "08:00 – 09:30",
+        "items": [
+          "choriqueso",
+          "frijoles refritos",
+          "salsa verde",
+          "pepino en rodajas",
+          "tortilla",
+          "mezcla de dulces",
+          "café",
+          "té"
+        ]
+      },
+      "comida": {
+        "horario": "13:15 – 15:00",
+        "items": [
+          "suadero con papa",
+          "arroz rojo",
+          "cebolla",
+          "cilantro",
+          "salsa roja",
+          "limón",
+          "frijoles de olla",
+          "fruta",
+          "tortilla",
+          "agua de sabor"
+        ]
+      },
+      "cena": {
+        "horario": "18:00 – 19:30",
+        "items": [
+          "tacos dorados de papa con queso",
+          "queso",
+          "crema",
+          "lechuga",
+          "salsa verde",
+          "frijoles refritos",
+          "fruta",
+          "agua de sabor",
+          "café"
         ]
       },
       "specialPostUrl": null
