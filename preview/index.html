@@ -3240,12 +3240,23 @@ body.pv-sheet-open .bottom-nav{opacity:0;pointer-events:none;transform:translate
   window.addEventListener('hashchange',function(){
     if(location.hash==='#configuracion') window.showView('configuracion');
   });
-  /* la barra se aparta si hay ventana interna abierta */
+  /* la barra se aparta solo si hay una ventana interna REALMENTE visible.
+     Ojo: el diálogo «¿Guardar los cambios?» vive siempre en el DOM con
+     hidden=true; contar su mera existencia dejaba la barra oculta para
+     siempre. Por eso se exige visibilidad real, no solo presencia. */
   function sheetState(){
-    var open=!!document.querySelector('.sheet.open,.start-backdrop,.confirm-backdrop');
+    var els=document.querySelectorAll('.sheet.open,.start-backdrop,.confirm-backdrop');
+    var open=false;
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el.hidden) continue;
+      var cs=window.getComputedStyle(el);
+      if(cs.display!=='none' && cs.visibility!=='hidden'){ open=true; break; }
+    }
     document.body.classList.toggle('pv-sheet-open',open);
   }
-  new MutationObserver(sheetState).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  new MutationObserver(sheetState).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+  sheetState();
   new MutationObserver(function(){ sync(false); }).observe(document.body,{attributes:true,attributeFilter:['class']});
   if(location.hash==='#configuracion') window.showView('configuracion'); else sync(false);
 })();
