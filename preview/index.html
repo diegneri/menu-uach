@@ -3409,6 +3409,126 @@ body .pv-shake{animation:pvShake .32s ease;border-color:#C62828 !important}
   },true);
 })();
 </script>
+<style id="previewBarDragStyle">
+/* Barra más chica + selección cristal deslizable (solo vista previa).
+   La barra sigue sólida; el glass es solo la pastilla de selección. */
+body main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+#previewBadge{bottom:calc(78px + env(safe-area-inset-bottom)) !important}
+.bottom-nav{width:min(356px,calc(100vw - 48px));padding:5px;bottom:calc(10px + env(safe-area-inset-bottom));
+ touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bottom-nav .nav-pill{top:5px;left:5px;height:calc(100% - 10px);width:calc((100% - 10px)/4);overflow:hidden;
+ background:linear-gradient(160deg,
+   color-mix(in srgb,#fff 46%,transparent) 0%,
+   color-mix(in srgb,var(--accent) 10%,transparent) 46%,
+   color-mix(in srgb,var(--accent) 16%,transparent) 100%);
+ -webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);
+ box-shadow:inset 0 1px 1px color-mix(in srgb,#fff 75%,transparent),
+   inset 0 -1px 2px color-mix(in srgb,var(--accent) 22%,transparent),
+   inset 0 0 0 1px color-mix(in srgb,#fff 38%,transparent),
+   0 3px 10px rgba(0,0,0,.10)}
+.bottom-nav .nav-pill::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;border-radius:999px;
+ background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,transparent),transparent);pointer-events:none}
+html[data-theme="dark"] .bottom-nav .nav-pill{
+ background:linear-gradient(160deg,
+   color-mix(in srgb,#fff 20%,transparent) 0%,
+   color-mix(in srgb,var(--accent) 14%,transparent) 48%,
+   color-mix(in srgb,var(--accent) 22%,transparent) 100%);
+ box-shadow:inset 0 1px 1px color-mix(in srgb,#fff 34%,transparent),
+   inset 0 -1px 2px color-mix(in srgb,#000 34%,transparent),
+   inset 0 0 0 1px color-mix(in srgb,#fff 18%,transparent),
+   0 3px 10px rgba(0,0,0,.32)}
+html[data-theme="dark"] .bottom-nav .nav-pill::before{
+ background:linear-gradient(180deg,color-mix(in srgb,#fff 26%,transparent),transparent)}
+.bottom-nav.dragging .nav-pill{transition:none;
+ box-shadow:inset 0 1px 1px color-mix(in srgb,#fff 85%,transparent),
+   inset 0 -1px 2px color-mix(in srgb,var(--accent) 26%,transparent),
+   inset 0 0 0 1px color-mix(in srgb,#fff 48%,transparent),
+   0 6px 16px rgba(0,0,0,.16)}
+.bottom-nav button{min-height:46px;padding:4px 2px 3px}
+.bottom-nav button svg{width:23px;height:23px;fill:color-mix(in srgb,var(--accent) 10%,transparent)}
+.bottom-nav button svg *{stroke-width:1.25}
+.bottom-nav button.active svg{fill:color-mix(in srgb,var(--accent) 24%,transparent)}
+.bottom-nav button.active svg *{stroke-width:1.45}
+.bottom-nav button span{font-size:9.5px;font-weight:300}
+@media (prefers-reduced-motion:reduce){
+ .bottom-nav .nav-pill{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  /* Barra deslizable tipo WhatsApp: arrastrar mueve la pastilla con el dedo
+     y al soltar cambia al apartado más cercano. Tocar sigue igual.
+     touch-action:none en la barra evita pelear con scroll/pull-to-refresh. */
+  var nav=document.getElementById('bottomNav');
+  if(!nav) return;
+  var pill=nav.querySelector('.nav-pill');
+  var btns=Array.prototype.slice.call(nav.querySelectorAll('[data-bottom-go]'));
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var drag=null, suppressClickUntil=0;
+  function currentIdx(){
+    var m=document.body.className.match(/view-(\w+)/), cur=m?m[1]:'menu', idx=0;
+    btns.forEach(function(b,i){ if(b.dataset.bottomGo===cur) idx=i; });
+    return idx;
+  }
+  function preview(idx){
+    btns.forEach(function(b,i){
+      b.classList.toggle('active',i===idx);
+      b.classList.toggle('show-label',i===idx);
+    });
+  }
+  function restore(){
+    var idx=currentIdx();
+    btns.forEach(function(b,i){
+      b.classList.toggle('active',i===idx);
+      b.classList.remove('show-label');
+    });
+    pill.style.transform='translateX('+(idx*100)+'%)';
+  }
+  nav.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    drag={id:e.pointerId,startX:e.clientX,from:currentIdx(),moved:false,nearest:currentIdx()};
+    try{ nav.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  nav.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    var dx=e.clientX-drag.startX;
+    if(!drag.moved && Math.abs(dx)<7) return;
+    drag.moved=true;
+    nav.classList.add('dragging');
+    var slot=pill.offsetWidth||1;
+    var x=Math.max(0,Math.min((btns.length-1)*slot,drag.from*slot+dx));
+    pill.style.transform='translateX('+x+'px)'+(reduced?'':' scale(1.07,1.12)');
+    var nearest=Math.round(x/slot);
+    if(nearest!==drag.nearest){ drag.nearest=nearest; preview(nearest); }
+    e.preventDefault();
+  });
+  function end(e,cancelled){
+    if(!drag||e.pointerId!==drag.id) return;
+    var wasDrag=drag.moved, nearest=drag.nearest;
+    drag=null;
+    nav.classList.remove('dragging');
+    if(wasDrag){
+      suppressClickUntil=Date.now()+450;
+      if(cancelled){ restore(); return; }
+      /* asentar en el más cercano y cambiar de apartado */
+      pill.style.transform='translateX('+(nearest*100)+'%)';
+      preview(nearest);
+      if(btns[nearest].dataset.bottomGo!==btns[currentIdx()].dataset.bottomGo){
+        window.showView(btns[nearest].dataset.bottomGo);
+      }else{
+        restore(); preview(nearest);
+        setTimeout(restore,1150);
+      }
+    }
+  }
+  nav.addEventListener('pointerup',function(e){ end(e,false); });
+  nav.addEventListener('pointercancel',function(e){ end(e,true); });
+  /* el click que sigue a un arrastre no debe re-disparar el apartado tocado */
+  nav.addEventListener('click',function(e){
+    if(Date.now()<suppressClickUntil){ e.preventDefault(); e.stopPropagation(); }
+  },true);
+})();
+</script>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
 </body>
 </html>
