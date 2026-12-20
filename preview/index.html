@@ -447,6 +447,7 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
       <button data-go="horario" aria-label="Mi horario" title="Mi horario"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></button>
       <button data-go="calendario" aria-label="Calendario escolar" title="Calendario escolar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></button>
     </nav>
+    <button type="button" id="pvConfigTop" class="pv-config-top" aria-label="Configuración" title="Configuración"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
 </div>
 
@@ -3134,7 +3135,7 @@ body main{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
 #viewConfig .tabs{margin-top:6px}
 @keyframes pvViewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 body main:not([hidden]){animation:pvViewIn .38s cubic-bezier(.22,1,.36,1)}
-/* Barra inferior sólida (sin glass: se veía raro en modo oscuro) */
+/* Barra inferior sólida, aspecto normal de la app */
 .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:min(430px,calc(100vw - 28px));display:flex;padding:7px;border-radius:999px;isolation:isolate;
  background:var(--surface);
  border:1px solid var(--border);
@@ -3211,7 +3212,6 @@ body .saved-year{min-height:64px}
  <button data-bottom-go="menu" aria-label="Menú del día"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg><span>Menú</span></button>
  <button data-bottom-go="horario" aria-label="Mi horario"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span>Horario</span></button>
  <button data-bottom-go="calendario" aria-label="Calendario escolar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="M7.5 15h.01M12 15h.01M16.5 15h.01M7.5 18h.01M12 18h.01" stroke-width="2.1"/></svg><span>Calendario</span></button>
- <button data-bottom-go="configuracion" aria-label="Configuración"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Config.</span></button>
 </nav>
 <script>
 (function(){
@@ -3244,17 +3244,25 @@ body .saved-year{min-height:64px}
     var m=document.body.className.match(/view-(\w+)/);
     return m?m[1]:'menu';
   }
+  var cfgTop=document.getElementById('pvConfigTop');
   function sync(flash){
-    var cur=current(), idx=0;
+    var cur=current(), idx=-1;
     btns.forEach(function(b,i){
       var on=b.dataset.bottomGo===cur;
       if(on) idx=i;
       b.classList.toggle('active',on);
       if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
-    pill.style.transform='translateX('+(idx*100)+'%)';
-    if(flash) flashLabel(btns[idx]);
+    if(cfgTop){
+      var cfgOn=cur==='configuracion';
+      cfgTop.classList.toggle('active',cfgOn);
+      if(cfgOn) cfgTop.setAttribute('aria-current','page'); else cfgTop.removeAttribute('aria-current');
+    }
+    pill.style.opacity=idx<0?'0':'1';
+    if(idx>=0) pill.style.transform='translateX('+(idx*100)+'%)';
+    if(flash&&idx>=0) flashLabel(btns[idx]);
   }
+  if(cfgTop) cfgTop.onclick=function(){ window.showView('configuracion'); };
   /* showView extendido con la cuarta pestaña */
   var origShow=window.showView;
   window.showView=function(name){
@@ -3410,48 +3418,41 @@ body .pv-shake{animation:pvShake .32s ease;border-color:#C62828 !important}
 })();
 </script>
 <style id="previewBarDragStyle">
-/* Barra más chica + selección cristal deslizable (solo vista previa).
-   La barra sigue sólida; el glass es solo la pastilla de selección. */
-body main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
-#previewBadge{bottom:calc(78px + env(safe-area-inset-bottom)) !important}
-.bottom-nav{width:min(356px,calc(100vw - 48px));padding:5px;bottom:calc(10px + env(safe-area-inset-bottom));
+/* Sin efecto cristal en ningún lado: barra, bolita y círculo con el aspecto normal
+   de la app (sólido, colores del tema). Solo vista previa. */
+body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+#previewBadge{bottom:calc(70px + env(safe-area-inset-bottom)) !important}
+/* Configuración arriba, en círculo donde antes iban los círculos de arriba */
+.pv-config-top{flex:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--border);
+ background:var(--surface);color:var(--dim);box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer;
+ display:flex;align-items:center;justify-content:center;padding:0;
+ transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+.pv-config-top svg{transition:transform .35s cubic-bezier(.22,1.2,.36,1)}
+.pv-config-top:active{transform:scale(.94)}
+.pv-config-top:active svg{transform:rotate(35deg)}
+.pv-config-top.active{background:color-mix(in srgb,var(--accent) 5%,var(--surface));color:var(--accent);
+ border-color:color-mix(in srgb,var(--accent) 22%,var(--border));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 8%,transparent),0 1px 2px rgba(0,0,0,.06)}
+.pv-config-top.active svg{transform:rotate(35deg)}
+/* Barra más pequeña, ahora con 3 iconos, deslizable */
+.bottom-nav{width:min(272px,calc(100vw - 72px));padding:4px;bottom:calc(10px + env(safe-area-inset-bottom));
  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.bottom-nav .nav-pill{top:5px;left:5px;height:calc(100% - 10px);width:calc((100% - 10px)/4);overflow:hidden;
- background:linear-gradient(160deg,
-   color-mix(in srgb,#fff 46%,transparent) 0%,
-   color-mix(in srgb,var(--accent) 10%,transparent) 46%,
-   color-mix(in srgb,var(--accent) 16%,transparent) 100%);
- -webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);
- box-shadow:inset 0 1px 1px color-mix(in srgb,#fff 75%,transparent),
-   inset 0 -1px 2px color-mix(in srgb,var(--accent) 22%,transparent),
-   inset 0 0 0 1px color-mix(in srgb,#fff 38%,transparent),
-   0 3px 10px rgba(0,0,0,.10)}
-.bottom-nav .nav-pill::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:42%;border-radius:999px;
- background:linear-gradient(180deg,color-mix(in srgb,#fff 55%,transparent),transparent);pointer-events:none}
-html[data-theme="dark"] .bottom-nav .nav-pill{
- background:linear-gradient(160deg,
-   color-mix(in srgb,#fff 20%,transparent) 0%,
-   color-mix(in srgb,var(--accent) 14%,transparent) 48%,
-   color-mix(in srgb,var(--accent) 22%,transparent) 100%);
- box-shadow:inset 0 1px 1px color-mix(in srgb,#fff 34%,transparent),
-   inset 0 -1px 2px color-mix(in srgb,#000 34%,transparent),
-   inset 0 0 0 1px color-mix(in srgb,#fff 18%,transparent),
-   0 3px 10px rgba(0,0,0,.32)}
-html[data-theme="dark"] .bottom-nav .nav-pill::before{
- background:linear-gradient(180deg,color-mix(in srgb,#fff 26%,transparent),transparent)}
+/* la bolita: teñido del acento muy tenue, sólido, solo ahí */
+.bottom-nav .nav-pill{top:4px;left:4px;height:calc(100% - 8px);width:calc((100% - 8px)/3);
+ background:color-mix(in srgb,var(--accent) 5%,var(--surface));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 8%,transparent);
+ transition:transform .3s cubic-bezier(.22,1.18,.36,1),opacity .22s ease}
 .bottom-nav.dragging .nav-pill{transition:none;
- box-shadow:inset 0 1px 1px color-mix(in srgb,#fff 85%,transparent),
-   inset 0 -1px 2px color-mix(in srgb,var(--accent) 26%,transparent),
-   inset 0 0 0 1px color-mix(in srgb,#fff 48%,transparent),
-   0 6px 16px rgba(0,0,0,.16)}
-.bottom-nav button{min-height:46px;padding:4px 2px 3px}
-.bottom-nav button svg{width:23px;height:23px;fill:color-mix(in srgb,var(--accent) 10%,transparent)}
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 14%,transparent),0 2px 8px rgba(0,0,0,.10)}
+.bottom-nav button{min-height:44px;padding:4px 2px 3px}
+/* iconos normales, delgados y sin teñido por dentro */
+.bottom-nav button svg{width:23px;height:23px;fill:none}
 .bottom-nav button svg *{stroke-width:1.25}
-.bottom-nav button.active svg{fill:color-mix(in srgb,var(--accent) 24%,transparent)}
+.bottom-nav button.active svg{fill:none}
 .bottom-nav button.active svg *{stroke-width:1.45}
 .bottom-nav button span{font-size:9.5px;font-weight:300}
 @media (prefers-reduced-motion:reduce){
- .bottom-nav .nav-pill{transition:none !important}
+ .bottom-nav .nav-pill,.pv-config-top,.pv-config-top svg{transition:none !important}
 }
 </style>
 <script>
@@ -3465,12 +3466,17 @@ html[data-theme="dark"] .bottom-nav .nav-pill::before{
   var btns=Array.prototype.slice.call(nav.querySelectorAll('[data-bottom-go]'));
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var drag=null, suppressClickUntil=0;
+  function currentName(){
+    var m=document.body.className.match(/view-(\w+)/);
+    return m?m[1]:'menu';
+  }
   function currentIdx(){
-    var m=document.body.className.match(/view-(\w+)/), cur=m?m[1]:'menu', idx=0;
+    var cur=currentName(), idx=-1;
     btns.forEach(function(b,i){ if(b.dataset.bottomGo===cur) idx=i; });
     return idx;
   }
   function preview(idx){
+    pill.style.opacity='1';
     btns.forEach(function(b,i){
       b.classList.toggle('active',i===idx);
       b.classList.toggle('show-label',i===idx);
@@ -3482,11 +3488,19 @@ html[data-theme="dark"] .bottom-nav .nav-pill::before{
       b.classList.toggle('active',i===idx);
       b.classList.remove('show-label');
     });
-    pill.style.transform='translateX('+(idx*100)+'%)';
+    pill.style.opacity=idx<0?'0':'1';
+    if(idx>=0) pill.style.transform='translateX('+(idx*100)+'%)';
   }
   nav.addEventListener('pointerdown',function(e){
     if(e.pointerType==='mouse' && e.button!==0) return;
-    drag={id:e.pointerId,startX:e.clientX,from:currentIdx(),moved:false,nearest:currentIdx()};
+    var from=currentIdx();
+    if(from<0){ /* en Configuración la bolita arranca bajo el dedo */
+      var r=nav.getBoundingClientRect();
+      from=Math.max(0,Math.min(btns.length-1,Math.floor((e.clientX-r.left)/r.width*btns.length)));
+      pill.style.opacity='1';
+      pill.style.transform='translateX('+(from*100)+'%)';
+    }
+    drag={id:e.pointerId,startX:e.clientX,from:from,moved:false,nearest:from};
     try{ nav.setPointerCapture(e.pointerId); }catch(_){}
   });
   nav.addEventListener('pointermove',function(e){
@@ -3513,7 +3527,7 @@ html[data-theme="dark"] .bottom-nav .nav-pill::before{
       /* asentar en el más cercano y cambiar de apartado */
       pill.style.transform='translateX('+(nearest*100)+'%)';
       preview(nearest);
-      if(btns[nearest].dataset.bottomGo!==btns[currentIdx()].dataset.bottomGo){
+      if(btns[nearest].dataset.bottomGo!==currentName()){
         window.showView(btns[nearest].dataset.bottomGo);
       }else{
         restore(); preview(nearest);
