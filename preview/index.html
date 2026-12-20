@@ -3117,6 +3117,58 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   document.addEventListener('touchcancel',end,{passive:true});
 })();
 </script>
+
+<style id="previewNavStyle">
+/* Vista previa: barra inferior estilo Instagram/Muse + correcciones reel IA */
+/* 11 redondeado repetido: lo que NO se toca deja de parecer botón */
+body .date-pill{background:transparent;color:var(--text);border-radius:0;padding:8px 4px;text-align:left}
+body .cat-chip,body .class-card .c-tag,body .en-curso,body .hoy-chip{border-radius:6px}
+body .cat-chip{border:none;background:color-mix(in srgb,var(--text) 6%,transparent)}
+/* lo que SÍ se toca: respuesta clara al tocar y foco visible */
+body button{ -webkit-tap-highlight-color:transparent }
+body button:focus-visible,body a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 19 flechas repetidas: fuera flechas de adorno en enlaces */
+body .links .arr{display:none}
+/* navegación duplicada arriba y botones de configuración del pie: quedan en la barra */
+body .view-nav{display:none !important}
+body .cfg-open,body #settingsBtn{display:none !important}
+body main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+#previewBadge{bottom:calc(104px + env(safe-area-inset-bottom)) !important}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;width:min(430px,calc(100vw - 28px));display:flex;gap:4px;padding:7px;border-radius:999px;
+ background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+ border:1px solid color-mix(in srgb,var(--text) 12%,transparent);box-shadow:0 10px 34px rgba(0,0,0,.18),inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent)}
+.bottom-nav button{flex:1;border:none;background:transparent;color:var(--text);border-radius:999px;padding:7px 2px 5px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:54px;transition:background .18s ease,color .18s ease}
+.bottom-nav button span{font-size:10px;font-weight:600;line-height:1.1}
+.bottom-nav button.active{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}
+.bottom-nav button.active svg{stroke-width:2.3}
+.bottom-nav button:active{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+@media (prefers-reduced-motion:reduce){.bottom-nav button{transition:none}}
+</style>
+<nav class="bottom-nav" id="bottomNav" aria-label="Secciones">
+ <button data-bottom-go="menu" aria-label="Menú del día"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg><span>Menú</span></button>
+ <button data-bottom-go="horario" aria-label="Mi horario"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Horario</span></button>
+ <button data-bottom-go="calendario" aria-label="Calendario escolar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><span>Calendario</span></button>
+ <button data-bottom-config aria-label="Configuración"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Config.</span></button>
+</nav>
+<script>
+(function(){
+  var nav=document.getElementById('bottomNav');
+  function sync(){
+    var cur=(document.body.className.match(/view-(\w+)/)||[])[1]||'menu';
+    nav.querySelectorAll('[data-bottom-go]').forEach(function(b){
+      var on=b.dataset.bottomGo===cur;
+      b.classList.toggle('active',on);
+      b.setAttribute('aria-current',on?'page':'false');
+    });
+  }
+  nav.querySelectorAll('[data-bottom-go]').forEach(function(b){
+    b.onclick=function(){ if(typeof showView==='function') showView(b.dataset.bottomGo); sync(); };
+  });
+  nav.querySelector('[data-bottom-config]').onclick=function(){ if(typeof openSheet==='function') openSheet('settingsSheet'); };
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+  sync();
+})();
+</script>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
 </body>
 </html>
