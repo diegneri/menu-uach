@@ -3309,6 +3309,106 @@ body .saved-year{min-height:64px}
   if(location.hash==='#configuracion') window.showView('configuracion'); else sync(false);
 })();
 </script>
+<style id="previewAnimStyle">
+/* Animaciones del reel de 19 principios, solo vista previa.
+   Timing/frequency: todo ≤300ms, lo frecuente casi sin adorno. */
+body main:not([hidden]){animation-duration:.26s}
+.bottom-nav .nav-pill{transition:transform .3s cubic-bezier(.22,1.18,.36,1),background-color .25s ease,box-shadow .25s ease;transform-origin:center}
+.bottom-nav button svg{transition:transform .26s cubic-bezier(.22,1.35,.36,1)}
+.bottom-nav button:active svg{transform:scale(1.1,.86)} /* squash al presionar */
+@keyframes pvArc{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-4px) scale(1.1)}100%{transform:translateY(-1px) scale(1.06)}}
+.bottom-nav button.active svg{animation:pvArc .28s cubic-bezier(.22,1,.36,1)} /* arco + follow-through */
+/* Staggering: entra uno tras otro, escalonado corto y con tope */
+body #menu section,body #horBody>*,body #calCard>*,#viewConfig .set-group{animation:pvFadeIn .26s cubic-bezier(.22,1,.36,1) both}
+body #menu section:nth-child(2){animation-delay:35ms}
+body #menu section:nth-child(3){animation-delay:70ms}
+body #menu section:nth-child(4){animation-delay:105ms}
+body #menu section li{animation:pvFadeIn .22s cubic-bezier(.22,1,.36,1) both}
+body #menu section li:nth-child(2){animation-delay:25ms}
+body #menu section li:nth-child(3){animation-delay:50ms}
+body #menu section li:nth-child(4){animation-delay:75ms}
+body #menu section li:nth-child(5){animation-delay:100ms}
+body #menu section li:nth-child(n+6){animation-delay:120ms}
+#viewConfig .set-group:nth-of-type(2){animation-delay:35ms}
+#viewConfig .set-group:nth-of-type(3){animation-delay:70ms}
+#viewConfig .set-group:nth-of-type(n+4){animation-delay:100ms}
+body #horBody>*:nth-child(2),body #calCard>*:nth-child(2){animation-delay:35ms}
+body #horBody>*:nth-child(3),body #calCard>*:nth-child(3){animation-delay:70ms}
+body #horBody>*:nth-child(n+4),body #calCard>*:nth-child(n+4){animation-delay:100ms}
+/* Origin awareness: las ventanas crecen desde arriba, de donde se tocan */
+@keyframes pvSheetOrigin{from{opacity:0;transform:translateY(-14px) scale(.985)}to{opacity:1;transform:none}}
+body .sheet.open{animation:pvSheetOrigin .28s cubic-bezier(.22,1,.36,1);transform-origin:50% 0;box-shadow:0 18px 44px rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.14)}
+@keyframes pvPop{0%{opacity:0;transform:scale(.94)}60%{transform:scale(1.015)}100%{opacity:1;transform:scale(1)}}
+body .confirm-backdrop:not([hidden])>* ,body .start-card,body .code-modal{animation:pvPop .26s cubic-bezier(.22,1.2,.36,1)}
+@keyframes pvOverlayIn{from{opacity:0}to{opacity:1}}
+body .overlay.open{animation:pvOverlayIn .22s ease}
+/* Secondary action / peak-end: la palomita y el check entran con un brinco */
+@keyframes pvCheckPop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+body .task-card.done .task-check svg,body .contact-opt.active .opt-check{animation:pvCheckPop .26s cubic-bezier(.22,1.3,.36,1)}
+body .task-check{position:relative;transition:background-color .22s ease,border-color .22s ease,transform .18s cubic-bezier(.22,1.3,.36,1)}
+body .task-check::after{content:"";position:absolute;inset:-7px} /* Fitts: área de toque grande, dibujo igual */
+body .task-check:active{transform:scale(.88)}
+/* Anticipation/squash en interruptores: la perilla se estira al presionar */
+body .switch::after{transition:left .22s cubic-bezier(.22,1.25,.36,1),width .18s ease}
+body .switch:active::after{width:30px}
+body .switch.on:active::after{left:22px}
+/* Fitts: blancos chicos con toque cómodo, sin cambiar la simetría */
+body .sug-chip{min-height:44px;padding:8px 14px}
+body .wrench-inline{padding:10px;margin:-8px -6px}
+/* Exaggeration: campo inválido se sacude, como el código incorrecto */
+@keyframes pvShake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}
+body .pv-shake{animation:pvShake .32s ease;border-color:#C62828 !important}
+/* Solid drawing: profundidad suave en grupos de Configuración */
+#viewConfig .set-group{box-shadow:0 1px 3px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.04)}
+@media (prefers-reduced-motion:reduce){
+ body main:not([hidden]),.bottom-nav button.active svg,body #menu section,body #menu section li,body #horBody>*,body #calCard>*,#viewConfig .set-group,body .sheet.open,body .confirm-backdrop:not([hidden])>*,body .start-card,body .code-modal,body .overlay.open,body .task-card.done .task-check svg,body .contact-opt.active .opt-check,body .pv-shake{animation:none !important}
+ .bottom-nav .nav-pill,.bottom-nav button svg,body .switch::after,body .task-check{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Origin awareness: la ventana crece desde el punto tocado */
+  var lastTap=null;
+  document.addEventListener('pointerdown',function(e){ lastTap={x:e.clientX,y:e.clientY}; },{passive:true});
+  if(!reduced){
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        var el=m.target;
+        if(el.classList&&el.classList.contains('sheet')&&el.classList.contains('open')&&lastTap){
+          var r=el.getBoundingClientRect();
+          var x=Math.max(0,Math.min(100,((lastTap.x-r.left)/Math.max(1,r.width))*100));
+          el.style.transformOrigin=x+'% 0';
+        }
+      });
+    }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  }
+  /* Squash & stretch + follow-through en la pastilla de la barra:
+     se estira al viajar y se asienta un instante después. Interruptible:
+     un toque nuevo cancela el asentamiento anterior. */
+  var pill=document.querySelector('.bottom-nav .nav-pill');
+  var prevIdx=null,settle=null;
+  if(pill&&!reduced){
+    new MutationObserver(function(){
+      var m=/translateX\((-?[\d.]+)%\)/.exec(pill.style.transform||'');
+      if(!m) return;
+      var idx=parseFloat(m[1])/100;
+      if(prevIdx!==null&&idx!==prevIdx){
+        clearTimeout(settle);
+        pill.style.transform='translateX('+(idx*100)+'%) scaleX(1.16) scaleY(.9)';
+        settle=setTimeout(function(){ pill.style.transform='translateX('+(idx*100)+'%)'; },170);
+      }
+      prevIdx=idx;
+    }).observe(pill,{attributes:true,attributeFilter:['style']});
+  }
+  /* Exaggeration: sacudida breve en campos inválidos */
+  document.addEventListener('invalid',function(e){
+    var f=e.target; if(!f.classList||reduced) return;
+    f.classList.remove('pv-shake'); void f.offsetWidth; f.classList.add('pv-shake');
+    f.addEventListener('animationend',function(){ f.classList.remove('pv-shake'); },{once:true});
+  },true);
+})();
+</script>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
 </body>
 </html>
