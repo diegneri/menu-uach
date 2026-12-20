@@ -3645,6 +3645,25 @@ body.pv-sheet-open #pvTopBtn{opacity:0 !important;pointer-events:none !important
   updateTop();
 })();
 </script>
+<style id="previewBarCenterStyle">
+/* Barra: iconos siempre centrados. El nombre va sobrepuesto abajo y solo
+   cambia su opacidad, así al aparecer/desaparecer no mueve el icono ni
+   cambia el alto de la barra. Los 3 botones miden igual y la bolita queda
+   centrada sobre el botón elegido. */
+.bottom-nav{align-items:stretch}
+.bottom-nav button{flex:1 1 0;height:46px;min-height:46px;padding:0;justify-content:center}
+.bottom-nav button svg{display:block;flex:none}
+.bottom-nav button.active svg{transform:scale(1.06);animation:pvArcCenter .28s cubic-bezier(.22,1,.36,1)}
+@keyframes pvArcCenter{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1.06)}}
+.bottom-nav button span{position:absolute;left:0;right:0;bottom:0;height:11px;max-height:11px;
+ line-height:11px;text-align:center;pointer-events:none;transform:none;transition:opacity .22s ease}
+.bottom-nav button.show-label span{max-height:11px}
+.bottom-nav .nav-pill{top:4px;bottom:4px;height:auto}
+@media (prefers-reduced-motion:reduce){
+ .bottom-nav button.active svg{animation:none}
+ .bottom-nav button span{transition:none !important}
+}
+</style>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
 </body>
 </html>
