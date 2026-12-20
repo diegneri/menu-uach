@@ -729,7 +729,7 @@ function render(){
   else reviewText = 'La página se actualiza sola cuando la comisión publica un menú nuevo.';
   $('updated').innerHTML = reviewText + (m ? ` <a href="${m.postUrl}" target="_blank" rel="noopener">Ver la publicación de este menú</a>` : '');
   const off = Math.round((parseDate(selected) - parseDate(todayStr(0))) / 86400000);
-  $('days').style.display = off < -1 ? 'none' : 'grid';
+  $('days').style.display = off < -1 ? 'none' : 'flex'; /* flex como Horario/Tareas/Clases, no grid */
   document.querySelectorAll('#days button').forEach(b=>b.classList.toggle('active', b.dataset.date===selected));
   if(!m){
     $('shareMenuBtn').style.display = 'none';
@@ -3701,23 +3701,38 @@ body.pv-sheet-open #pvTopBtn{opacity:0 !important;pointer-events:none !important
 }
 </style>
 <style id="previewSegStyle">
-/* Barras segmentadas principales/sueltas: mismo tamaño y deslizables.
+/* Barras segmentadas principales/sueltas: mismo formato, distribucion y
+   movimiento que Horario/Tareas/Clases (#horTabs, la referencia que le
+   gusto a Diego): flex, celdas iguales, misma pastilla deslizante.
    Solo vista previa. Las de adentro de una tarjeta/grupo (Vista al abrir,
-   Modo de la página) NO llevan .pv-seg y quedan como estaban.
-   Sin cambiar el estilo: mismos colores, fondo y pastilla de cada una. */
-body .pv-seg{position:relative;box-sizing:border-box;min-height:54px;padding:4px;gap:4px;border-radius:999px;
+   Modo de la pagina) NO llevan .pv-seg y quedan como estaban.
+   Materias/Profesores (#clasesJump) tampoco: solo toque, sin deslizar. */
+body .pv-seg{position:relative;display:flex;box-sizing:border-box;min-height:54px;padding:4px;gap:4px;border-radius:999px;
+ background:var(--track);border:1px solid var(--border);
  touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body .pv-seg>button{position:relative;z-index:1;box-sizing:border-box;height:44px;min-height:44px;max-height:44px;
- padding:0 6px;font-size:14.5px;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center}
+body .pv-seg>button{position:relative;z-index:1;flex:1 1 0;min-width:0;box-sizing:border-box;height:44px;min-height:44px;max-height:44px;
+ padding:0 6px;font-size:14.5px;font-weight:500;line-height:1.2;color:var(--dim);
+ display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;
+ background:transparent;border:none;border-radius:999px;box-shadow:none}
 body .pv-seg .pv-seg-pill{position:absolute;left:0;top:4px;height:44px;width:0;border-radius:999px;z-index:0;
  pointer-events:none;background:var(--surface);box-shadow:var(--shadow);border:1px solid transparent;box-sizing:border-box;
  transition:transform .28s cubic-bezier(.22,1.12,.36,1),width .28s cubic-bezier(.22,1.12,.36,1),background-color .2s ease,opacity .2s ease}
 body .pv-seg.pv-dragging .pv-seg-pill{transition:background-color .15s ease}
-/* la pastilla que se desliza lleva el aspecto que ya tenía el elegido;
-   el botón elegido deja ver la pastilla sin cambiar de color */
-body .pv-seg>button.active{background:transparent !important;box-shadow:none !important}
-body .pv-seg.jump>button{background:transparent}
-body .pv-seg.jump>button.current{background:transparent !important}
+/* La pastilla que se desliza lleva el aspecto del elegido y el boton elegido
+   la deja ver. OJO: #days y .day-tabs traian su propio fondo opaco de
+   elegido con !important (y en oscuro tambien), que tapaba la pastilla:
+   por eso Ayer/Hoy/Manana y los dias se veian diferentes a Horario/
+   Tareas/Clases, donde el fondo del elegido no era !important.
+   Estas reglas van con mas especificidad para ganarles a todas. */
+body .pv-seg>button.active,body .pv-seg>button.current,
+body #days.pv-seg>button.active,body #dayTabs.pv-seg>button.active,
+body #jumpBar.pv-seg>button.current,
+html[data-theme="dark"] body .pv-seg>button.active,
+html[data-theme="dark"] body #days.pv-seg>button.active,
+html[data-theme="dark"] body #dayTabs.pv-seg>button.active{
+ background:transparent !important;box-shadow:none !important;border-color:transparent !important;
+ color:var(--text) !important;font-weight:600}
+body #dayTabs.pv-seg>button.today-tab{box-shadow:inset 0 0 0 1px var(--accent) !important}
 body .pv-seg.jump .pv-seg-pill{background:color-mix(in srgb,var(--accent) 16%,var(--surface));
  box-shadow:inset 0 0 0 1px var(--accent);border-color:transparent}
 body #jumpBar .pv-seg-pill[data-meal="desayuno"]{background:color-mix(in srgb,var(--meal-desayuno) 14%,var(--surface));
@@ -3736,7 +3751,8 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
 (function(){
   /* Barras principales sueltas, deslizables como la de abajo.
      Excepto las de adentro de tarjeta/grupo: esas no se tocan. */
-  var SELECTORS=['#days','#jumpBar','#horTabs','#dayTabs','#settingsTabs','#homeTabs','#clasesJump'];
+  /* Materias/Profesores (#clasesJump) NO va aqui: no debe ser deslizable, solo toque. */
+  var SELECTORS=['#days','#jumpBar','#horTabs','#dayTabs','#settingsTabs','#homeTabs'];
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function buttons(bar){
@@ -3755,15 +3771,30 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
     var m=/^jb-(.+)$/.exec(btn.id);
     return m?m[1]:'';
   }
+  /* offsetLeft se mide desde el borde de la barra y la pastilla se coloca
+     desde adentro del borde: sin restar el borde quedaba corrida 1px. */
+  function xOf(bar,btn){ return btn.offsetLeft-bar.clientLeft; }
   function sync(bar){
     if(!bar||bar._pvDrag) return;
     var pill=bar.querySelector(':scope > .pv-seg-pill');
     if(!pill) return;
     var btns=buttons(bar), idx=selectedIdx(bar,btns);
     if(idx<0||!bar.offsetWidth||!btns[idx].offsetWidth){ pill.style.opacity='0'; return; }
-    pill.style.opacity='1';
-    pill.style.width=btns[idx].offsetWidth+'px';
-    pill.style.transform='translateX('+btns[idx].offsetLeft+'px)';
+    if(!pill._pvPlaced){
+      /* primera colocacion: sin animacion, para que no entre desde la
+         izquierda (pasaba al redibujarse los dias de Horario) */
+      pill.style.transition='none';
+      pill.style.opacity='1';
+      pill.style.width=btns[idx].offsetWidth+'px';
+      pill.style.transform='translateX('+xOf(bar,btns[idx])+'px)';
+      void pill.offsetWidth;
+      pill.style.transition='';
+      pill._pvPlaced=true;
+    }else{
+      pill.style.opacity='1';
+      pill.style.width=btns[idx].offsetWidth+'px';
+      pill.style.transform='translateX('+xOf(bar,btns[idx])+'px)';
+    }
     if(bar.id==='jumpBar') pill.dataset.meal=mealOf(btns[idx]);
   }
   function syncAll(){ document.querySelectorAll('.pv-seg').forEach(sync); }
@@ -3775,13 +3806,12 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
     var pill=document.createElement('span');
     pill.className='pv-seg-pill'; pill.setAttribute('aria-hidden','true');
     bar.insertBefore(pill,bar.firstChild);
-    /* si la barra se vuelve a dibujar (días de Horario), la pastilla regresa */
+    /* Si la barra se vuelve a dibujar (los dias de Horario se redibujan con
+       innerHTML='' en cada toque), regresa LA MISMA pastilla con su posicion
+       anterior: asi se desliza desde donde estaba, como en Horario/Tareas/
+       Clases, en vez de nacer otra en cero y brincar. */
     new MutationObserver(function(){
-      if(!bar.querySelector(':scope > .pv-seg-pill')){
-        var p=document.createElement('span');
-        p.className='pv-seg-pill'; p.setAttribute('aria-hidden','true');
-        bar.insertBefore(p,bar.firstChild);
-      }
+      if(!bar.contains(pill)) bar.insertBefore(pill,bar.firstChild);
       sync(bar);
     }).observe(bar,{childList:true,attributes:true,attributeFilter:['class','style']});
     if(window.IntersectionObserver){
@@ -3856,7 +3886,7 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
         if(p){
           p.style.opacity='1';
           p.style.width=btns[from].offsetWidth+'px';
-          pillX=btns[from].offsetLeft; targetX=pillX;
+          pillX=xOf(bar,btns[from]); targetX=pillX;
           p.style.transform='translateX('+pillX+'px)';
         }
         preview(drag.nearest);
@@ -3865,9 +3895,9 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       if(now>drag.lastT) drag.vx=(e.clientX-drag.lastX)/(now-drag.lastT);
       drag.lastX=e.clientX; drag.lastT=now;
       var bs=buttons(bar);
-      var minX=bs[0].offsetLeft, maxX=bs[bs.length-1].offsetLeft;
+      var minX=xOf(bar,bs[0]), maxX=xOf(bar,bs[bs.length-1]);
       var fromBtn=bs[drag.from>=0?drag.from:drag.tapIdx];
-      targetX=Math.max(minX,Math.min(maxX,fromBtn.offsetLeft+dx));
+      targetX=Math.max(minX,Math.min(maxX,xOf(bar,fromBtn)+dx));
       var nearest=idxAt(e.clientX);
       if(nearest!==drag.nearest){ drag.nearest=nearest; preview(nearest); }
       if(!raf) raf=requestAnimationFrame(follow);
@@ -3887,12 +3917,12 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       }else{
         var slot=btns[0].offsetWidth+4;
         var projected=targetX+d.vx*70;
-        idx=Math.max(0,Math.min(btns.length-1,Math.round((projected-btns[0].offsetLeft)/slot)));
+        idx=Math.max(0,Math.min(btns.length-1,Math.round((projected-xOf(bar,btns[0]))/slot)));
         preview(idx);
         var p=bar.querySelector(':scope > .pv-seg-pill');
         if(p){
           p.style.width=btns[idx].offsetWidth+'px';
-          p.style.transform='translateX('+btns[idx].offsetLeft+'px)';
+          p.style.transform='translateX('+xOf(bar,btns[idx])+'px)';
         }
       }
       if(btns[idx]) btns[idx].click();
@@ -3914,7 +3944,7 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
   }
 
   SELECTORS.forEach(function(sel){ init(document.querySelector(sel)); });
-  /* la barra Materias/Profesores se crea después, al dibujar Horario */
+  /* algunas barras aparecen despues, al dibujar su apartado */
   new MutationObserver(function(){
     SELECTORS.forEach(function(sel){
       var el=document.querySelector(sel);
