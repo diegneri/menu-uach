@@ -3951,6 +3951,18 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
  .bottom-nav button.active svg{animation:none}
 }
 </style>
+<style id="previewBarLabelCenterStyle">
+/* Barra: nombre bien en el centrito de su icono, igual en los 3.
+   La caja del texto ocupa todo el ancho del botón y centra con flex,
+   sin letter-spacing que lo corra, a la misma altura en Menú, Horario
+   y Calendario, en claro y oscuro. El icono sube/baja como ya quedó. */
+.bottom-nav button{align-items:center;text-align:center}
+.bottom-nav button svg{margin-inline:auto}
+.bottom-nav button span{left:0;right:0;width:100%;bottom:2px;height:12px;max-height:12px;
+ margin:0;padding:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+ text-align:center;letter-spacing:0;text-indent:0;line-height:12px;white-space:nowrap}
+.bottom-nav button.show-label span{max-height:12px}
+</style>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
 </body>
 </html>
