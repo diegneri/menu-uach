@@ -3270,7 +3270,7 @@ body .saved-year{min-height:64px}
     btns.forEach(function(x){ x.classList.remove('show-label'); });
     b.classList.add('show-label');
     clearTimeout(labelTimer);
-    labelTimer=setTimeout(function(){ b.classList.remove('show-label'); },1100);
+    labelTimer=setTimeout(function(){ b.classList.remove('show-label'); },750);
   }
   function current(){
     var m=document.body.className.match(/view-(\w+)/);
@@ -3329,7 +3329,12 @@ body .saved-year{min-height:64px}
      Ojo: el diálogo «¿Guardar los cambios?» vive siempre en el DOM con
      hidden=true; contar su mera existencia dejaba la barra oculta para
      siempre. Por eso se exige visibilidad real, no solo presencia. */
+  var sheetQueued=false;
   function sheetState(){
+    if(sheetQueued) return; sheetQueued=true;
+    requestAnimationFrame(function(){ sheetQueued=false; sheetStateNow(); });
+  }
+  function sheetStateNow(){
     var els=document.querySelectorAll('.sheet.open,.start-backdrop,.confirm-backdrop');
     var open=false;
     for(var i=0;i<els.length;i++){
@@ -3435,8 +3440,8 @@ body .pv-shake{animation:pvShake .32s ease;border-color:#C62828 !important}
       var idx=parseFloat(m[1])/100;
       if(prevIdx!==null&&idx!==prevIdx&&!document.getElementById('bottomNav').classList.contains('dragging')){
         clearTimeout(settle);
-        pill.style.transform='translateX('+(idx*100)+'%) scaleX(1.16) scaleY(.9)';
-        settle=setTimeout(function(){ pill.style.transform='translateX('+(idx*100)+'%)'; },170);
+        pill.style.transform='translateX('+(idx*100)+'%) scaleX(1.07) scaleY(.96)';
+        settle=setTimeout(function(){ pill.style.transform='translateX('+(idx*100)+'%)'; },80);
       }
       prevIdx=idx;
     }).observe(pill,{attributes:true,attributeFilter:['style']});
@@ -3532,7 +3537,7 @@ body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
   }
   function flash(idx){
     preview(idx);
-    setTimeout(function(){ if(!drag) restore(); },1150);
+    setTimeout(function(){ if(!drag) restore(); },750);
   }
   function go(idx){
     if(btns[idx].dataset.bottomGo===currentName()){ flash(idx); return; }
@@ -3553,21 +3558,23 @@ body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
     drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,from:from,
           tapIdx:idxAt(e.clientX),moved:false,nearest:from>=0?from:idxAt(e.clientX),
           lastX:e.clientX,lastT:performance.now(),vx:0};
-    /* nombre al presionar, como siempre */
-    btns.forEach(function(b,i){ b.classList.toggle('show-label',i===drag.tapIdx); });
+    try{ nav.setPointerCapture(e.pointerId); }catch(_){}
+    /* respuesta inmediata: nombre, icono y bolita reaccionan al presionar,
+       sin esperar a soltar; el cambio de apartado se confirma al soltar */
+    preview(drag.tapIdx);
+    pill.style.transform='translateX('+(drag.tapIdx*100)+'%)';
   });
   nav.addEventListener('pointermove',function(e){
     if(!drag||e.pointerId!==drag.id) return;
     var dx=e.clientX-drag.startX, dy=e.clientY-drag.startY;
     if(!drag.moved){
-      if(Math.abs(dx)<6 && Math.abs(dy)<6) return;
+      if(Math.abs(dx)<3 && Math.abs(dy)<3) return;
       drag.moved=true;
       nav.classList.add('dragging');
       try{ nav.setPointerCapture(e.pointerId); }catch(_){}
-      if(drag.from<0){ /* en Configuración la bolita arranca bajo el dedo */
-        drag.from=drag.tapIdx;
-        pill.style.opacity='1';
-      }
+      /* la bolita ya esta bajo el dedo desde el toque: arrastra desde ahi */
+      drag.from=drag.tapIdx;
+      pill.style.opacity='1';
       var slot0=pill.offsetWidth||1;
       pillX=drag.from*slot0; targetX=pillX;
     }
@@ -3578,7 +3585,8 @@ body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
     targetX=Math.max(0,Math.min((btns.length-1)*slot,drag.from*slot+dx));
     var nearest=Math.round(targetX/slot);
     if(nearest!==drag.nearest){ drag.nearest=nearest; preview(nearest); }
-    if(!raf) raf=requestAnimationFrame(follow);
+    pillX=targetX; /* pegada al dedo, sin retraso de suavizado */
+    pill.style.transform='translateX('+pillX+'px)'+(reduced?'':' scale(1.03,1.06)');
     e.preventDefault();
   },{passive:false});
   function end(e,cancelled){
@@ -3998,6 +4006,30 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
    Desayuno/Comida/Cena y el menú (14px arriba y abajo de la barra). */
 body #viewMenu .jump{margin-top:14px}
 body #viewMenu #menu section:first-of-type{padding-top:14px}
+</style>
+
+<style id="previewBarFastStyle">
+/* Barra inferior rapida (vista previa): respuesta inmediata y asentamiento
+   corto. Antes la bolita tardaba .28s con overshoot y encima se estiraba
+   y asentaba a los 170ms (casi medio segundo en total), el icono/nombre
+   tardaban .28s y la vista entraba en .26s con escalonado: se veia lenta. */
+.bottom-nav{will-change:transform;transition:opacity .18s ease,transform .18s ease}
+.bottom-nav .nav-pill{will-change:transform;transition:transform .16s cubic-bezier(.22,1,.36,1),opacity .12s ease}
+.bottom-nav.dragging .nav-pill{transition:none}
+.bottom-nav button{transition:color .14s ease}
+.bottom-nav button:active{transform:none} /* sin hundimiento mushy de todo el boton */
+.bottom-nav button svg{transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.bottom-nav button.active svg{animation-duration:.18s}
+.bottom-nav button span{transition:opacity .13s ease,transform .16s cubic-bezier(.22,1,.36,1)}
+body main:not([hidden]){animation-duration:.17s}
+body #menu section,body #horBody>*,body #calCard>*,#viewConfig .set-group{animation-duration:.18s}
+body #menu section:nth-child(2),body #horBody>*:nth-child(2),body #calCard>*:nth-child(2),#viewConfig .set-group:nth-of-type(2){animation-delay:18ms}
+body #menu section:nth-child(3),body #horBody>*:nth-child(3),body #calCard>*:nth-child(3),#viewConfig .set-group:nth-of-type(3){animation-delay:36ms}
+body #menu section:nth-child(4),body #horBody>*:nth-child(n+4),body #calCard>*:nth-child(n+4),#viewConfig .set-group:nth-of-type(n+4){animation-delay:54ms}
+@media (prefers-reduced-motion:reduce){
+ .bottom-nav,.bottom-nav .nav-pill,.bottom-nav button,.bottom-nav button svg,.bottom-nav button span{transition:none !important}
+ .bottom-nav button.active svg{animation:none}
+}
 </style>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
 </body>
