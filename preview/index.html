@@ -2708,12 +2708,8 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     b.onclick=()=>confirmReset(title,text,fn);
     wrap.appendChild(b);
   };
-  mkBtn('Restablecer horario','¿Restablecer el horario?','Se borran todas tus clases del horario semanal. Tus materias, profesores, tareas y eventos se quedan.',
-    ()=>{ hor.classes=[]; saveHor(); renderHorario(); });
-  mkBtn('Restablecer tareas','¿Restablecer las tareas?','Se borran todas tus tareas, pendientes y completadas. Lo demás se queda como está.',
-    ()=>{ hor.tasks=[]; saveHor(); renderHorario(); });
-  mkBtn('Restablecer clases','¿Restablecer las clases?','Se borran todas tus materias y profesores. Las clases del horario se quedan, pero sin materia ni profesor ligados.',
-    ()=>{ hor.subjects={}; hor.professors=[]; saveHor(); renderHorario(); });
+  mkBtn('Restablecer horario','¿Restablecer el horario?','Se borran tus clases, materias, profesores y tareas. Tus eventos del calendario se quedan.',
+    ()=>{ hor.classes=[]; hor.tasks=[]; hor.subjects={}; hor.professors=[]; saveHor(); renderHorario(); });
   bb.parentNode.insertBefore(wrap,bb.nextSibling);
 })();
 
@@ -2788,7 +2784,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
         card.innerHTML = '<h3 class="start-title">Elige qué quieres ver primero</h3>'
           + '<p class="start-text">Cada vez que abras la página se mostrará este apartado. Toca una opción para ver cómo se vería.</p>'
           + '<div class="start-opts">'
-          + [['menu','Menú del día'],['horario','Mi horario'],['calendario','Calendario escolar']].map(([v,n])=>'<button type="button" class="start-opt" data-v="'+v+'">'+n+'</button>').join('')
+          + [['menu','Menú','<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>'],['horario','Horario','<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>'],['calendario','Calendario','<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="M7.5 15h.01M12 15h.01M16.5 15h.01M7.5 18h.01M12 18h.01"/></svg>']].map(([v,n,ic])=>'<button type="button" class="start-opt" data-v="'+v+'" aria-label="'+n+'">'+ic+'<span>'+n+'</span></button>').join('')
           + '</div><div class="start-preview"></div>'
           + '<button type="button" class="start-save">Guardar</button>';
         const preview = card.querySelector('.start-preview');
@@ -2803,11 +2799,11 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
           store.set('menu-start-chosen-v4','1');
           document.querySelectorAll('[data-start-view]').forEach(o=>o.classList.toggle('active', o.dataset.startView===chosen));
           card.innerHTML = '<h3 class="start-title">¡Listo!</h3>'
-            + '<p class="start-text">Puedes cambiar tu opción cuando quieras en <b>Configuración → Vista al abrir</b>, y cambiar de apartado en cualquier momento con los tres botones de arriba:</p>'
+            + '<p class="start-text">Puedes cambiar tu opción cuando quieras en <b>Configuración → Vista al abrir</b>, y cambiar de apartado en cualquier momento con los tres botones de la barra de abajo:</p>'
             + '<div class="start-icons">'
-            + '<span class="start-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>'
-            + '<span class="start-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>'
-            + '<span class="start-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>'
+            + '<span class="start-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg><span>Menú</span></span>'
+            + '<span class="start-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span>Horario</span></span>'
+            + '<span class="start-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="M7.5 15h.01M12 15h.01M16.5 15h.01M7.5 18h.01M12 18h.01"/></svg><span>Calendario</span></span>'
             + '</div><button type="button" class="start-save">Entendido</button>';
           card.querySelector('.start-save').onclick=()=>{
             back.remove();
@@ -3401,7 +3397,7 @@ body .pv-shake{animation:pvShake .32s ease;border-color:#C62828 !important}
       var m=/translateX\((-?[\d.]+)%\)/.exec(pill.style.transform||'');
       if(!m) return;
       var idx=parseFloat(m[1])/100;
-      if(prevIdx!==null&&idx!==prevIdx){
+      if(prevIdx!==null&&idx!==prevIdx&&!document.getElementById('bottomNav').classList.contains('dragging')){
         clearTimeout(settle);
         pill.style.transform='translateX('+(idx*100)+'%) scaleX(1.16) scaleY(.9)';
         settle=setTimeout(function(){ pill.style.transform='translateX('+(idx*100)+'%)'; },170);
@@ -3457,15 +3453,18 @@ body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 </style>
 <script>
 (function(){
-  /* Barra deslizable tipo WhatsApp: arrastrar mueve la pastilla con el dedo
-     y al soltar cambia al apartado más cercano. Tocar sigue igual.
-     touch-action:none en la barra evita pelear con scroll/pull-to-refresh. */
+  /* Barra deslizable sin falsos toques (vista previa).
+     Causa del fallo anterior: se capturaba el puntero desde el toque, el
+     click posterior caía en la barra y no en el botón, y a veces salía el
+     nombre sin cambiar de pestaña. Ahora el toque se resuelve al soltar
+     (pointerup) y el click que sigue se suprime una sola vez; la captura
+     solo se pide cuando el dedo ya se está arrastrando. */
   var nav=document.getElementById('bottomNav');
   if(!nav) return;
   var pill=nav.querySelector('.nav-pill');
   var btns=Array.prototype.slice.call(nav.querySelectorAll('[data-bottom-go]'));
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var drag=null, suppressClickUntil=0;
+  var drag=null, suppressClickUntil=0, raf=0, pillX=0, targetX=0;
   function currentName(){
     var m=document.body.className.match(/view-(\w+)/);
     return m?m[1]:'menu';
@@ -3474,6 +3473,10 @@ body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
     var cur=currentName(), idx=-1;
     btns.forEach(function(b,i){ if(b.dataset.bottomGo===cur) idx=i; });
     return idx;
+  }
+  function idxAt(x){
+    var r=nav.getBoundingClientRect();
+    return Math.max(0,Math.min(btns.length-1,Math.floor((x-r.left)/r.width*btns.length)));
   }
   function preview(idx){
     pill.style.opacity='1';
@@ -3491,56 +3494,155 @@ body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
     pill.style.opacity=idx<0?'0':'1';
     if(idx>=0) pill.style.transform='translateX('+(idx*100)+'%)';
   }
+  function flash(idx){
+    preview(idx);
+    setTimeout(function(){ if(!drag) restore(); },1150);
+  }
+  function go(idx){
+    if(btns[idx].dataset.bottomGo===currentName()){ flash(idx); return; }
+    window.showView(btns[idx].dataset.bottomGo);
+  }
+  function follow(){
+    raf=0;
+    if(!drag||!drag.moved) return;
+    pillX+=(targetX-pillX)*0.42; /* sigue el dedo con suavidad, sin retraso feo */
+    if(Math.abs(targetX-pillX)<0.4) pillX=targetX;
+    pill.style.transform='translateX('+pillX+'px)'+(reduced?'':' scale(1.05,1.1)');
+    if(pillX!==targetX) raf=requestAnimationFrame(follow);
+  }
   nav.addEventListener('pointerdown',function(e){
     if(e.pointerType==='mouse' && e.button!==0) return;
+    if(drag) return;
     var from=currentIdx();
-    if(from<0){ /* en Configuración la bolita arranca bajo el dedo */
-      var r=nav.getBoundingClientRect();
-      from=Math.max(0,Math.min(btns.length-1,Math.floor((e.clientX-r.left)/r.width*btns.length)));
-      pill.style.opacity='1';
-      pill.style.transform='translateX('+(from*100)+'%)';
-    }
-    drag={id:e.pointerId,startX:e.clientX,from:from,moved:false,nearest:from};
-    try{ nav.setPointerCapture(e.pointerId); }catch(_){}
+    drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,from:from,
+          tapIdx:idxAt(e.clientX),moved:false,nearest:from>=0?from:idxAt(e.clientX),
+          lastX:e.clientX,lastT:performance.now(),vx:0};
+    /* nombre al presionar, como siempre */
+    btns.forEach(function(b,i){ b.classList.toggle('show-label',i===drag.tapIdx); });
   });
   nav.addEventListener('pointermove',function(e){
     if(!drag||e.pointerId!==drag.id) return;
-    var dx=e.clientX-drag.startX;
-    if(!drag.moved && Math.abs(dx)<7) return;
-    drag.moved=true;
-    nav.classList.add('dragging');
+    var dx=e.clientX-drag.startX, dy=e.clientY-drag.startY;
+    if(!drag.moved){
+      if(Math.abs(dx)<6 && Math.abs(dy)<6) return;
+      drag.moved=true;
+      nav.classList.add('dragging');
+      try{ nav.setPointerCapture(e.pointerId); }catch(_){}
+      if(drag.from<0){ /* en Configuración la bolita arranca bajo el dedo */
+        drag.from=drag.tapIdx;
+        pill.style.opacity='1';
+      }
+      var slot0=pill.offsetWidth||1;
+      pillX=drag.from*slot0; targetX=pillX;
+    }
+    var now=performance.now();
+    if(now>drag.lastT) drag.vx=(e.clientX-drag.lastX)/(now-drag.lastT);
+    drag.lastX=e.clientX; drag.lastT=now;
     var slot=pill.offsetWidth||1;
-    var x=Math.max(0,Math.min((btns.length-1)*slot,drag.from*slot+dx));
-    pill.style.transform='translateX('+x+'px)'+(reduced?'':' scale(1.07,1.12)');
-    var nearest=Math.round(x/slot);
+    targetX=Math.max(0,Math.min((btns.length-1)*slot,drag.from*slot+dx));
+    var nearest=Math.round(targetX/slot);
     if(nearest!==drag.nearest){ drag.nearest=nearest; preview(nearest); }
+    if(!raf) raf=requestAnimationFrame(follow);
     e.preventDefault();
-  });
+  },{passive:false});
   function end(e,cancelled){
     if(!drag||e.pointerId!==drag.id) return;
-    var wasDrag=drag.moved, nearest=drag.nearest;
-    drag=null;
+    var d=drag; drag=null;
+    if(raf){ cancelAnimationFrame(raf); raf=0; }
     nav.classList.remove('dragging');
-    if(wasDrag){
-      suppressClickUntil=Date.now()+450;
-      if(cancelled){ restore(); return; }
-      /* asentar en el más cercano y cambiar de apartado */
-      pill.style.transform='translateX('+(nearest*100)+'%)';
-      preview(nearest);
-      if(btns[nearest].dataset.bottomGo!==currentName()){
-        window.showView(btns[nearest].dataset.bottomGo);
-      }else{
-        restore(); preview(nearest);
-        setTimeout(restore,1150);
-      }
+    suppressClickUntil=Date.now()+500; /* el click de este gesto ya se resolvió aquí */
+    if(cancelled){ restore(); return; }
+    if(!d.moved){
+      /* toque simple: cambiar siempre, al botón tocado */
+      go(idxAt(e.clientX));
+      return;
     }
+    /* arrastre: asentar en el más cercano (con un empujoncito si fue rápido) */
+    var slot=pill.offsetWidth||1;
+    var projected=targetX+d.vx*90;
+    var nearest=Math.max(0,Math.min(btns.length-1,Math.round(projected/slot)));
+    pill.style.transform='translateX('+(nearest*100)+'%)';
+    go(nearest);
   }
   nav.addEventListener('pointerup',function(e){ end(e,false); });
   nav.addEventListener('pointercancel',function(e){ end(e,true); });
-  /* el click que sigue a un arrastre no debe re-disparar el apartado tocado */
+  nav.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+  /* el click que sigue a un toque/arrastre ya se resolvió en pointerup;
+     el click de teclado (sin puntero) sí pasa */
   nav.addEventListener('click',function(e){
-    if(Date.now()<suppressClickUntil){ e.preventDefault(); e.stopPropagation(); }
+    if(e.detail>0 && Date.now()<suppressClickUntil){ e.preventDefault(); e.stopPropagation(); }
   },true);
+})();
+</script>
+
+<style id="previewFixStyle">
+/* Al entrar: los 3 botones actuales de la barra de abajo */
+body .start-opts{flex-direction:row;gap:4px;padding:4px;border:1px solid var(--border);border-radius:999px;background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.06)}
+body .start-opt{flex:1 1 0;min-width:0;border:none;background:transparent;border-radius:999px;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:color-mix(in srgb,var(--text) 68%,transparent);font-size:9.5px;font-weight:300;transition:background-color .25s ease,color .25s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+body .start-opt:active{transform:scale(.94)}
+body .start-opt.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 8%,transparent)}
+body .start-icons{gap:6px}
+body .start-ic{width:auto;height:auto;border:none;border-radius:999px;padding:7px 14px 5px;flex-direction:column;gap:1px;color:color-mix(in srgb,var(--text) 68%,transparent);font-size:9.5px;font-weight:300}
+/* Barra: el nombre ya no empuja el alto (eso movía el blanco del toque) */
+.bottom-nav button span{max-height:12px;height:12px;transform:none;transition:opacity .22s ease}
+.bottom-nav button.show-label span{max-height:12px}
+.bottom-nav .nav-pill{transition:transform .28s cubic-bezier(.22,1.12,.36,1),opacity .22s ease}
+.bottom-nav.dragging .nav-pill{transition:none}
+/* Botón discreto para subir, solo en Calendario */
+#pvTopBtn{position:fixed;right:14px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:89;width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--dim);box-shadow:0 4px 14px rgba(0,0,0,.12),0 1px 4px rgba(0,0,0,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s cubic-bezier(.22,1,.36,1),color .2s ease}
+#pvTopBtn.show{opacity:1;pointer-events:auto;transform:none}
+#pvTopBtn:active{transform:scale(.93);color:var(--accent)}
+body.pv-sheet-open #pvTopBtn{opacity:0 !important;pointer-events:none !important}
+@media (prefers-reduced-motion:reduce){
+ body .start-opt,#pvTopBtn,.bottom-nav button span{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  /* 1) Configuración: tocar otra vez el círculo vuelve a donde estabas */
+  var lastView='menu';
+  try{
+    var start=localStorage.getItem('menu-start-view');
+    if(['menu','horario','calendario'].indexOf(start)>=0) lastView=start;
+  }catch(_){}
+  function currentName(){
+    var m=document.body.className.match(/view-(\w+)/);
+    return m?m[1]:'menu';
+  }
+  if(['menu','horario','calendario'].indexOf(currentName())>=0) lastView=currentName();
+  var prevShow=window.showView;
+  window.showView=function(name){
+    if(['menu','horario','calendario'].indexOf(name)>=0) lastView=name;
+    return prevShow(name);
+  };
+  var cfgTop=document.getElementById('pvConfigTop');
+  if(cfgTop) cfgTop.onclick=function(){
+    if(currentName()==='configuracion') window.showView(lastView);
+    else window.showView('configuracion');
+  };
+
+  /* 4) Botón de regresar arriba, solo en Calendario */
+  var topBtn=document.createElement('button');
+  topBtn.type='button'; topBtn.id='pvTopBtn';
+  topBtn.setAttribute('aria-label','Subir hasta arriba');
+  topBtn.title='Subir hasta arriba';
+  topBtn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+  document.body.appendChild(topBtn);
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  topBtn.onclick=function(){
+    window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+  };
+  var ticking=false;
+  function updateTop(){
+    ticking=false;
+    var show=currentName()==='calendario' && window.scrollY>500;
+    topBtn.classList.toggle('show',show);
+  }
+  window.addEventListener('scroll',function(){
+    if(!ticking){ ticking=true; requestAnimationFrame(updateTop); }
+  },{passive:true});
+  new MutationObserver(updateTop).observe(document.body,{attributes:true,attributeFilter:['class']});
+  updateTop();
 })();
 </script>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
