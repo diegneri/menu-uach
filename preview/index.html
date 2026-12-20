@@ -3664,6 +3664,233 @@ body.pv-sheet-open #pvTopBtn{opacity:0 !important;pointer-events:none !important
  .bottom-nav button span{transition:none !important}
 }
 </style>
+<style id="previewSegStyle">
+/* Barras segmentadas principales/sueltas: mismo tamaño y deslizables.
+   Solo vista previa. Las de adentro de una tarjeta/grupo (Vista al abrir,
+   Modo de la página) NO llevan .pv-seg y quedan como estaban.
+   Sin cambiar el estilo: mismos colores, fondo y pastilla de cada una. */
+body .pv-seg{position:relative;box-sizing:border-box;min-height:54px;padding:4px;gap:4px;border-radius:999px;
+ touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body .pv-seg>button{position:relative;z-index:1;box-sizing:border-box;height:44px;min-height:44px;max-height:44px;
+ padding:0 6px;font-size:14.5px;line-height:1.2;display:flex;align-items:center;justify-content:center;text-align:center}
+body .pv-seg .pv-seg-pill{position:absolute;left:0;top:4px;height:44px;width:0;border-radius:999px;z-index:0;
+ pointer-events:none;background:var(--surface);box-shadow:var(--shadow);border:1px solid transparent;box-sizing:border-box;
+ transition:transform .28s cubic-bezier(.22,1.12,.36,1),width .28s cubic-bezier(.22,1.12,.36,1),background-color .2s ease,opacity .2s ease}
+body .pv-seg.pv-dragging .pv-seg-pill{transition:background-color .15s ease}
+/* la pastilla que se desliza lleva el aspecto que ya tenía el elegido;
+   el botón elegido deja ver la pastilla sin cambiar de color */
+body .pv-seg>button.active{background:transparent !important;box-shadow:none !important}
+body .pv-seg.jump>button{background:transparent}
+body .pv-seg.jump>button.current{background:transparent !important}
+body .pv-seg.jump .pv-seg-pill{background:color-mix(in srgb,var(--accent) 16%,var(--surface));
+ box-shadow:inset 0 0 0 1px var(--accent);border-color:transparent}
+body #jumpBar .pv-seg-pill[data-meal="desayuno"]{background:color-mix(in srgb,var(--meal-desayuno) 14%,var(--surface));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--meal-desayuno) 35%,var(--border))}
+body #jumpBar .pv-seg-pill[data-meal="comida"]{background:color-mix(in srgb,var(--meal-comida) 14%,var(--surface));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--meal-comida) 35%,var(--border))}
+body #jumpBar .pv-seg-pill[data-meal="cena"]{background:color-mix(in srgb,var(--meal-cena) 14%,var(--surface));
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--meal-cena) 35%,var(--border))}
+html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;border-color:#46534A}
+@media (min-width:900px){ body #dayTabs.pv-seg{display:none !important} }
+@media (prefers-reduced-motion:reduce){
+ body .pv-seg .pv-seg-pill{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  /* Barras principales sueltas, deslizables como la de abajo.
+     Excepto las de adentro de tarjeta/grupo: esas no se tocan. */
+  var SELECTORS=['#days','#jumpBar','#horTabs','#dayTabs','#settingsTabs','#homeTabs','#clasesJump'];
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function buttons(bar){
+    return Array.prototype.slice.call(bar.querySelectorAll(':scope > button')).filter(function(b){
+      return b.style.display!=='none';
+    });
+  }
+  function selectedIdx(bar,btns){
+    for(var i=0;i<btns.length;i++){
+      if(btns[i].classList.contains('active')||btns[i].classList.contains('current')) return i;
+    }
+    return -1;
+  }
+  function mealOf(btn){
+    if(!btn||!btn.id) return '';
+    var m=/^jb-(.+)$/.exec(btn.id);
+    return m?m[1]:'';
+  }
+  function sync(bar){
+    if(!bar||bar._pvDrag) return;
+    var pill=bar.querySelector(':scope > .pv-seg-pill');
+    if(!pill) return;
+    var btns=buttons(bar), idx=selectedIdx(bar,btns);
+    if(idx<0||!bar.offsetWidth||!btns[idx].offsetWidth){ pill.style.opacity='0'; return; }
+    pill.style.opacity='1';
+    pill.style.width=btns[idx].offsetWidth+'px';
+    pill.style.transform='translateX('+btns[idx].offsetLeft+'px)';
+    if(bar.id==='jumpBar') pill.dataset.meal=mealOf(btns[idx]);
+  }
+  function syncAll(){ document.querySelectorAll('.pv-seg').forEach(sync); }
+
+  function init(bar){
+    if(!bar||bar._pvSeg) return;
+    bar._pvSeg=true;
+    bar.classList.add('pv-seg');
+    var pill=document.createElement('span');
+    pill.className='pv-seg-pill'; pill.setAttribute('aria-hidden','true');
+    bar.insertBefore(pill,bar.firstChild);
+    /* si la barra se vuelve a dibujar (días de Horario), la pastilla regresa */
+    new MutationObserver(function(){
+      if(!bar.querySelector(':scope > .pv-seg-pill')){
+        var p=document.createElement('span');
+        p.className='pv-seg-pill'; p.setAttribute('aria-hidden','true');
+        bar.insertBefore(p,bar.firstChild);
+      }
+      sync(bar);
+    }).observe(bar,{childList:true,attributes:true,attributeFilter:['class','style']});
+    if(window.IntersectionObserver){
+      new IntersectionObserver(function(){ sync(bar); }).observe(bar);
+    }
+
+    var drag=null, suppressClickUntil=0, raf=0, pillX=0, targetX=0;
+    function idxAt(x){
+      var btns=buttons(bar), r=bar.getBoundingClientRect();
+      var best=0,bd=Infinity;
+      btns.forEach(function(b,i){
+        var c=r.left+b.offsetLeft+b.offsetWidth/2, d=Math.abs(x-c);
+        if(d<bd){ bd=d; best=i; }
+      });
+      return best;
+    }
+    function preview(idx){
+      var btns=buttons(bar);
+      btns.forEach(function(b,i){
+        if(bar.classList.contains('jump')){
+          b.classList.toggle('current',i===idx);
+        }else{
+          b.classList.toggle('active',i===idx);
+        }
+      });
+      var p=bar.querySelector(':scope > .pv-seg-pill');
+      if(p&&bar.id==='jumpBar') p.dataset.meal=mealOf(btns[idx]);
+    }
+    function restore(orig){
+      var btns=buttons(bar);
+      btns.forEach(function(b,i){
+        b.classList.toggle('active',orig[i].active);
+        b.classList.toggle('current',orig[i].current);
+      });
+    }
+    function follow(){
+      raf=0;
+      if(!drag||!drag.moved) return;
+      pillX+=(targetX-pillX)*0.45;
+      if(Math.abs(targetX-pillX)<0.4) pillX=targetX;
+      var p=bar.querySelector(':scope > .pv-seg-pill');
+      if(p) p.style.transform='translateX('+pillX+'px)';
+      if(pillX!==targetX) raf=requestAnimationFrame(follow);
+    }
+    bar.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0) return;
+      if(drag) return;
+      var btns=buttons(bar);
+      if(btns.length<2) return;
+      sync(bar);
+      drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,
+        tapIdx:idxAt(e.clientX),nearest:idxAt(e.clientX),
+        from:selectedIdx(bar,btns),
+        orig:btns.map(function(b){ return {active:b.classList.contains('active'),current:b.classList.contains('current')}; }),
+        lastX:e.clientX,lastT:performance.now(),vx:0};
+      bar._pvDrag=drag;
+    });
+    bar.addEventListener('pointermove',function(e){
+      if(!drag||e.pointerId!==drag.id) return;
+      var dx=e.clientX-drag.startX, dy=e.clientY-drag.startY;
+      if(!drag.moved){
+        if(Math.abs(dx)<6&&Math.abs(dy)<6) return;
+        if(Math.abs(dy)>Math.abs(dx)){ /* es scroll de la página, no arrastre */
+          var d0=drag; drag=null; bar._pvDrag=null; restore(d0.orig); sync(bar); return;
+        }
+        drag.moved=true;
+        bar.classList.add('pv-dragging');
+        try{ bar.setPointerCapture(e.pointerId); }catch(_){}
+        var btns=buttons(bar);
+        var from=drag.from>=0?drag.from:drag.tapIdx;
+        var p=bar.querySelector(':scope > .pv-seg-pill');
+        if(p){
+          p.style.opacity='1';
+          p.style.width=btns[from].offsetWidth+'px';
+          pillX=btns[from].offsetLeft; targetX=pillX;
+          p.style.transform='translateX('+pillX+'px)';
+        }
+        preview(drag.nearest);
+      }
+      var now=performance.now();
+      if(now>drag.lastT) drag.vx=(e.clientX-drag.lastX)/(now-drag.lastT);
+      drag.lastX=e.clientX; drag.lastT=now;
+      var bs=buttons(bar);
+      var minX=bs[0].offsetLeft, maxX=bs[bs.length-1].offsetLeft;
+      var fromBtn=bs[drag.from>=0?drag.from:drag.tapIdx];
+      targetX=Math.max(minX,Math.min(maxX,fromBtn.offsetLeft+dx));
+      var nearest=idxAt(e.clientX);
+      if(nearest!==drag.nearest){ drag.nearest=nearest; preview(nearest); }
+      if(!raf) raf=requestAnimationFrame(follow);
+      e.preventDefault();
+    },{passive:false});
+    function end(e,cancelled){
+      if(!drag||e.pointerId!==drag.id) return;
+      var d=drag; drag=null; bar._pvDrag=null;
+      if(raf){ cancelAnimationFrame(raf); raf=0; }
+      bar.classList.remove('pv-dragging');
+      suppressClickUntil=Date.now()+500;
+      if(cancelled){ restore(d.orig); sync(bar); return; }
+      var btns=buttons(bar);
+      var idx;
+      if(!d.moved){
+        idx=idxAt(e.clientX); /* toque simple: activar siempre lo tocado */
+      }else{
+        var slot=btns[0].offsetWidth+4;
+        var projected=targetX+d.vx*70;
+        idx=Math.max(0,Math.min(btns.length-1,Math.round((projected-btns[0].offsetLeft)/slot)));
+        preview(idx);
+        var p=bar.querySelector(':scope > .pv-seg-pill');
+        if(p){
+          p.style.width=btns[idx].offsetWidth+'px';
+          p.style.transform='translateX('+btns[idx].offsetLeft+'px)';
+        }
+      }
+      if(btns[idx]) btns[idx].click();
+      if(bar.id==='jumpBar'){
+        /* Desayuno/Comida/Cena: tocar solo baja a esa comida; el marcado
+           sigue siendo la comida en curso, como estaba */
+        setTimeout(function(){ restore(d.orig); sync(bar); },reduced?0:320);
+      }else{
+        setTimeout(function(){ sync(bar); },60);
+      }
+    }
+    bar.addEventListener('pointerup',function(e){ end(e,false); });
+    bar.addEventListener('pointercancel',function(e){ end(e,true); });
+    bar.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    bar.addEventListener('click',function(e){
+      if(e.detail>0&&Date.now()<suppressClickUntil){ e.preventDefault(); e.stopPropagation(); }
+    },true);
+    sync(bar);
+  }
+
+  SELECTORS.forEach(function(sel){ init(document.querySelector(sel)); });
+  /* la barra Materias/Profesores se crea después, al dibujar Horario */
+  new MutationObserver(function(){
+    SELECTORS.forEach(function(sel){
+      var el=document.querySelector(sel);
+      if(el&&!el._pvSeg) init(el);
+    });
+  }).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(syncAll).observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',syncAll);
+  syncAll();
+  setTimeout(syncAll,350);
+})();
+</script>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
 </body>
 </html>
