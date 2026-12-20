@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-19T12:20:44.176356-06:00",
-  "lastCheckedAt": "2026-12-19T17:51:04.990Z",
+  "updatedAt": "2026-12-20T00:20:57.095707-06:00",
+  "lastCheckedAt": "2026-12-20T05:50:40.106Z",
   "lastStatus": "ok",
-  "lastMessage": "Menú nuevo: sábado 19 de diciembre de 2026 (completo)",
+  "lastMessage": "Menú nuevo del 2026-12-20 guardado incompleto: solo desayuno; faltan comida y cena. Sin publicación especial en las últimas 4.",
   "source": "https://www.instagram.com/comisiondealimentacionuach",
   "menus": [
     {
@@ -1973,6 +1973,26 @@
           "café"
         ]
       },
+      "specialPostUrl": null
+    },
+    {
+      "menuDate": "2026-12-20",
+      "fechaLabel": "Domingo 20 de diciembre de 2026",
+      "postUrl": "https://www.instagram.com/p/DhJ4o8Ax7uK/",
+      "desayuno": {
+        "horario": "08:00 – 09:30",
+        "items": [
+          "huevo con salchicha",
+          "frijoles refritos",
+          "salsa roja",
+          "tortilla",
+          "mix de dulces",
+          "café",
+          "té"
+        ]
+      },
+      "comida": null,
+      "cena": null,
       "specialPostUrl": null
     }
   ]
