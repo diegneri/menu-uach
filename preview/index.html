@@ -2470,7 +2470,12 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
       document.body.style.position=''; document.body.style.top='';
       document.body.style.left=''; document.body.style.right='';
       document.body.style.overflow='';
-      window.scrollTo(0,savedY);
+      /* Restaurar al instante: con scroll-behavior:smooth, scrollTo
+         animaba desde arriba hasta savedY (el salto que grabó Diego). */
+      const de=document.documentElement, prevSB=de.style.scrollBehavior;
+      de.style.scrollBehavior='auto';
+      window.scrollTo({top:savedY,left:0,behavior:'instant'});
+      de.style.scrollBehavior=prevSB;
     }
   }
   const mo=new MutationObserver(syncLock);
@@ -5522,27 +5527,27 @@ body.pv-sheet-lock{overflow:hidden}
 })();
 </script>
 <style id="previewCleanWindow20261221Style">
-/* ===== Ventanas sin corte: nada de recorte circular sobre la página.
-   La hoja es opaca de principio a fin y entra bajando suave; solo el
-   fondo se desvanece. Así no se enciman dos pantallas ni se ve el arco
-   fantasma que Diego grabó al abrir Editar clase. ===== */
-body .sheet{opacity:1 !important;clip-path:none !important;will-change:transform}
+/* ===== Ventanas con invasión circular, como pidió Diego. El salto
+   que grabó era de scroll al cerrar, no del círculo. ===== */
+body .sheet{opacity:1 !important;will-change:clip-path}
 body #overlay{will-change:opacity}
 body .sheet.pv-clean-animating{pointer-events:none}
 
-/* ===== Compartir anterior: la franja de la captura, no botón largo ===== */
+/* ===== Compartir del Menú: copia exacta del de Horario ===== */
+/* Copia exacta del compartir de Horario: sin tamaños propios del Menú,
+   manda la regla genérica .share-strip de los demás apartados. */
 body #viewMenu footer .share-strip{
   display:flex !important;align-items:center;justify-content:space-between;
-  gap:14px;margin-top:18px;padding:18px;border-radius:24px;
+  gap:12px;margin-top:16px;padding:14px 16px;border-radius:16px;
   background:var(--accent-soft);box-sizing:border-box}
 body #viewMenu footer .share-strip p{
-  margin:0;font-size:17px;font-weight:500;line-height:1.45;color:var(--text)}
+  margin:0;font-size:14px;font-weight:500;line-height:1.5;color:var(--text)}
 body #viewMenu footer .share-strip #sharePageBtn{
-  flex:none;min-height:52px;padding:0 22px;border-radius:999px;
+  flex:none;min-height:48px;padding:0 18px;border-radius:999px;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  background:var(--surface);color:var(--accent);
-  border:1px solid color-mix(in srgb,var(--accent) 42%,var(--border));
-  box-shadow:var(--shadow);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+  background:var(--surface);color:var(--accent-ink,var(--accent));
+  border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  box-shadow:var(--shadow);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 body #viewMenu footer .pv-foot-row{flex-direction:column;gap:10px}
 body #viewMenu footer .pv-foot-row #addHomeBtn{
   flex:none;width:100%;min-height:56px;border-radius:999px;
@@ -5551,17 +5556,23 @@ body #viewMenu footer .pv-foot-row #addHomeBtn{
   border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));
   font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
 
-/* ===== Flechas: lo blanco se estira solo a los lados, limpio.
-   Altura fija dentro de la pastilla, sin sombra que se deforme y sin
-   crecer hacia abajo; duración corta e interrumpible. ===== */
+/* ===== Flechas limpias: blanco quieto en el calendario ===== */
+/* Como la barra deslizable de los demás apartados: el blanco inicial
+   está en el calendario y no sale de ahí. Sin estirón. */
 body .pv-daynav #calBtn::before{
-  inset:2px 0 !important;border:none !important;box-shadow:none !important;
-  border-radius:999px;transform:none;
-  transition:transform .24s cubic-bezier(.22,1,.36,1) !important}
-body .pv-daynav #calBtn.pv-cover-left::before{
-  transform-origin:right center;transform:scaleX(var(--pv-cover,2)) !important}
-body .pv-daynav #calBtn.pv-cover-right::before{
-  transform-origin:left center;transform:scaleX(var(--pv-cover,2)) !important}
+  inset:0 !important;border:1px solid transparent !important;
+  box-shadow:var(--shadow) !important;
+  border-radius:999px;transform:none !important;transition:none !important}
+body .pv-daynav #calBtn.pv-cover-left::before,
+body .pv-daynav #calBtn.pv-cover-right::before,
+body .pv-daynav #calBtn.pv-stretch-left::before,
+body .pv-daynav #calBtn.pv-stretch-right::before{transform:none !important}
+body .pv-daynav #pvDayPrev,body .pv-daynav #pvDayNext{
+  background:transparent !important;box-shadow:none !important;border:none !important;
+  color:var(--dim);transition:background-color .16s ease,color .16s ease,transform .16s ease}
+body .pv-daynav #pvDayPrev:active,body .pv-daynav #pvDayNext:active{
+  background:color-mix(in srgb,var(--surface) 72%,transparent) !important;
+  color:var(--accent);transform:scale(.94)}
 body .pv-daynav #pvDayPrev:active,body .pv-daynav #pvDayNext:active{transform:none}
 body .pv-daynav #pvDayPrev:active svg,body .pv-daynav #pvDayNext:active svg{transform:scale(.92)}
 body .pv-daynav #pvDayPrev svg,body .pv-daynav #pvDayNext svg{
@@ -5585,6 +5596,24 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
   var cfgTop=document.getElementById('pvConfigTop');
   var prevShow=window.showView;
   var state=null, tokenSeq=0, queued=[];
+  /* Origen de la invasión: el punto tocado que abrió la ventana. */
+  var lastTap=null;
+  document.addEventListener('pointerdown',function(e){
+    lastTap={x:e.clientX,y:e.clientY,t:Date.now()};
+  },true);
+  function invasion(sheet){
+    var r=sheet.getBoundingClientRect();
+    var x=r.left+r.width/2, y=r.top+24;
+    if(lastTap&&Date.now()-lastTap.t<1500){ x=lastTap.x; y=lastTap.y; }
+    var cx=Math.max(0,Math.min(r.width,x-r.left));
+    var cy=Math.max(0,Math.min(r.height,y-r.top));
+    var rad=Math.ceil(Math.max(
+      Math.hypot(cx,cy),Math.hypot(r.width-cx,cy),
+      Math.hypot(cx,r.height-cy),Math.hypot(r.width-cx,r.height-cy)))+2;
+    return {cx:cx,cy:cy,rad:rad,
+      from:'circle(0px at '+cx+'px '+cy+'px)',
+      to:'circle('+rad+'px at '+cx+'px '+cy+'px)'};
+  }
 
   /* Redibujos durante el cierre se aplican ya sin ventana: nada cambia
      detrás del fondo mientras la hoja sale. */
@@ -5654,8 +5683,7 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
 
   /* Punto medio pedido por Diego: se ve la animación, fluida y rápida,
      sin la espera larga de antes ni el parpadeo de la versión rápida.
-     Hoja opaca siempre (opacity 1): no hay fantasma de la página detrás
-     dentro de la ventana, y sin clip-path no hay arco que corte. */
+     Invasión circular desde el punto tocado, hoja opaca (opacity 1). */
   var OPEN_MS=500, CLOSE_MS=400;
   var OPEN_EASE='cubic-bezier(.22,1,.36,1)';
   var CLOSE_EASE='cubic-bezier(.55,0,.85,.36)';
@@ -5679,14 +5707,16 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
     if(id==='settingsSheet') setConfigState(true);
     if(reduced||!sheet.animate){ sheet.style.opacity=''; return; }
     sheet.classList.add('pv-clean-animating');
+    var inv=invasion(sheet);
+    sheet.style.clipPath=inv.from;
     var anim=sheet.animate([
-      {transform:'translateY(-16px) scale(.992)'},
-      {transform:'translateY(0) scale(1)'}
+      {clipPath:inv.from},
+      {clipPath:inv.to}
     ],{duration:OPEN_MS,easing:OPEN_EASE,fill:'both'});
     var oAnim=overlay?overlay.animate([{opacity:0},{opacity:1}],
       {duration:OPEN_MS,easing:'ease-out',fill:'both'}):null;
     var token=++tokenSeq;
-    state={id:id,phase:'opening',anim:anim,oAnim:oAnim,token:token};
+    state={id:id,phase:'opening',anim:anim,oAnim:oAnim,token:token,inv:inv};
     function done(){
       if(!state||state.token!==token) return;
       state=null;
@@ -5708,25 +5738,26 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
     if(reduced||!sheet.animate){
       cancelState(); hideAllInstant(); flushQueued(); return;
     }
-    /* Si se cierra a mitad de apertura, se parte de donde va: sin salto. */
-    var from='translateY(0) scale(1)';
+    /* Si se cierra a mitad de apertura, se parte del círculo actual. */
+    var inv=(state&&state.inv)?state.inv:invasion(sheet);
+    var from=inv.to;
     if(state&&state.anim){
       try{
-        var cur=getComputedStyle(sheet).transform;
+        var cur=getComputedStyle(sheet).clipPath;
         if(cur&&cur!=='none') from=cur;
       }catch(e){}
       cancelState();
     }
-    sheet.style.clipPath=''; sheet.style.opacity='1';
+    sheet.style.opacity='1';
     sheet.classList.add('pv-clean-animating');
     var anim=sheet.animate([
-      {transform:from},
-      {transform:'translateY(-14px) scale(.994)'}
+      {clipPath:from},
+      {clipPath:inv.from}
     ],{duration:CLOSE_MS,easing:CLOSE_EASE,fill:'both'});
     var oAnim=overlay?overlay.animate([{opacity:1},{opacity:0}],
       {duration:CLOSE_MS,easing:'ease-in',fill:'both'}):null;
     var token=++tokenSeq;
-    state={id:id,phase:'closing',anim:anim,oAnim:oAnim,token:token};
+    state={id:id,phase:'closing',anim:anim,oAnim:oAnim,token:token,inv:inv};
     function done(){
       if(!state||state.token!==token) return;
       state=null;
@@ -5763,36 +5794,8 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
     if(e.key==='Escape') window.closeSheets();
   });
 
-  /* ===== Flechas: estirón horizontal corto e interrumpible ===== */
-  var cal=document.getElementById('calBtn');
-  var prev=document.getElementById('pvDayPrev');
-  var next=document.getElementById('pvDayNext');
-  if(cal&&prev&&next){
-    var timer=0, currentDir=0;
-    function cover(dir,arrow){
-      var cr=cal.getBoundingClientRect(), ar=arrow.getBoundingClientRect();
-      if(!cr.width) return;
-      var ext=dir<0 ? (cr.left-ar.left) : (ar.right-cr.right);
-      cal.style.setProperty('--pv-cover',
-        ((cr.width+Math.max(0,ext))/cr.width).toFixed(3));
-      if(currentDir!==dir){
-        currentDir=dir;
-        cal.classList.remove('pv-cover-left','pv-cover-right');
-        cal.classList.add(dir<0?'pv-cover-left':'pv-cover-right');
-      }
-      clearTimeout(timer);
-      timer=setTimeout(function(){
-        currentDir=0;
-        cal.classList.remove('pv-cover-left','pv-cover-right');
-      },300);
-    }
-    [[prev,-1],[next,1]].forEach(function(pair){
-      pair[0].addEventListener('pointerdown',function(){ cover(pair[1],pair[0]); });
-      pair[0].addEventListener('click',function(e){
-        if(e.detail===0) cover(pair[1],pair[0]);
-      });
-    });
-  }
+  /* Flechas: sin estirón; el blanco se queda en el calendario y
+     las flechas responden como botones limpios (CSS :active). */
 
   /* ===== Pie del Menú: franja Compartir anterior + Agregar debajo ===== */
   var footer=document.querySelector('#viewMenu footer');
