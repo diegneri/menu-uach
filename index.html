@@ -1678,14 +1678,14 @@ function renderHorarioBody(){
   if(!hor.classes.length){
     const empty = el('div','empty-card');
     empty.appendChild(el('h3',null,'Agrega tu horario'));
-    empty.appendChild(el('p',null,'Todavía no tienes clases registradas. Agrega tu primera clase y arma tu horario de la semana; se guarda solo en este dispositivo.'));
-    const btn = el('button','add-btn','＋ Agregar mi primera clase');
-    btn.onclick = ()=>classForm(null);
-    empty.appendChild(btn);
     const saved = el('button','add-btn');
-    saved.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Horarios guardados';
+    saved.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Selecciona tu horario';
     saved.onclick = ()=>{ const b=$('savedHorBtn')||$('savedBtn'); if(b) b.click(); };
     empty.appendChild(saved);
+    empty.appendChild(el('p',null,'Todavía no tienes clases registradas. Agrega tu primera clase y arma tu horario de la semana; se guarda solo en este dispositivo.'));
+    const btn = el('button','add-btn','＋ Agrega tu primera clase');
+    btn.onclick = ()=>classForm(null);
+    empty.appendChild(btn);
     body.appendChild(empty);
     return;
   }
@@ -1757,6 +1757,23 @@ function subjectForm(existingName){
     } : null
   });
 }
+let showMoreSubjects=false, showMoreProfessors=false;
+function vigenteSubjectNames(){ return new Set(hor.classes.map(c=>c.subject)); }
+function isVigenteProfessor(p){
+  const vig=vigenteSubjectNames();
+  return (p.subjects||[]).some(s=>vig.has(s)) || hor.classes.some(c=>c.professor && c.professor.toLowerCase()===p.name.toLowerCase());
+}
+function showMoreBlock(body, expanded, onToggle, build){
+  const link=el('button','show-more-link', expanded?'Mostrar menos':'Mostrar más');
+  link.type='button'; link.setAttribute('aria-expanded',String(expanded));
+  link.onclick=onToggle;
+  body.appendChild(link);
+  if(expanded){
+    const wrap=el('div','show-more-wrap');
+    build(wrap);
+    body.appendChild(wrap);
+  }
+}
 function renderMaterias(){
   const body = $('subjBody'); body.innerHTML='';
   const names = Object.keys(hor.subjects).sort((a,b)=>a.localeCompare(b,'es'));
@@ -1766,19 +1783,26 @@ function renderMaterias(){
     empty.appendChild(el('p',null,'Las materias aparecen aquí cuando agregas clases a tu horario, o puedes registrar una desde ahora con su color y su profesor.'));
     body.appendChild(empty);
   } else {
-    const grid = el('div','subj-grid');
-    names.forEach(name=>{
-      const card = el('div','subj-card');
-      card.style.borderLeftColor = subjectColor(name);
-      card.appendChild(el('div','s-name', name));
-      const count = hor.classes.filter(c=>c.subject===name).length;
-      const profs = subjectProfessors(name);
-      profs.forEach(n=>card.appendChild(el('div','s-count s-prof','• ' + n)));
-      card.appendChild(el('div','s-count', count===1 ? '1 clase por semana' : count + ' clases por semana'));
-      card.appendChild(pencilBtn('Editar materia', ()=>subjectForm(name)));
-      grid.appendChild(card);
-    });
-    body.appendChild(grid);
+    const vig=vigenteSubjectNames();
+    const vigentes=names.filter(n=>vig.has(n));
+    const noVigentes=names.filter(n=>!vig.has(n));
+    const mkGrid=list=>{
+      const grid = el('div','subj-grid');
+      list.forEach(name=>{
+        const card = el('div','subj-card');
+        card.style.borderLeftColor = subjectColor(name);
+        card.appendChild(el('div','s-name', name));
+        const count = hor.classes.filter(c=>c.subject===name).length;
+        const profs = subjectProfessors(name);
+        profs.forEach(n=>card.appendChild(el('div','s-count s-prof','• ' + n)));
+        card.appendChild(el('div','s-count', count===1 ? '1 clase por semana' : count + ' clases por semana'));
+        card.appendChild(pencilBtn('Editar materia', ()=>subjectForm(name)));
+        grid.appendChild(card);
+      });
+      return grid;
+    };
+    if(vigentes.length) body.appendChild(mkGrid(vigentes));
+    if(noVigentes.length) showMoreBlock(body, showMoreSubjects, ()=>{ showMoreSubjects=!showMoreSubjects; renderMaterias(); }, wrap=>wrap.appendChild(mkGrid(noVigentes)));
   }
   const btn = el('button','add-btn ghost','＋ Agregar materia');
   btn.onclick = ()=>subjectForm(null);
@@ -1895,7 +1919,10 @@ function renderProfesores(){
     empty.appendChild(el('p',null,'Registra a tus profesores y las materias que imparten; aparecen solos al agregar clases o materias.'));
     body.appendChild(empty);
   } else {
-    [...hor.professors].sort((a,b)=>a.name.localeCompare(b.name,'es')).forEach(p=>{
+    const sortedProfs=[...hor.professors].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+    const vigentesP=sortedProfs.filter(isVigenteProfessor);
+    const noVigentesP=sortedProfs.filter(p=>!isVigenteProfessor(p));
+    const mkProf=(p,parent)=>{
       const card = el('div','prof-card');
       card.appendChild(el('div','p-name', p.name));
       if(p.subjects.length){
@@ -1919,8 +1946,10 @@ function renderProfesores(){
         if(cb) card.appendChild(cb);
       }
       card.appendChild(pencilBtn('Editar profesor', ()=>professorForm(p)));
-      body.appendChild(card);
-    });
+      parent.appendChild(card);
+    };
+    vigentesP.forEach(p=>mkProf(p,body));
+    if(noVigentesP.length) showMoreBlock(body, showMoreProfessors, ()=>{ showMoreProfessors=!showMoreProfessors; renderProfesores(); }, wrap=>noVigentesP.forEach(p=>mkProf(p,wrap)));
   }
   const btn = el('button','add-btn ghost','＋ Agregar profesor');
   btn.onclick = ()=>professorForm(null);
@@ -2612,7 +2641,21 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   document.body.appendChild(sheet);
   function applyPreset(p){
     hor.classes=p.classes.map(c=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),day:c.day,start:c.start,end:c.end,subject:c.subject,type:c.type,room:c.room,professor:c.professor}));
-    hor.subjects=JSON.parse(JSON.stringify(p.subjects));
+    /* materias se acumulan igual que profesores: las anteriores no se
+       borran, quedan no vigentes hasta volver a estar en el horario */
+    const mergedSubjects=JSON.parse(JSON.stringify(hor.subjects||{}));
+    Object.entries(JSON.parse(JSON.stringify(p.subjects||{}))).forEach(([name,sub])=>{
+      const exKey=Object.keys(mergedSubjects).find(n=>n.toLowerCase()===name.toLowerCase());
+      if(!exKey){ mergedSubjects[name]=sub; return; }
+      const ex=mergedSubjects[exKey];
+      const profs=[...(Array.isArray(ex.professors)?ex.professors:(ex.professor?[ex.professor]:[]))];
+      (Array.isArray(sub.professors)?sub.professors:(sub.professor?[sub.professor]:[])).forEach(n=>{
+        if(!profs.some(x=>x.toLowerCase()===n.toLowerCase())) profs.push(n);
+      });
+      ex.professors=profs; ex.professor=profs[0]||'';
+      if(!ex.color && sub.color) ex.color=sub.color;
+    });
+    hor.subjects=mergedSubjects;
     /* profesores se acumulan: se conservan los contactos anteriores */
     const merged = hor.professors.map(x=>({...x, subjects:[...(x.subjects||[])]}));
     JSON.parse(JSON.stringify(p.professors)).forEach(np=>{
@@ -2633,7 +2676,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     const card=document.createElement('div'); card.className='confirm-card';
     const t=document.createElement('p'); t.className='confirm-title'; t.textContent='¿Aplicar «'+label+'»?';
     const tx=document.createElement('p'); tx.className='confirm-text';
-    tx.textContent='Reemplaza tus clases y materias actuales. Tus tareas, eventos y profesores se quedan: los contactos se van acumulando.';
+    tx.textContent='Reemplaza tus clases actuales. Tus materias, profesores, tareas y eventos se quedan: se van acumulando y las que no estén en el nuevo horario quedan en «Mostrar más».';
     card.appendChild(t); card.appendChild(tx);
     const mk=(label2,cls,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=label2;
       b.onclick=()=>{ dlg.remove(); fn(); }; card.appendChild(b); };
@@ -6661,5 +6704,43 @@ body,body *{-webkit-tap-highlight-color:transparent}
 #viewConfig .color-btn:active{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 #viewConfig .color-btn input{-webkit-tap-highlight-color:transparent}
 </style>
+<style id="pvDiego20261221b">
+/* Sin zoom de doble toque en ninguna zona; scroll y pinch siguen. */
+html,body,button,a,input,select,textarea,label,[role="button"]{touch-action:manipulation}
+body .bottom-nav{touch-action:none}
+body .pv-seg{touch-action:pan-y}
+/* Confirmaciones siempre encima de la ventana actual. */
+body .confirm-backdrop{z-index:1200 !important}
+body .pv-confirm-backdrop{z-index:1210 !important}
+body .pv-version-backdrop{z-index:1150 !important}
+body .pv-version-panel{z-index:1160 !important}
+body .start-backdrop{z-index:1140 !important}
+body .code-backdrop{z-index:1130 !important}
+/* Mostrar más: vínculo de texto, despliegue suave y simétrico. */
+.show-more-link{display:block;margin:14px auto 4px;padding:8px 14px;background:none;border:none;
+ font-family:inherit;font-size:15px;font-weight:600;color:var(--accent);cursor:pointer;
+ text-decoration:underline;text-underline-offset:3px}
+.show-more-wrap{animation:pvMoreIn .32s cubic-bezier(.22,1,.36,1)}
+.show-more-wrap .subj-grid{margin-top:10px}
+@keyframes pvMoreIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.show-more-wrap{animation:none}}
+</style>
+<script>
+(function(){
+  /* Pie del Menú: la franja Compartir va abajo, después de
+     última revisión y fuente, al final. */
+  var footer=document.querySelector('#viewMenu footer');
+  if(!footer) return;
+  var strip=footer.querySelector('.share-strip');
+  var updated=document.getElementById('updated');
+  var src=null;
+  footer.querySelectorAll('p').forEach(function(p){
+    if(p.textContent.indexOf('Fuente:')===0) src=p;
+  });
+  if(updated) footer.appendChild(updated);
+  if(src) footer.appendChild(src);
+  if(strip) footer.appendChild(strip);
+})();
+</script>
 </body>
 </html>
