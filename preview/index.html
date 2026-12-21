@@ -924,7 +924,21 @@ function loadMenus(attempt){
 applyTheme();
 $('jumpToggle').classList.toggle('on', store.get('menu-del-dia-jump-bar','1')==='1');
 loadMenus();
-setInterval(()=>{ if(todayStr(0) !== selected && document.visibilityState==='visible'){ location.reload(); } }, 60000);
+/* Cambio de día sin recargar: antes, si el día elegido no era hoy
+   (por ejemplo al moverte con las flechas), este temporizador recargaba
+   la página en menos de un minuto y volvía a la pantalla inicial.
+   Ahora solo actúa cuando la fecha realmente cambia (medianoche):
+   actualiza los datos y, si estabas viendo el día que era hoy, te
+   pasa al nuevo hoy, conservando apartado y posición. */
+let pvLastDay = todayStr(0);
+setInterval(()=>{
+  const now = todayStr(0);
+  if(now === pvLastDay) return;
+  const wasToday = selected === pvLastDay;
+  pvLastDay = now;
+  if(wasToday) selected = now;
+  loadMenus();
+}, 60000);
 
 /* ===== Calendario escolar y horario (solo página pública) ===== */
 function el(tag, cls, text){ const n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
