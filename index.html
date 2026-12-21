@@ -7054,6 +7054,16 @@ html[data-theme="dark"] body .task-delete-btn{color:#F2B8B5}
 /* Animaciones/sonidos configurables + Método de contacto desplegable */
 body.pv-no-anim *,body.pv-no-anim *::before,body.pv-no-anim *::after{
  animation:none !important;transition:none !important}
+/* La cascada WAAPI sustituye las entradas CSS antiguas. Si ambas
+   corren sobre transform/opacity, el navegador compone dos curvas
+   y se percibe un temblor. La clase se conserva tras el primer
+   cambio para que quitarla no rearranque la animación CSS. */
+body.pv-cascade-done main:not([hidden]),
+body.pv-cascade-done #menu section,
+body.pv-cascade-done #horBody>*,
+body.pv-cascade-done #calCard>*,
+body.pv-cascade-done #viewConfig .set-group{animation:none !important}
+.pv-cascading>*{will-change:transform,opacity}
 #viewConfig .pv-contact-toggle{width:100%;box-sizing:border-box;justify-content:center;
  margin-top:14px;min-height:52px}
 #viewConfig .pv-contact-toggle svg{flex:none;transition:transform .28s ease}
@@ -7126,20 +7136,32 @@ body.pv-no-anim *,body.pv-no-anim *::before,body.pv-no-anim *::after{
       "#settingsTabs button,#jumpBar button,.clases-jump button")) pop();
   },true);
 
-  /* ===== Cascada estilo reel: título primero, tarjetas en su lugar ===== */
+  /* ===== Cascada estilo reel: título primero, tarjetas en su lugar =====
+     Fluidez: una sola animación por elemento, solo opacity +
+     translate3d en el compositor. Nada de blur animado (repinta
+     toda la vista en Android), nada de getComputedStyle por hijo
+     (fuerza recálculo de estilos) y ninguna animación CSS antigua
+     encimada (ver .pv-cascade-done). */
+  var cascadeToken=0;
   function cascade(container){
     if(!container||!animOn()) return;
+    document.body.classList.add("pv-cascade-done");
+    var token=++cascadeToken;
     var kids=Array.prototype.slice.call(container.children)
-      .filter(function(n){ return n.nodeType===1 && !n.hidden &&
-        getComputedStyle(n).display!=="none"; })
+      .filter(function(n){ return n.nodeType===1 && !n.hidden; })
       .slice(0,14);
+    container.classList.add("pv-cascading");
     kids.forEach(function(n,i){
+      if(n.getAnimations) n.getAnimations().forEach(function(a){ a.cancel(); });
       n.animate([
-        {opacity:0,transform:"translateY(8px)"},
-        {opacity:1,transform:"translateY(0)"}
-      ],{duration:260,delay:Math.min(i*28,196),
+        {opacity:0,transform:"translate3d(0,6px,0)"},
+        {opacity:1,transform:"translate3d(0,0,0)"}
+      ],{duration:320,delay:Math.min(i*24,144),
          easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
     });
+    setTimeout(function(){
+      if(token===cascadeToken) container.classList.remove("pv-cascading");
+    },520);
   }
   var viewIds={menu:"viewMenu",horario:"viewHorario",calendario:"viewCalendario"};
   function visibleView(){
@@ -7159,19 +7181,27 @@ body.pv-no-anim *,body.pv-no-anim *::before,body.pv-no-anim *::after{
       if(!cur||cur===name) return prevShow(name);
       var out=document.getElementById(viewIds[cur]);
       var token=++switchToken;
+      /* Sin blur: animar filter repinta la vista completa y en
+         Android se ve como vibración. Solo opacity, en compositor. */
       var exit=out.animate([
-        {opacity:1,filter:"blur(0px)"},
-        {opacity:0,filter:"blur(2px)"}
-      ],{duration:110,easing:"ease-out",fill:"forwards"});
+        {opacity:1},
+        {opacity:0}
+      ],{duration:90,easing:"ease-out",fill:"forwards"});
+      var done=false;
       var go=function(){
-        if(token!==switchToken) return;
+        /* onfinish Y la red de seguridad llamaban go() dos veces:
+           prevShow + cascada se repetían a los ~50 ms y eso era
+           el temblor. Ahora el cambio corre una sola vez. */
+        if(done||token!==switchToken) return;
+        done=true;
         exit.cancel();
+        document.body.classList.add("pv-cascade-done");
         prevShow(name);
         cascade(document.getElementById(viewIds[name]));
       };
       exit.onfinish=go;
       /* red de seguridad si onfinish no llega */
-      setTimeout(go,160);
+      setTimeout(go,140);
     };
   }
   /* Subapartados: Horario/Tareas/Clases y pestañas de Configuración */
