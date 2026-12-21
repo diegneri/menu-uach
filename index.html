@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1E5B3E">
+<meta name="theme-color" content="#FBFAF7">
 <meta name="apple-mobile-web-app-title" content="Menú UACh">
 <link rel="apple-touch-icon" href="../icon.png">
 <link rel="manifest" href="../manifest.json">
@@ -689,7 +689,15 @@ function isDark(){
 }
 function applyTheme(){
   const t = store.get('menu-theme','light');
-  document.documentElement.setAttribute('data-theme', isDark() ? 'dark' : 'light');
+  const dark = isDark();
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  /* La barra de estado sigue al tema vigente: sin franja gris pegada
+     al cambiar claro/oscuro repetido. */
+  const bg = dark ? '#0E120F' : '#FBFAF7';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', bg);
+  document.documentElement.style.backgroundColor = bg;
+  if(document.body) document.body.style.backgroundColor = bg;
   document.querySelectorAll('#themeRow button').forEach(b=>b.classList.toggle('active', b.dataset.theme===t));
   applyAccent();
 }
@@ -946,28 +954,28 @@ function cleanText(s, max){ return String(s==null?'':s).replace(/\s+/g,' ').trim
 
 /* --- Calendario Académico 2026-2027 (transcrito del oficial) --- */
 const CAL_CATS = [
-  {id:'inicio', label:'Inicio de semestre', kind:'circle', color:'#F26522', text:'#fff', dates:['2026-08-03','2027-01-25']},
-  {id:'fin', label:'Fin de semestre', kind:'circle', color:'#9E2B25', text:'#fff', dates:['2026-12-18','2027-06-25']},
+  {id:'inicio', label:'Inicio de semestre', kind:'circle', color:'#DE7A3D', text:'#fff', dates:['2026-08-03','2027-01-25']},
+  {id:'fin', label:'Fin de semestre', kind:'circle', color:'#B5524A', text:'#fff', dates:['2026-12-18','2027-06-25']},
   {id:'nolab-acad', label:'No laborable para personal académico', kind:'lines', color:'#9E2B25', text:'#9E2B25', dates:[]},
-  {id:'limite', label:'Límite para solicitar permisos (Baja temporal de estudiantes)', kind:'circle', color:'#9B7EBD', text:'#fff', dates:['2026-11-17','2027-05-21']},
-  {id:'reporte-mod', label:'Reporte de modificaciones a la carga académica de los DEIS a la Subdirección de Apoyo Académico', kind:'circle', color:'#57B368', text:'#fff', dates:['2026-09-18','2027-03-05']},
-  {id:'nolab', label:'Días no laborables', kind:'circle', color:'#E63946', text:'#fff',
+  {id:'limite', label:'Límite para solicitar permisos (Baja temporal de estudiantes)', kind:'circle', color:'#A58BC7', text:'#fff', dates:['2026-11-17','2027-05-21']},
+  {id:'reporte-mod', label:'Reporte de modificaciones a la carga académica de los DEIS a la Subdirección de Apoyo Académico', kind:'circle', color:'#6FAE7E', text:'#fff', dates:['2026-09-18','2027-03-05']},
+  {id:'nolab', label:'Días no laborables', kind:'circle', color:'#D95F5F', text:'#fff',
     dates:['2026-09-01','2026-09-15','2026-09-16','2026-10-12','2026-11-02','2026-11-20','2026-12-25','2027-01-01','2027-02-05','2027-05-05','2027-05-10'],
     ranges:[['2027-03-22','2027-03-26']]},
-  {id:'examenes', label:'Exámenes finales y evaluación de cursos sin suspensión de clase', kind:'block', color:'#F6B17A', text:'#5C3A12',
+  {id:'examenes', label:'Exámenes finales y evaluación de cursos sin suspensión de clase', kind:'block', color:'#F2C894', text:'#6B4514',
     ranges:[['2026-12-07','2026-12-11'],['2027-06-14','2027-06-18']]},
-  {id:'agronomo', label:'Día del Agrónomo', kind:'dots', color:'#7FC8E8', text:'#0B4F6C', dates:['2027-02-22']},
-  {id:'reconocimiento', label:'Reconocimiento a alumnos de Alto Rendimiento Escolar', kind:'circle', color:'#1D7FB8', text:'#fff', dates:['2026-10-23']},
-  {id:'admision', label:'Examen de admisión', kind:'circle', color:'#F2E313', text:'#4A4400', dates:['2027-05-22']},
-  {id:'oferta', label:'Registro y publicación de oferta de asignaturas optativas y electivas', kind:'circle', color:'#B5DFB0', text:'#1E4F2A',
+  {id:'agronomo', label:'Día del Agrónomo', kind:'dots', color:'#9FD3E8', text:'#14506B', dates:['2027-02-22']},
+  {id:'reconocimiento', label:'Reconocimiento a alumnos de Alto Rendimiento Escolar', kind:'circle', color:'#4A90B8', text:'#fff', dates:['2026-10-23']},
+  {id:'admision', label:'Examen de admisión', kind:'circle', color:'#E8D44D', text:'#554C00', dates:['2027-05-22']},
+  {id:'oferta', label:'Registro y publicación de oferta de asignaturas optativas y electivas', kind:'circle', color:'#C4E3B8', text:'#2C5A38',
     ranges:[['2026-09-28','2026-10-02'],['2027-03-29','2027-04-02']]},
-  {id:'registro', label:'Registro de estudiantes en asignaturas optativas o electivas', kind:'stripes-h', color:'#57B368', text:'#1E4F2A',
+  {id:'registro', label:'Registro de estudiantes en asignaturas optativas o electivas', kind:'stripes-h', color:'#8FC79B', text:'#2C5A38',
     ranges:[['2026-10-05','2026-10-09'],['2027-04-05','2027-04-09']]},
-  {id:'vacaciones', label:'Vacaciones para estudiantes', kind:'block', color:'#29B6E8', text:'#fff', weekdaysOnly:true,
+  {id:'vacaciones', label:'Vacaciones para estudiantes', kind:'block', color:'#8CCBE3', text:'#17465C', weekdaysOnly:true,
     ranges:[['2026-07-01','2026-07-31'],['2026-12-21','2026-12-31'],['2027-01-04','2027-01-22'],['2027-06-28','2027-06-30']]},
-  {id:'actualizacion', label:'Actualización Docente', kind:'circle', color:'#C13584', text:'#fff',
+  {id:'actualizacion', label:'Actualización Docente', kind:'circle', color:'#C86BA3', text:'#fff',
     ranges:[['2026-07-27','2026-07-31'],['2027-01-18','2027-01-22']]},
-  {id:'reporte-calif', label:'Reporte de calificaciones finales al Departamento de Servicios Escolares', kind:'stripes-v', color:'#D98E4A', text:'#5C3A12',
+  {id:'reporte-calif', label:'Reporte de calificaciones finales al Departamento de Servicios Escolares', kind:'stripes-v', color:'#E0AA72', text:'#6B4514',
     ranges:[['2026-12-14','2026-12-18'],['2027-06-21','2027-06-25']]}
 ];
 const CAL_SEMESTRES = [['2026-08-03','2026-12-18'],['2027-01-25','2027-06-25']];
@@ -1010,10 +1018,10 @@ function calStatus(ds){
   return {cats, weekend, inSem, title};
 }
 function catSwatchStyle(c){
-  if(c.kind==='stripes-h') return 'background:repeating-linear-gradient(0deg,#57B368 0 2px,#E4F2E4 2px 6px)';
-  if(c.kind==='stripes-v') return 'background:repeating-linear-gradient(90deg,#D98E4A 0 2px,#F7E8D5 2px 6px)';
-  if(c.kind==='dots') return 'background:radial-gradient(circle,#2E9BD6 1.6px,#D6EFFA 1.8px);background-size:7px 7px';
-  if(c.kind==='lines') return 'background:linear-gradient(180deg,transparent 3px,#9E2B25 3px 5px,transparent 5px 9px,#9E2B25 9px 11px,transparent 11px)';
+  if(c.kind==='stripes-h') return 'background:repeating-linear-gradient(0deg,#7FB98D 0 2px,#EAF4EA 2px 6px)';
+  if(c.kind==='stripes-v') return 'background:repeating-linear-gradient(90deg,#DCA26B 0 2px,#FAEFE0 2px 6px)';
+  if(c.kind==='dots') return 'background:radial-gradient(circle,#5FA8C9 1.6px,#E2F2F9 1.8px);background-size:7px 7px';
+  if(c.kind==='lines') return 'background:linear-gradient(180deg,transparent 3px,#B5524A 3px 5px,transparent 5px 9px,#B5524A 9px 11px,transparent 11px)';
   return 'background:' + c.color;
 }
 function catChip(c){
@@ -1023,7 +1031,7 @@ function catChip(c){
   chip.appendChild(el('span',null,c.label));
   return chip;
 }
-const TASK_COLOR = '#7C3AED', EVENT_COLOR = '#0E7490';
+const TASK_COLOR = '#8B6FC7', EVENT_COLOR = '#3E8FA3';
 let calCursor = null, calSelected = null;
 function calClampCursor(y,m){
   const key = y + '-' + String(m+1).padStart(2,'0');
@@ -1226,7 +1234,16 @@ HORARIOS_CARRERAS=[{"name": "Parasitología Agrícola", "years": {"4": [{"name":
 
 /* --- Horario escolar modificable (localStorage) --- */
 const HOR_KEY = 'menu-uach-horario-v1';
-const HOR_DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const HOR_DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+function horWeekend(){ const v=store.get('menu-hor-weekend','none'); return ['none','sat','sun','both'].includes(v)?v:'none'; }
+function visibleHorDays(){
+  const days=[1,2,3,4,5], w=horWeekend();
+  if(w==='sat'||w==='both') days.push(6);
+  if(w==='sun'||w==='both') days.push(7);
+  /* Un día con clases nunca se esconde, aunque se quite la opción. */
+  try{ (hor.classes||[]).forEach(c=>{ if(c.day>=6 && c.day<=7 && !days.includes(c.day)) days.push(c.day); }); }catch(e){}
+  return days.sort((a,b)=>a-b);
+}
 const HOR_TYPES = ['Teoría','Práctica','Optativa'];
 const HOR_PALETTE = ['#1E5B3E','#1E4F8A','#B45309','#8A2432','#5B3A9E','#0E7490','#C13584','#4D7C0F','#9A3412','#334155'];
 function defaultHor(){
@@ -1272,7 +1289,7 @@ function sanitizeHor(raw){
       if(!c || typeof c !== 'object') return;
       const day = Math.round(+c.day);
       const subject = cleanText(c.subject, 80);
-      if(day<1 || day>5 || !subject || !validTime(c.start) || !validTime(c.end) || c.start>=c.end) return;
+      if(day<1 || day>7 || !subject || !validTime(c.start) || !validTime(c.end) || c.start>=c.end) return;
       h.classes.push({
         id: cleanText(c.id, 40) || ('c' + Math.random().toString(36).slice(2,10)),
         day, start:c.start, end:c.end, subject,
@@ -1393,8 +1410,8 @@ function renameSubject(oldName, newName){
 function fmtHora(t){ const [h,m]=t.split(':'); return (+h) + ':' + m; }
 let horTab = 'horario', horDay = null;
 function todayHorDay(){
-  const dow = calDow(todayStr(0));
-  return (dow>=1 && dow<=5) ? dow : 1;
+  const dow = calDow(todayStr(0)) || 7;
+  return visibleHorDays().includes(dow) ? dow : 1;
 }
 function refreshDatalists(){
   const dlM = $('dlMaterias'); dlM.innerHTML='';
@@ -1595,7 +1612,7 @@ function classForm(existing, presetDay){
       {id:'subject', label:'Materia', type:'text', value:c.subject, list:'dlMaterias', placeholder:'Ej. Matemáticas', maxLength:80},
       {id:'color', label:'Color de la materia', type:'color', value: c.subject ? subjectColor(c.subject) : HOR_PALETTE[Object.keys(hor.subjects).length % HOR_PALETTE.length]},
       {id:'professor', label:'Profesor', type:'text', value:c.professor, list:'dlProfesores', placeholder:'Nombre del profesor', maxLength:80},
-      {id:'day', label:'Día', type:'select', value:String(c.day), options:HOR_DAYS.map((d,i)=>({value:String(i+1), label:d}))},
+      {id:'day', label:'Día', type:'select', value:String(c.day), options:[...new Set([...visibleHorDays(), c.day])].sort((a,b)=>a-b).map(d=>({value:String(d), label:HOR_DAYS[d-1]}))},
       {id:'start', label:'Hora de inicio', type:'time', value:c.start},
       {id:'end', label:'Hora de término', type:'time', value:c.end},
       {id:'type', label:'Tipo', type:'select', value:c.type, options:HOR_TYPES.map(t=>({value:t,label:t}))},
@@ -1650,7 +1667,7 @@ function classCard(c){
   card.style.borderLeftColor = subjectColor(c.subject);
   const nowD = new Date(new Date().toLocaleString('en-US',{timeZone:TZ}));
   const nowHM = String(nowD.getHours()).padStart(2,'0') + ':' + String(nowD.getMinutes()).padStart(2,'0');
-  const enCurso = c.day===calDow(todayStr(0)) && nowHM>=c.start && nowHM<c.end;
+  const enCurso = c.day===(calDow(todayStr(0))||7) && nowHM>=c.start && nowHM<c.end;
   if(enCurso){
     card.dataset.enCurso = '1';
     card.style.background = 'color-mix(in srgb, ' + subjectColor(c.subject) + ' 14%, var(--surface))';
@@ -1690,9 +1707,9 @@ function renderHorarioBody(){
     return;
   }
   const cols = el('div','hor-cols');
-  HOR_DAYS.forEach((d,i)=>{
-    const day = i+1;
-    const col = el('div','hor-col' + (day===todayHorDay() && calDow(todayStr(0))===day ? ' today-col' : ''));
+  visibleHorDays().forEach(day=>{
+    const d = HOR_DAYS[day-1];
+    const col = el('div','hor-col' + (day===todayHorDay() && (calDow(todayStr(0))||7)===day ? ' today-col' : ''));
     col.appendChild(el('h3',null,d));
     const dayClasses = hor.classes.filter(c=>c.day===day).sort((a,b)=>a.start<b.start?-1:1);
     if(!dayClasses.length) col.appendChild(el('p','view-sub','Sin clases este día.'));
@@ -1711,9 +1728,9 @@ function renderHorarioBody(){
 }
 function renderDayTabs(){
   const tabs = $('dayTabs'); tabs.innerHTML='';
-  const todayDow = calDow(todayStr(0));
-  HOR_DAYS.forEach((d,i)=>{
-    const day = i+1;
+  const todayDow = calDow(todayStr(0)) || 7;
+  visibleHorDays().forEach(day=>{
+    const d = HOR_DAYS[day-1];
     const b = el('button', (day===horDay ? 'active' : '') + (day===todayDow ? ' today-tab' : ''));
     b.type='button';
     b.appendChild(document.createTextNode(d.slice(0,3)));
@@ -2056,7 +2073,7 @@ function setupClasesJump(){
   if(horTab==='clases') requestAnimationFrame(ensureClasesScrollRoom);
 }
 function renderHorario(){
-  if(horDay===null) horDay = todayHorDay();
+  if(horDay===null || !visibleHorDays().includes(horDay)) horDay = todayHorDay();
   $('horTitle').textContent = hor.header.title || 'Mi horario';
   $('horCycle').textContent = hor.header.cycle || '';
   $('horCycle').style.display = hor.header.cycle ? '' : 'none';
@@ -2252,7 +2269,24 @@ function setGroup(tab, title, nodes){
     setGroup(ajustes,'Vista al abrir',[seg, startDesc]);
     setGroup(ajustes,'Pantalla',[fsBtns]);
     setGroup(ajustes,'Menú del día',[jumpRow]);
-    const g = setGroup(ajustes,'Mi horario',[backupDesc, backupBtns, backupMsg]);
+    const wkLabel = el('p','desc','Fines de semana en tu horario');
+    wkLabel.style.cssText='font-size:15px;font-weight:600;color:var(--text);margin:2px 0 8px';
+    const wkSeg = el('div','seg pv-weekend-seg');
+    [['none','Ninguno'],['sat','Sábado'],['sun','Domingo'],['both','Ambos']].forEach(([val,labelText])=>{
+      const b = el('button',null,labelText);
+      b.type='button'; b.dataset.weekend = val;
+      b.classList.toggle('active', store.get('menu-hor-weekend','none')===val);
+      b.onclick = ()=>{
+        store.set('menu-hor-weekend', val);
+        [...wkSeg.children].forEach(x=>x.classList.toggle('active', x===b));
+        horDay = todayHorDay();
+        renderHorario();
+      };
+      wkSeg.appendChild(b);
+    });
+    const wkDesc = el('p','desc','Elige si quieres ver sábado, domingo o los dos en Mi horario para agregar clases esos días.');
+    wkDesc.style.cssText='font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 14px';
+    const g = setGroup(ajustes,'Mi horario',[wkLabel, wkSeg, wkDesc, backupDesc, backupBtns, backupMsg]);
     const qrBox = el('div','qr-box');
     const qrImg = el('img'); qrImg.src = QR_IMG; qrImg.alt = 'Código QR de la página del menú';
     qrBox.appendChild(qrImg);
@@ -4390,6 +4424,7 @@ html.pv-theme-animating *,html.pv-theme-animating *::before,html.pv-theme-animat
     var x=e.clientX, y=e.clientY;
     if(!x && !y){ var r=b.getBoundingClientRect(); x=r.left+r.width/2; y=r.top+r.height/2; }
     var rad=maxRadius(x,y);
+    if(document.documentElement.classList.contains('pv-theme-animating')){ apply(); return; }
     if(document.startViewTransition){
       var root=document.documentElement;
       root.style.setProperty('--pv-theme-x',x+'px');
@@ -4412,6 +4447,7 @@ html.pv-theme-animating *,html.pv-theme-animating *::before,html.pv-theme-animat
         {clipPath:'circle('+rad+'px at '+x+'px '+y+'px)'}
       ],{duration:520,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
       anim.onfinish=function(){
+        document.querySelectorAll('.pv-theme-fallback').forEach(function(v){ if(v!==veil) v.remove(); });
         apply();
         requestAnimationFrame(function(){ requestAnimationFrame(function(){
           var fade=veil.animate([{opacity:1},{opacity:0}],
@@ -5410,7 +5446,7 @@ body.pv-sheet-lock{overflow:hidden}
   function geometry(sheet,pt){
     var r=sheet.getBoundingClientRect();
     var lx=pt.x-r.left, ly=pt.y-r.top;
-    return {lx:lx,ly:ly,rad:Math.hypot(Math.max(lx,r.width-lx),Math.max(ly,r.height-ly))};
+    return {lx:lx,ly:ly,rad:Math.hypot(Math.max(lx,r.width-lx),Math.max(ly,r.height-ly))+2};
   }
   function setConfigState(open){
     document.body.classList.toggle('pv-config-open',open);
@@ -5516,7 +5552,10 @@ body.pv-sheet-lock{overflow:hidden}
     if(reduced||!WORTHY[id]||!sheet.animate){
       cancelState(); hideAllInstant(); flushQueued(); return;
     }
-    var pt=(state&&state.origin)||originFor(id);
+    var xBtn=sheet.querySelector('[data-close]');
+    var pt;
+    if(xBtn){ var xr=xBtn.getBoundingClientRect(); pt={x:xr.left+xr.width/2,y:xr.top+xr.height/2}; }
+    else pt=(state&&state.origin)||originFor(id);
     if(state){ try{state.anim&&state.anim.cancel();}catch(e){}
                try{state.oAnim&&state.oAnim.cancel();}catch(e){} }
     var g=geometry(sheet,pt);
@@ -6827,6 +6866,40 @@ body #viewMenu footer #addHomeBtn{display:none !important}
   if(row && !row.children.length) row.remove();
 })();
 </script>
+
+<style id="pvDiego20261221final">
+/* Pulido final 2026-12-21: simetría, + chico, Fuentes centradas,
+   fines de semana, animación y calendario armonizado. Sin glass. */
+html{background:var(--bg)}
+body #viewCalendario #calAddEvent{position:absolute;top:14px;right:14px;
+ width:38px;height:38px;min-height:38px;flex:0 0 38px;padding:0;z-index:2;
+ display:flex;align-items:center;justify-content:center;border-radius:50%;
+ background:var(--surface);border:1px solid var(--border);color:var(--accent);
+ box-shadow:0 1px 3px rgba(20,26,22,.07)}
+body #viewCalendario #calAddEvent svg{width:16px;height:16px;display:block}
+body #viewCalendario #calAddEvent:active{transform:scale(.94)}
+#viewConfig .links a{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+ align-items:center;column-gap:12px;padding:14px 16px;background:var(--surface)}
+#viewConfig .links a::after{content:"";width:44px;height:1px}
+#viewConfig .links .ic{width:44px;height:44px;justify-self:center}
+#viewConfig .links a>span:nth-child(2){text-align:center;min-width:0}
+#viewConfig .links .t1,#viewConfig .links .t2{display:block;text-align:center}
+#viewConfig .links .t1{line-height:1.35}
+#viewConfig .links .t2{line-height:1.45;margin-top:2px}
+body .pv-weekend-seg{display:flex}
+body .pv-weekend-seg button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;font-size:13.5px}
+body .sheet.pv-invading{transform:translateZ(0);backface-visibility:hidden}
+body #overlay.pv-invading{backface-visibility:hidden}
+body button:focus-visible,body a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body .esc-day{border-radius:12px}
+body .esc-day.other{opacity:.42}
+body .legend .sw{border:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+html[data-theme="dark"] body .esc-day.other{opacity:.5}
+html[data-theme="dark"] body #viewCalendario #calAddEvent{box-shadow:0 1px 3px rgba(0,0,0,.35)}
+@media (prefers-reduced-motion:reduce){
+ body #viewCalendario #calAddEvent:active{transform:none}
+}
+</style>
 </body>
 
 </html>
