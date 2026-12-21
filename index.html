@@ -2458,6 +2458,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   let locked=false, savedY=0;
   function anyOpen(){ return !!document.querySelector('.sheet.open, .start-backdrop, #pvHomeSuggestBackdrop, .pv-version-backdrop, .pv-confirm-backdrop, .confirm-backdrop:not([hidden])'); }
   function syncLock(){
+    if(document.body.dataset.pvHomeLock) return; /* la sugerencia bloquea por su cuenta */
     const open=anyOpen();
     if(open && !locked){
       locked=true; savedY=window.scrollY;
@@ -6365,11 +6366,13 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
 /* Sugerencia grande de pantalla de inicio: una sola vez en web */
 #pvHomeSuggestBackdrop{position:fixed;inset:0;z-index:1100;display:flex;
   align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
+  touch-action:none;overscroll-behavior:contain;
   background:rgba(20,26,22,.48);opacity:0;transition:opacity .32s ease}
 #pvHomeSuggestBackdrop.show{opacity:1}
 #pvHomeSuggest{position:relative;width:min(520px,100%);min-height:min(50dvh,560px);
-  max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;
-  display:flex;flex-direction:column;justify-content:center;text-align:center;
+  max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  display:block;text-align:center;
   background:var(--surface);color:var(--text);border:1px solid var(--border);
   border-radius:28px;padding:42px 30px 30px;
   box-shadow:0 24px 60px rgba(0,0,0,.30),0 6px 18px rgba(0,0,0,.16);
@@ -6451,13 +6454,42 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
       +'<p class="pv-home-question">¿Qué dispositivo tienes?</p>'
       +'<div class="pv-home-guide" id="pvHomeGuide"></div>'
       +'</div>';
+    /* Fondo bloqueado de verdad, sin depender del observador general:
+       body fijo conservando la posición; se restaura al instante. */
+    var savedY=window.scrollY||0, prevBody={
+      position:document.body.style.position,top:document.body.style.top,
+      left:document.body.style.left,right:document.body.style.right,
+      width:document.body.style.width,overflow:document.body.style.overflow};
+    var prevHtmlOverflow=document.documentElement.style.overflow;
+    document.documentElement.style.overflow='hidden';
+    document.body.style.position='fixed';
+    document.body.style.top=(-savedY)+'px';
+    document.body.style.left='0'; document.body.style.right='0';
+    document.body.style.width='100%'; document.body.style.overflow='hidden';
+    document.body.dataset.pvHomeLock='1';
     document.body.appendChild(backdrop);
-    /* fondo bloqueado por el bloqueo general de ventanas:
-       sin scroll detrás y posición restaurada al cerrar */
+    /* el gesto fuera de la tarjeta no mueve nada; dentro, solo la tarjeta */
+    backdrop.addEventListener('touchmove',function(e){
+      if(!e.target.closest||!e.target.closest('#pvHomeSuggest')) e.preventDefault();
+    },{passive:false});
+    var closed=false;
     function close(done){
+      if(closed) return; closed=true;
       backdrop.classList.remove('show');
       setTimeout(function(){
         backdrop.remove();
+        delete document.body.dataset.pvHomeLock;
+        document.documentElement.style.overflow=prevHtmlOverflow;
+        document.body.style.position=prevBody.position;
+        document.body.style.top=prevBody.top;
+        document.body.style.left=prevBody.left;
+        document.body.style.right=prevBody.right;
+        document.body.style.width=prevBody.width;
+        document.body.style.overflow=prevBody.overflow;
+        var de=document.documentElement, prevSB=de.style.scrollBehavior;
+        de.style.scrollBehavior='auto';
+        window.scrollTo({top:savedY,left:0,behavior:'instant'});
+        de.style.scrollBehavior=prevSB;
         if(done) done();
       },340);
     }
@@ -6517,14 +6549,15 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
           });
           wrap.classList.add('open');
           card.classList.add('expanded');
-          /* bajar sola hasta mostrar todo lo desplegado:
-             se repite mientras dura el despliegue (.38s) */
-          [60,200,340,460].forEach(function(ms){
-            setTimeout(function(){
-              if(openOs!==os) return;
-              card.scrollTo({top:card.scrollHeight,behavior:ms<460?'smooth':'auto'});
-            },ms);
-          });
+          /* bajar sola hasta mostrar todo lo desplegado: se pega al
+             fondo cuadro a cuadro mientras dura el despliegue, sin
+             scrollTo suave que se interrumpa a sí mismo */
+          var t0=performance.now();
+          (function pin(){
+            if(openOs!==os) return;
+            card.scrollTop=card.scrollHeight;
+            if(performance.now()-t0<560) requestAnimationFrame(pin);
+          })();
         });
       });
       var auto=inner.querySelector('.wide-btn');
