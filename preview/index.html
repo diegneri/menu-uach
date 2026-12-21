@@ -4032,5 +4032,195 @@ body #menu section:nth-child(4),body #horBody>*:nth-child(n+4),body #calCard>*:n
 }
 </style>
 <div id="previewBadge" style="position:fixed;right:10px;bottom:10px;z-index:9999;background:#1E4F8A;color:#fff;font:600 12px Poppins,system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none">Vista previa</div>
+
+<style id="previewConfigWindowStyle">
+/* Encabezado en 3 renglones, simétrico con escudo y círculo */
+.uni-row{min-height:64px}
+.uni-row img{height:52px;width:52px}
+.uni-row .uni-name-3{flex:1;min-width:0;font-size:17px;line-height:1.18;font-weight:600;color:var(--text)}
+.uni-row .uni-name-3 span{display:block}
+/* Configuración como ventana otra vez (no pestaña), sin glass */
+#settingsSheet{display:none !important;top:12px;left:0;right:0;width:min(576px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:0 auto;border-radius:24px;z-index:95}
+#settingsSheet.open{display:block !important;animation:none}
+#settingsSheet #viewConfig{display:block;padding:0;margin:0;animation:none}
+#settingsSheet #viewConfig>h1{display:none}
+body.pv-config-open{overflow:hidden}
+body.pv-config-open .bottom-nav{opacity:0;pointer-events:none;transform:translate(-50%,16px)}
+/* Invasión circular del tema nuevo, como el video */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:pvThemeInvade .65s cubic-bezier(.22,1,.36,1) both}
+@keyframes pvThemeInvade{
+  from{clip-path:circle(0px at var(--pv-theme-x,50%) var(--pv-theme-y,50%))}
+  to{clip-path:circle(var(--pv-theme-r,150vmax) at var(--pv-theme-x,50%) var(--pv-theme-y,50%))}
+}
+.pv-theme-fallback{position:fixed;inset:0;z-index:9998;pointer-events:none}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none !important}
+}
+</style>
+<script>
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* --- Encabezado: Universidad / Autónoma / Chapingo --- */
+  var uni=document.querySelector('.uni-row > span');
+  if(uni && !uni.classList.contains('uni-name-3')){
+    uni.classList.add('uni-name-3');
+    uni.innerHTML='<span>Universidad</span><span>Autónoma</span><span>Chapingo</span>';
+    uni.setAttribute('aria-label','Universidad Autónoma Chapingo');
+  }
+
+  /* --- Configuración regresa a ventana sobre el apartado actual --- */
+  var sheet=document.getElementById('settingsSheet');
+  var view=document.getElementById('viewConfig');
+  var overlay=document.getElementById('overlay');
+  var cfgTop=document.getElementById('pvConfigTop');
+  if(sheet && view && view.parentNode!==sheet){
+    view.hidden=false;
+    sheet.appendChild(view);
+  }
+  var prevShow=window.showView;
+  var prevOpen=window.openSheet;
+  var prevClose=window.closeSheets;
+  var animating=false;
+
+  function circlePoint(){
+    if(!cfgTop) return {x:window.innerWidth-44,y:44};
+    var r=cfgTop.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  }
+  function maxRadius(x,y){
+    return Math.hypot(Math.max(x,window.innerWidth-x),Math.max(y,window.innerHeight-y));
+  }
+  function setOpenState(open){
+    document.body.classList.toggle('pv-config-open',open);
+    if(cfgTop){
+      cfgTop.classList.toggle('active',open);
+      if(open) cfgTop.setAttribute('aria-current','page'); else cfgTop.removeAttribute('aria-current');
+      cfgTop.setAttribute('aria-expanded',open?'true':'false');
+    }
+  }
+  function finishClose(){
+    sheet.classList.remove('open');
+    sheet.style.clipPath='';
+    if(overlay) overlay.classList.remove('open');
+    setOpenState(false);
+    if(location.hash==='#configuracion') history.replaceState(null,'',location.pathname+location.search);
+    animating=false;
+  }
+  function openConfig(){
+    if(!sheet || sheet.classList.contains('open') || animating) return;
+    if(view) view.hidden=false;
+    sheet.classList.add('open');
+    if(overlay) overlay.classList.add('open');
+    setOpenState(true);
+    sheet.scrollTop=0;
+    var pt=circlePoint();
+    var r=sheet.getBoundingClientRect();
+    var lx=pt.x-r.left, ly=pt.y-r.top;
+    var rad=Math.hypot(Math.max(lx,r.width-lx),Math.max(ly,r.height-ly));
+    if(reduced || !sheet.animate){ sheet.style.clipPath=''; return; }
+    animating=true;
+    var anim=sheet.animate([
+      {clipPath:'circle(0px at '+lx+'px '+ly+'px)'},
+      {clipPath:'circle('+rad+'px at '+lx+'px '+ly+'px)'}
+    ],{duration:600,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+    anim.onfinish=function(){ sheet.style.clipPath=''; anim.cancel(); animating=false; };
+    anim.oncancel=function(){ animating=false; };
+  }
+  function closeConfig(){
+    if(!sheet || !sheet.classList.contains('open')) return false;
+    if(reduced || !sheet.animate || animating){ finishClose(); return true; }
+    animating=true;
+    var pt=circlePoint();
+    var r=sheet.getBoundingClientRect();
+    var lx=pt.x-r.left, ly=pt.y-r.top;
+    var rad=Math.hypot(Math.max(lx,r.width-lx),Math.max(ly,r.height-ly));
+    var anim=sheet.animate([
+      {clipPath:'circle('+rad+'px at '+lx+'px '+ly+'px)'},
+      {clipPath:'circle(0px at '+lx+'px '+ly+'px)'}
+    ],{duration:450,easing:'cubic-bezier(.55,0,.55,.2)',fill:'both'});
+    anim.onfinish=function(){ anim.cancel(); finishClose(); };
+    anim.oncancel=function(){ finishClose(); };
+    return true;
+  }
+  window.pvOpenConfig=openConfig;
+  window.pvCloseConfig=closeConfig;
+
+  if(cfgTop) cfgTop.onclick=function(){
+    if(sheet.classList.contains('open')) closeConfig(); else openConfig();
+  };
+  window.showView=function(name){
+    if(name==='configuracion'){ openConfig(); return; }
+    if(sheet.classList.contains('open')) finishClose();
+    return prevShow(name);
+  };
+  window.openSheet=function(id){
+    if(id==='settingsSheet'){ openConfig(); return; }
+    if(sheet.classList.contains('open')) finishClose();
+    return prevOpen(id);
+  };
+  window.closeSheets=function(){
+    if(sheet.classList.contains('open') && !document.querySelector('.sheet.open:not(#settingsSheet)')){
+      closeConfig(); return;
+    }
+    return prevClose();
+  };
+  if(overlay) overlay.onclick=function(){ window.closeSheets(); };
+  sheet.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ closeConfig(); }; });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && sheet.classList.contains('open')) closeConfig();
+  });
+
+  /* Si entró directo a #configuracion, la pestaña ya se mostró:
+     regresa al apartado de inicio y abre la ventana encima. */
+  if(document.body.className.indexOf('view-configuracion')>=0){
+    var start='menu';
+    try{ var sv=localStorage.getItem('menu-start-view'); if(['menu','horario','calendario'].indexOf(sv)>=0) start=sv; }catch(_){}
+    prevShow(start);
+    openConfig();
+  }
+
+  /* --- Claro/oscuro: el tema nuevo invade desde el toque, como el video --- */
+  function effectiveDark(choice){
+    return choice==='dark' || (choice==='auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest ? e.target.closest('#themeRow button') : null;
+    if(!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var choice=b.dataset.theme;
+    var wasDark=document.documentElement.getAttribute('data-theme')==='dark';
+    var willDark=effectiveDark(choice);
+    function apply(){ store.set('menu-theme',choice); applyTheme(); }
+    if(reduced || wasDark===willDark){ apply(); return; }
+    var x=e.clientX, y=e.clientY;
+    if(!x && !y){ var r=b.getBoundingClientRect(); x=r.left+r.width/2; y=r.top+r.height/2; }
+    var rad=maxRadius(x,y);
+    if(document.startViewTransition){
+      var root=document.documentElement;
+      root.style.setProperty('--pv-theme-x',x+'px');
+      root.style.setProperty('--pv-theme-y',y+'px');
+      root.style.setProperty('--pv-theme-r',rad+'px');
+      document.startViewTransition(apply);
+    }else{
+      /* Respaldo Safari sin View Transitions: círculo del fondo nuevo
+         que invade y al cubrir aplica el tema debajo. */
+      var veil=document.createElement('div');
+      veil.className='pv-theme-fallback';
+      veil.style.background=willDark?'#0E120F':'#FBFAF7';
+      document.body.appendChild(veil);
+      var anim=veil.animate([
+        {clipPath:'circle(0px at '+x+'px '+y+'px)'},
+        {clipPath:'circle('+rad+'px at '+x+'px '+y+'px)'}
+      ],{duration:600,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+      anim.onfinish=function(){
+        apply();
+        var fade=veil.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease',fill:'both'});
+        fade.onfinish=function(){ veil.remove(); };
+      };
+    }
+  },true);
+})();
+</script>
 </body>
 </html>
