@@ -6338,5 +6338,121 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
   }
 })();
 </script>
+
+<style id="pvHomeSuggestStyle">
+/* Sugerencia grande de pantalla de inicio: una sola vez en web */
+#pvHomeSuggestBackdrop{position:fixed;inset:0;z-index:1100;display:flex;
+  align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
+  background:rgba(20,26,22,.48);opacity:0;transition:opacity .32s ease}
+#pvHomeSuggestBackdrop.show{opacity:1}
+#pvHomeSuggest{position:relative;width:min(520px,100%);min-height:min(50dvh,560px);
+  max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;
+  display:flex;flex-direction:column;justify-content:center;text-align:center;
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  border-radius:28px;padding:42px 30px 30px;
+  box-shadow:0 24px 60px rgba(0,0,0,.30),0 6px 18px rgba(0,0,0,.16);
+  opacity:0;transform:translateY(14px) scale(.97);
+  transition:opacity .34s ease,transform .38s cubic-bezier(.22,1,.36,1)}
+#pvHomeSuggestBackdrop.show #pvHomeSuggest{opacity:1;transform:none}
+#pvHomeSuggest h2{margin:0 34px 16px;font-size:clamp(27px,7vw,36px);
+  line-height:1.15;font-weight:700;letter-spacing:-.02em}
+#pvHomeSuggest p{margin:0 auto;max-width:420px;font-size:17px;line-height:1.55;color:var(--dim)}
+#pvHomeSuggest .pv-home-note{margin-top:16px;font-size:14.5px;line-height:1.5}
+#pvHomeSuggest .pv-home-question{margin-top:28px;font-size:18px;font-weight:700;color:var(--text)}
+#pvHomeSuggest .pv-home-devices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+#pvHomeSuggest .pv-home-devices button{min-height:58px;border-radius:999px;
+  border:1px solid var(--border);background:var(--accent-soft);color:var(--text);
+  font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+#pvHomeSuggest .pv-home-devices button:active{transform:scale(.98)}
+#pvHomeSuggestClose{position:absolute;top:14px;right:14px;width:44px;height:44px;
+  flex:0 0 44px;padding:0;border-radius:999px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);display:flex;
+  align-items:center;justify-content:center;cursor:pointer}
+@media (max-width:380px){
+  #pvHomeSuggest{padding:40px 22px 24px}
+  #pvHomeSuggest p{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  #pvHomeSuggestBackdrop,#pvHomeSuggest{transition:none}
+}
+</style>
+<script>
+(function(){
+  var KEY='menu-home-suggest-v1';
+  var forced=false;
+  try{ forced=new URLSearchParams(location.search).get('sugerencia')==='1'; }catch(e){}
+  function standalone(){
+    return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)
+      || window.navigator.standalone===true;
+  }
+  function seen(){
+    try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return false; }
+  }
+  function markSeen(){
+    try{ localStorage.setItem(KEY,'1'); }catch(e){}
+  }
+  function tourThisEntry(){
+    try{
+      var st=JSON.parse(localStorage.getItem('menu-tour-v5')||'null');
+      return !!(st&&st.opens===2&&!st.done);
+    }catch(e){ return false; }
+  }
+  if(!forced&&(standalone()||seen()||tourThisEntry())) return;
+
+  function openGuide(os){
+    var tab=document.querySelector('#homeTabs button[data-os="'+os+'"]');
+    if(tab) tab.click();
+    if(typeof window.openSheet==='function') window.openSheet('homeSheet');
+  }
+  function show(){
+    if(document.getElementById('pvHomeSuggestBackdrop')) return;
+    /* No encimarse con otra ventana ni con la guía de iconos:
+       espera a que la pantalla esté libre. */
+    if(document.querySelector('.sheet.open')||document.getElementById('pvTourBlur')){
+      setTimeout(show,1000); return;
+    }
+    markSeen();
+    var backdrop=document.createElement('div');
+    backdrop.id='pvHomeSuggestBackdrop';
+    backdrop.innerHTML=
+      '<div id="pvHomeSuggest" role="dialog" aria-modal="true" aria-labelledby="pvHomeSuggestTitle">'
+      +'<button id="pvHomeSuggestClose" type="button" aria-label="Cerrar sugerencia">'
+      +'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>'
+      +'<h2 id="pvHomeSuggestTitle">Agrega a tu pantalla de inicio</h2>'
+      +'<p>Para una mejor visión de la web, puedes ponerla en tu pantalla de inicio '
+      +'y acceder con solo un clic, como una aplicación.</p>'
+      +'<p class="pv-home-note">Puedes quitar esta sugerencia con la X y agregarla '
+      +'luego desde Configuración.</p>'
+      +'<p class="pv-home-question">¿Qué dispositivo tienes?</p>'
+      +'<div class="pv-home-devices">'
+      +'<button type="button" data-home-os="android">Android</button>'
+      +'<button type="button" data-home-os="iphone">iPhone</button>'
+      +'</div></div>';
+    document.body.appendChild(backdrop);
+    var oldOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    function close(done){
+      backdrop.classList.remove('show');
+      document.body.style.overflow=oldOverflow;
+      setTimeout(function(){
+        backdrop.remove();
+        if(done) done();
+      },340);
+    }
+    backdrop.querySelector('#pvHomeSuggestClose').addEventListener('click',function(){ close(); });
+    backdrop.addEventListener('click',function(e){
+      if(e.target===backdrop) close();
+    });
+    backdrop.querySelectorAll('[data-home-os]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var os=b.dataset.homeOs;
+        close(function(){ openGuide(os); });
+      });
+    });
+    requestAnimationFrame(function(){ backdrop.classList.add('show'); });
+  }
+  setTimeout(show,4000);
+})();
+</script>
 </body>
 </html>
