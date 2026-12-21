@@ -6565,13 +6565,24 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
           });
           wrap.classList.add('open');
           card.classList.add('expanded');
-          /* bajar sola hasta mostrar todo lo desplegado: se pega al
-             fondo cuadro a cuadro mientras dura el despliegue, sin
-             scrollTo suave que se interrumpa a sí mismo */
+          /* iPhone: bajar sola hasta mostrar todo lo desplegado, pegada
+             al fondo cuadro a cuadro mientras dura el despliegue.
+             Android: dejar la vista al inicio de lo desplegado, con los
+             botones iPhone/Android arriba y «Agregar automáticamente»
+             visible, sin irse hasta el final. */
           var t0=performance.now();
           (function pin(){
             if(openOs!==os) return;
-            card.scrollTop=card.scrollHeight;
+            if(os==='android'){
+              var target=card.scrollTop
+                +myTabs.getBoundingClientRect().top
+                -card.getBoundingClientRect().top-20;
+              target=Math.max(0,Math.min(target,card.scrollHeight-card.clientHeight));
+              card.scrollTop+=(target-card.scrollTop)*.22;
+              if(Math.abs(target-card.scrollTop)<1) card.scrollTop=target;
+            }else{
+              card.scrollTop=card.scrollHeight;
+            }
             if(performance.now()-t0<560) requestAnimationFrame(pin);
           })();
         });
