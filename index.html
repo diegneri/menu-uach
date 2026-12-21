@@ -1758,6 +1758,13 @@ function subjectForm(existingName){
   });
 }
 let showMoreSubjects=false, showMoreProfessors=false;
+/* El estado expandido no se guarda: al volver desde caché (bfcache)
+   se regresa a solo vigentes, igual que al cargar. */
+window.addEventListener('pageshow',e=>{
+  if(!e.persisted) return;
+  showMoreSubjects=false; showMoreProfessors=false;
+  try{ renderMaterias(); renderProfesores(); }catch(_){}
+});
 function vigenteSubjectNames(){ return new Set(hor.classes.map(c=>c.subject)); }
 function isVigenteProfessor(p){
   const vig=vigenteSubjectNames();
@@ -1808,8 +1815,12 @@ function renderMaterias(){
       });
       return grid;
     };
-    if(vigentes.length) body.appendChild(mkGrid(vigentes));
-    if(noVigentes.length) moreLink=showMoreBlock(body, showMoreSubjects, ()=>{ showMoreSubjects=!showMoreSubjects; renderMaterias(); }, wrap=>wrap.appendChild(mkGrid(noVigentes)));
+    /* Sin vigentes (p. ej. horario vacío) no se esconde todo tras
+       «Mostrar más»: se ven todas, para que contraer nunca deje 0. */
+    const visiblesM = vigentes.length ? vigentes : names;
+    const ocultasM = vigentes.length ? noVigentes : [];
+    body.appendChild(mkGrid(visiblesM));
+    if(ocultasM.length) moreLink=showMoreBlock(body, showMoreSubjects, ()=>{ showMoreSubjects=!showMoreSubjects; renderMaterias(); requestAnimationFrame(ensureClasesScrollRoom); }, wrap=>wrap.appendChild(mkGrid(ocultasM)));
   }
   const btn = el('button','add-btn ghost','＋ Agregar materia');
   btn.onclick = ()=>subjectForm(null);
@@ -1956,14 +1967,49 @@ function renderProfesores(){
       card.appendChild(pencilBtn('Editar profesor', ()=>professorForm(p)));
       parent.appendChild(card);
     };
-    vigentesP.forEach(p=>mkProf(p,body));
-    if(noVigentesP.length) moreLink=showMoreBlock(body, showMoreProfessors, ()=>{ showMoreProfessors=!showMoreProfessors; renderProfesores(); }, wrap=>noVigentesP.forEach(p=>mkProf(p,wrap)));
+    const visiblesP = vigentesP.length ? vigentesP : sortedProfs;
+    const ocultosP = vigentesP.length ? noVigentesP : [];
+    visiblesP.forEach(p=>mkProf(p,body));
+    if(ocultosP.length) moreLink=showMoreBlock(body, showMoreProfessors, ()=>{ showMoreProfessors=!showMoreProfessors; renderProfesores(); requestAnimationFrame(ensureClasesScrollRoom); }, wrap=>ocultosP.forEach(p=>mkProf(p,wrap)));
   }
   const btn = el('button','add-btn ghost','＋ Agregar profesor');
   btn.onclick = ()=>professorForm(null);
   appendAddRow(body, btn, moreLink);
 }
-let clasesJumpBuilt=false;
+let clasesJumpBuilt=false, clasesJumpActive='materias', clasesJumpLock=false, clasesJumpTimer=null;
+function setClasesJump(key){
+  clasesJumpActive=key;
+  document.querySelectorAll('#clasesJump button').forEach(b=>b.classList.toggle('current', b.dataset.jump===key));
+}
+/* Con pocos datos la página se acaba antes de que «Profesores» llegue
+   arriba bajo la barra pegajosa: se agrega solo el espacio inferior
+   que falta para que sí llegue, ni un píxel de más. */
+function ensureClasesScrollRoom(){
+  const tab=$('htab-clases'); if(!tab || tab.style.display==='none') return;
+  const bar=$('clasesJump'); if(!bar) return;
+  const titles=tab.querySelectorAll('.sec-title');
+  if(titles.length<2) return;
+  let spacer=$('clasesSpacer');
+  if(!spacer){
+    spacer=el('div'); spacer.id='clasesSpacer'; spacer.setAttribute('aria-hidden','true');
+    tab.appendChild(spacer);
+  }
+  const barH=bar.getBoundingClientRect().height||54;
+  const offset=barH+18; /* barra pegajosa (top:8) + aire */
+  const targetAbs=titles[1].getBoundingClientRect().top + window.scrollY;
+  const desired=Math.max(0, targetAbs-offset);
+  const cur=spacer.offsetHeight||0;
+  const docH=Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  const maxScroll=Math.max(0, docH-cur-window.innerHeight);
+  const need=Math.max(0, Math.ceil(desired-maxScroll));
+  const h=need>0 ? need+2 : 0;
+  if(Math.abs(h-cur)>1) spacer.style.height=h+'px';
+}
+function clasesJumpUnlock(){
+  clasesJumpLock=false;
+  if(clasesJumpTimer){ clearTimeout(clasesJumpTimer); clasesJumpTimer=null; }
+  setClasesJump(clasesJumpActive);
+}
 function setupClasesJump(){
   const tab=$('htab-clases'); if(!tab) return;
   let bar=$('clasesJump');
@@ -1973,7 +2019,14 @@ function setupClasesJump(){
       const b=el('button',null,label); b.type='button'; b.dataset.jump=key;
       b.onclick=()=>{
         setClasesJump(key);
-        const target = key==='materias' ? tab.querySelector('.sec-title') : tab.querySelectorAll('.sec-title')[1];
+        /* La pastilla se queda en lo tocado durante el desplazamiento:
+           el espía de scroll no la regresa a mitad de camino. */
+        clasesJumpLock=true;
+        if(clasesJumpTimer) clearTimeout(clasesJumpTimer);
+        clasesJumpTimer=setTimeout(clasesJumpUnlock, 2500);
+        ensureClasesScrollRoom();
+        const titles=tab.querySelectorAll('.sec-title');
+        const target = key==='materias' ? titles[0] : titles[1];
         if(!target) return;
         const barH=bar.getBoundingClientRect().height||54;
         const top=Math.max(0, target.getBoundingClientRect().top + window.scrollY - barH - 18);
@@ -1985,18 +2038,22 @@ function setupClasesJump(){
     if(!clasesJumpBuilt){
       clasesJumpBuilt=true;
       window.addEventListener('scroll',()=>{
-        if(horTab!=='clases') return;
+        if(horTab!=='clases' || clasesJumpLock) return;
         const titles=tab.querySelectorAll('.sec-title');
         if(titles.length<2) return;
         const y=titles[1].getBoundingClientRect().top;
         setClasesJump(y < (bar.getBoundingClientRect().height||54)+28 ? 'profesores' : 'materias');
       },{passive:true});
+      /* Si la persona interrumpe con dedo/rueda/teclas, manda su scroll. */
+      ['wheel','touchmove'].forEach(ev=>window.addEventListener(ev,()=>{
+        if(clasesJumpLock) clasesJumpUnlock();
+      },{passive:true}));
+      window.addEventListener('scrollend',()=>{ if(clasesJumpLock) clasesJumpUnlock(); },{passive:true});
+      window.addEventListener('resize',()=>{ if(horTab==='clases') ensureClasesScrollRoom(); },{passive:true});
     }
   }
-  setClasesJump('materias');
-}
-function setClasesJump(key){
-  document.querySelectorAll('#clasesJump button').forEach(b=>b.classList.toggle('current', b.dataset.jump===key));
+  setClasesJump(clasesJumpActive);
+  if(horTab==='clases') requestAnimationFrame(ensureClasesScrollRoom);
 }
 function renderHorario(){
   if(horDay===null) horDay = todayHorDay();
