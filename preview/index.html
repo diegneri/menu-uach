@@ -5130,11 +5130,16 @@ body .pv-daynav #calBtn.pv-stretch-right::before{
 })();
 </script>
 <style id="previewFinal20261221Style">
-/* ===== Fecha de hoy: solo el borde teñido, sin subir el tono ===== */
+/* ===== Fecha actual: borde teñido y solo un tonito intermedio =====
+   Solo cuando la fecha mostrada es hoy (.is-today); en otros días la
+   barrita queda normal. El fondo apenas sube sobre --accent-soft
+   (7% del acento), lejos del 18% anterior que se veía marcado. */
 body #viewMenu #dateLabel.is-today{
   border:1px solid var(--accent) !important;
-  background:var(--accent-soft) !important;color:var(--accent)}
-body #viewMenu #dateLabel.is-today:active{background:var(--accent-soft) !important}
+  background:color-mix(in srgb,var(--accent) 7%,var(--accent-soft)) !important;
+  color:var(--accent)}
+body #viewMenu #dateLabel.is-today:active{
+  background:color-mix(in srgb,var(--accent) 11%,var(--accent-soft)) !important}
 
 /* ===== Pie del Menú: dos botones largos, uno por línea ===== */
 body #viewMenu footer .pv-foot-row{flex-direction:column;gap:10px}
