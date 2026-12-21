@@ -5,7 +5,7 @@
    - Menú y avisos: copia al instante y actualización en segundo
      plano para la próxima apertura.
    - La v1 NO se precarga (pesa 554 KB): se guarda solo si se visita. */
-const CACHE = 'menu-uach-v37';
+const CACHE = 'menu-uach-v38';
 const IS_UPDATE = !!self.registration.active;
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'menu.json', 'avisos.json'];
 
