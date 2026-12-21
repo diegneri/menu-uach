@@ -4603,5 +4603,122 @@ body #overlay.pv-invading{animation:none !important;will-change:opacity}
      normal y la invasión de apertura sigue aplicando. */
 })();
 </script>
+<style id="previewNoCutMenuLayoutStyle">
+/* ===== Corte raro al abrir ventanas: causa y arreglo de raíz =====
+   La invasión apaga las animaciones CSS con .pv-invading
+   (animation:none !important). Al terminar, el script quitaba esa clase
+   y el navegador REARRANCABA desde cero las animaciones de la hoja
+   (pvSheetOrigin: opacity 0 + translateY), del fondo (pvOverlayIn:
+   opacity 0) y de los grupos internos de Configuración: por eso se
+   abría bien y milisegundos después se veía un corte/recarga y el
+   fondo raro. Además el fondo traía transition de opacidad que peleaba
+   con la animación WAAPI, y la sombra desaparecía durante la invasión
+   y reaparecía de golpe al final.
+   Arreglo: ninguna animación CSS de hoja/fondo/grupos que pueda
+   rearrancar; la sombra es la misma de principio a fin (el clip-path
+   la recorta junto con la ventana, crece con el círculo); el fondo no
+   tiene transición propia, lo anima solo el script, parejo. */
+html{scrollbar-gutter:stable}
+body .sheet.open,body .overlay.open{animation:none !important}
+body .overlay{transition:none !important}
+body .sheet #viewConfig .set-group{animation:none !important}
+body .sheet.open{will-change:clip-path}
+body .sheet.pv-invading,#settingsSheet.pv-invading{
+  box-shadow:0 18px 44px rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.14)}
+
+/* ===== Menú: fecha arriba en su barrita, flechas+calendario debajo,
+   y Desayuno/Comida/Cena en el lugar perfecto: las tres barras del
+   mismo ancho completo, misma altura (54px) y espacios parejos
+   (12px entre cada una), simétricas y fáciles de tocar. ===== */
+body #viewMenu .date-row{margin-top:14px}
+body #viewMenu #dateLabel{flex:1;width:100%;height:54px;min-height:54px;box-sizing:border-box;
+  background:var(--accent-soft) !important;color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 16%,var(--border)) !important;
+  border-radius:999px;box-shadow:none !important;
+  font-size:15.5px;font-weight:600;text-align:center;padding:0 14px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+body #viewMenu #dateLabel:active{transform:scale(.985);
+  background:color-mix(in srgb,var(--accent) 14%,var(--surface)) !important}
+body #viewMenu #dateLabel.is-today{color:var(--accent)}
+body #viewMenu .pv-daynav{width:100%;max-width:none;margin:12px auto 0}
+body #viewMenu #jumpBar{width:100%;box-sizing:border-box;margin-top:12px;
+  position:sticky;top:8px;z-index:20}
+body #viewMenu #jumpBar>button{font-size:15px}
+body #viewMenu #jumpBar>button .dot{display:none} /* texto bien centrado, sin correrse */
+body #viewMenu #jumpBar>button:disabled{opacity:.42;cursor:default}
+body #viewMenu #menu .empty{padding-top:44px}
+@media (prefers-reduced-motion:reduce){
+  body #viewMenu #dateLabel{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  /* Orden nuevo del menú: fecha (su barrita de antes) arriba,
+     flechas + calendario debajo, luego Desayuno/Comida/Cena. */
+  var dateRow=document.querySelector('#viewMenu .date-row');
+  var nav=document.querySelector('#viewMenu .pv-daynav');
+  var prev=document.getElementById('pvDayPrev');
+  var next=document.getElementById('pvDayNext');
+  if(dateRow&&nav&&nav.parentNode===dateRow.parentNode){
+    nav.parentNode.insertBefore(dateRow,nav);
+  }
+
+  /* Flechas siempre tocables: avanzan/retroceden de día en día aunque
+     no haya menú publicado, y se puede seguir avanzando. */
+  function shift(dir){
+    if(typeof selected==='undefined'||!selected||typeof setDay!=='function') return;
+    var d=parseDate(selected);
+    d.setUTCDate(d.getUTCDate()+dir);
+    setDay(d.toISOString().slice(0,10));
+  }
+  if(prev) prev.onclick=function(){ shift(-1); };
+  if(next) next.onclick=function(){ shift(1); };
+  [prev,next].forEach(function(b){
+    if(!b) return;
+    b.disabled=false;
+    /* el script anterior las apagaba sin menú de ese lado: ya no */
+    new MutationObserver(function(){ if(b.disabled) b.disabled=false; })
+      .observe(b,{attributes:true,attributeFilter:['disabled']});
+  });
+
+  /* Día sin menú: mensaje claro y agradable, y la barra de comidas
+     se queda en su lugar (simétrica), con las comidas que no existen
+     atenuadas en vez de desaparecer y descuadrar la barra. */
+  var menuBox=document.getElementById('menu');
+  var jumpBar=document.getElementById('jumpBar');
+  var fixing=false;
+  function fix(){
+    if(fixing) return; fixing=true;
+    try{
+      var empty=menuBox?menuBox.querySelector('.empty'):null;
+      if(empty){
+        var ps=empty.querySelectorAll('p');
+        var msg='Aún no hay menú publicado para este día.';
+        if(ps[0]&&ps[0].textContent!==msg) ps[0].textContent=msg;
+        var note='Cuando la comisión lo publique, aparecerá aquí. Puedes moverte con las flechas o elegir otro día en el calendario.';
+        if(ps[1]&&ps[1].textContent!==note) ps[1].textContent=note;
+      }
+      if(jumpBar){
+        var show=true;
+        try{ show=localStorage.getItem('menu-del-dia-jump-bar')!=='0'; }catch(_){}
+        if(show&&jumpBar.style.display==='none') jumpBar.style.display='flex';
+        ['desayuno','comida','cena'].forEach(function(k){
+          var b=document.getElementById('jb-'+k);
+          if(!b) return;
+          if(b.style.display==='none') b.style.display='';
+          var exists=!!document.getElementById('sec-'+k);
+          if(b.disabled===exists) b.disabled=!exists;
+          if(!exists) b.classList.remove('current');
+        });
+      }
+    }catch(e){}
+    fixing=false;
+  }
+  if(menuBox) new MutationObserver(fix).observe(menuBox,{childList:true});
+  if(jumpBar) new MutationObserver(fix).observe(jumpBar,
+    {attributes:true,attributeFilter:['style'],subtree:true});
+  fix();
+})();
+</script>
 </body>
 </html>
