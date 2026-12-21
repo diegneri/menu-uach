@@ -2486,7 +2486,22 @@ function guideSteps(items){
 
 /* instalable como app (sin barra de dirección) y usable sin conexión */
 if('serviceWorker' in navigator){
-  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}); });
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+    if(!hadController || reloading) return;
+    try{
+      if(sessionStorage.getItem('menu-uach-sw-reloaded')==='37') return;
+      sessionStorage.setItem('menu-uach-sw-reloaded','37');
+    }catch(e){}
+    reloading = true;
+    location.reload();
+  });
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+      .then(reg=>{ reg.update().catch(()=>{}); })
+      .catch(()=>{});
+  });
 }
 
 /* --- Tareas y eventos personales --- */
