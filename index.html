@@ -2456,11 +2456,20 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
 /* fondo bloqueado con ventana emergente abierta + aviso de cambios sin guardar */
 (function(){
   let locked=false, savedY=0;
-  function anyOpen(){ return !!document.querySelector('.sheet.open, .start-backdrop, #pvHomeSuggestBackdrop, .pv-version-backdrop, .pv-confirm-backdrop, .confirm-backdrop:not([hidden])'); }
+  function anyOpen(){
+    /* Solo ventanas VISIBLES de verdad: el fondo del historial de
+       versiones y su confirmación viven siempre en el DOM sin .open,
+       y contarlos bloqueaba la página desde que cargaba. */
+    return !!document.querySelector('.sheet.open, .start-backdrop, #pvHomeSuggestBackdrop, .pv-version-backdrop.open, .pv-confirm-backdrop.open, .confirm-backdrop:not([hidden])');
+  }
   function syncLock(){
     if(document.body.dataset.pvHomeLock && document.getElementById('pvHomeSuggestBackdrop')) return;
     if(document.body.dataset.pvHomeLock) delete document.body.dataset.pvHomeLock;
     const open=anyOpen();
+    if(!open){
+      document.body.classList.remove('pv-sheet-lock');
+      if(!document.querySelector('#settingsSheet.open')) document.body.classList.remove('pv-config-open');
+    }
     if(!open && !locked && (document.body.style.position==='fixed'||document.body.style.overflow==='hidden'||document.documentElement.style.overflow==='hidden')){
       /* seguro anti-pegado: sin ventana abierta, scroll siempre libre */
       document.body.style.position=''; document.body.style.top='';
@@ -2491,6 +2500,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   const mo=new MutationObserver(syncLock);
   document.querySelectorAll('.sheet').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));
   mo.observe(document.body,{childList:true});
+  syncLock();
   setInterval(syncLock,400); /* seguro: nunca bloqueo pegado sin ventana */
 
   let snapshot=null;
@@ -6577,5 +6587,13 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
   setTimeout(show,4000);
 })();
 </script>
+<style id="pvTapFix20261221">
+/* Sin óvalo de selección de iOS: el resaltado al tocar sigue la
+   forma completa de la tarjeta/botón, nunca un óvalo. */
+body,body *{-webkit-tap-highlight-color:transparent}
+#viewConfig .color-btn{-webkit-tap-highlight-color:transparent;overflow:hidden;transition:background .18s ease,transform .18s ease}
+#viewConfig .color-btn:active{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+#viewConfig .color-btn input{-webkit-tap-highlight-color:transparent}
+</style>
 </body>
 </html>
