@@ -2272,19 +2272,30 @@ function setGroup(tab, title, nodes){
     const wkLabel = el('p','desc','Fines de semana en tu horario');
     wkLabel.style.cssText='font-size:15px;font-weight:600;color:var(--text);margin:2px 0 8px';
     const wkSeg = el('div','seg pv-weekend-seg');
-    [['none','Ninguno'],['sat','Sábado'],['sun','Domingo'],['both','Ambos']].forEach(([val,labelText])=>{
+    [['sat','Sábado'],['sun','Domingo']].forEach(([val,labelText])=>{
       const b = el('button',null,labelText);
       b.type='button'; b.dataset.weekend = val;
-      b.classList.toggle('active', store.get('menu-hor-weekend','none')===val);
+      const cur = horWeekend();
+      const on = cur==='both' || cur===val;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on?'true':'false');
       b.onclick = ()=>{
-        store.set('menu-hor-weekend', val);
-        [...wkSeg.children].forEach(x=>x.classList.toggle('active', x===b));
+        const now = horWeekend();
+        let sat = now==='both' || now==='sat';
+        let sun = now==='both' || now==='sun';
+        if(val==='sat') sat = !sat; else sun = !sun;
+        store.set('menu-hor-weekend', sat&&sun ? 'both' : sat ? 'sat' : sun ? 'sun' : 'none');
+        [...wkSeg.children].forEach(x=>{
+          const xOn = x.dataset.weekend==='sat' ? sat : sun;
+          x.classList.toggle('active', xOn);
+          x.setAttribute('aria-pressed', xOn?'true':'false');
+        });
         horDay = todayHorDay();
         renderHorario();
       };
       wkSeg.appendChild(b);
     });
-    const wkDesc = el('p','desc','Elige si quieres ver sábado, domingo o los dos en Mi horario para agregar clases esos días.');
+    const wkDesc = el('p','desc','Toca sábado o domingo para verlo en Mi horario y agregar clases ese día; tócalo otra vez para quitarlo.');
     wkDesc.style.cssText='font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 14px';
     const g = setGroup(ajustes,'Mi horario',[wkLabel, wkSeg, wkDesc, backupDesc, backupBtns, backupMsg]);
     const qrBox = el('div','qr-box');
@@ -5786,14 +5797,16 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
   function invasion(sheet){
     var r=sheet.getBoundingClientRect();
     var x=r.left+r.width/2, y=r.top+24;
-    if(lastTap&&Date.now()-lastTap.t<1500){ x=lastTap.x; y=lastTap.y; }
+    if(lastTap&&Date.now()-lastTap.t<1000){ x=lastTap.x; y=lastTap.y; }
     var cx=Math.max(0,Math.min(r.width,x-r.left));
     var cy=Math.max(0,Math.min(r.height,y-r.top));
     var rad=Math.ceil(Math.max(
       Math.hypot(cx,cy),Math.hypot(r.width-cx,cy),
       Math.hypot(cx,r.height-cy),Math.hypot(r.width-cx,r.height-cy)))+2;
     return {cx:cx,cy:cy,rad:rad,
-      from:'circle(0px at '+cx+'px '+cy+'px)',
+      from:'circle(14px at '+cx+'px '+cy+'px)',
+      mid:'circle('+Math.round(rad*.55)+'px at '+cx+'px '+cy+'px)',
+      near:'circle('+Math.round(rad*.88)+'px at '+cx+'px '+cy+'px)',
       to:'circle('+rad+'px at '+cx+'px '+cy+'px)'};
   }
 
@@ -5888,15 +5901,18 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
     document.body.classList.add('pv-sheet-lock');
     if(id==='settingsSheet') setConfigState(true);
     if(reduced||!sheet.animate){ sheet.style.opacity=''; return; }
-    sheet.classList.add('pv-clean-animating');
+    sheet.classList.add('pv-clean-animating','pv-invading');
+    if(overlay) overlay.classList.add('pv-invading');
     var inv=invasion(sheet);
     sheet.style.clipPath=inv.from;
     var anim=sheet.animate([
-      {clipPath:inv.from},
-      {clipPath:inv.to}
+      {clipPath:inv.from,offset:0},
+      {clipPath:inv.mid,offset:.42},
+      {clipPath:inv.near,offset:.78},
+      {clipPath:inv.to,offset:1}
     ],{duration:OPEN_MS,easing:OPEN_EASE,fill:'both'});
     var oAnim=overlay?overlay.animate([{opacity:0},{opacity:1}],
-      {duration:OPEN_MS,easing:'ease-out',fill:'both'}):null;
+      {duration:OPEN_MS,easing:OPEN_EASE,fill:'both'}):null;
     var token=++tokenSeq;
     state={id:id,phase:'opening',anim:anim,oAnim:oAnim,token:token,inv:inv};
     function done(){
@@ -5904,7 +5920,7 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
       state=null;
       anim.cancel(); if(oAnim) oAnim.cancel();
       clean(sheet);
-      if(overlay) overlay.style.opacity='';
+      if(overlay){ overlay.classList.remove('pv-invading'); overlay.style.opacity=''; }
     }
     anim.onfinish=done;
     anim.oncancel=function(){
@@ -5939,13 +5955,19 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
       cancelState();
     }
     sheet.style.opacity='1';
-    sheet.classList.add('pv-clean-animating');
+    sheet.classList.add('pv-clean-animating','pv-invading');
+    if(overlay) overlay.classList.add('pv-invading');
+    var fromRad=parseFloat((String(from).match(/circle\(([0-9.]+)px/)||[])[1]||inv.rad);
+    var midClip=fromRad>inv.rad*.55 ? inv.mid
+      : 'circle('+Math.max(14,Math.round(fromRad*.45))+'px at '+inv.cx+'px '+inv.cy+'px)';
     var anim=sheet.animate([
-      {clipPath:from},
-      {clipPath:inv.from}
+      {clipPath:from,opacity:1,offset:0},
+      {clipPath:midClip,opacity:1,offset:.45},
+      {clipPath:inv.from,opacity:1,offset:.88},
+      {clipPath:inv.from,opacity:0,offset:1}
     ],{duration:CLOSE_MS,easing:CLOSE_EASE,fill:'both'});
     var oAnim=overlay?overlay.animate([{opacity:1},{opacity:0}],
-      {duration:CLOSE_MS,easing:'ease-in',fill:'both'}):null;
+      {duration:CLOSE_MS,easing:CLOSE_EASE,fill:'both'}):null;
     var token=++tokenSeq;
     state={id:id,phase:'closing',anim:anim,oAnim:oAnim,token:token,inv:inv};
     function done(){
@@ -6878,16 +6900,21 @@ body #viewCalendario #calAddEvent{position:absolute;top:14px;right:14px;
  box-shadow:0 1px 3px rgba(20,26,22,.07)}
 body #viewCalendario #calAddEvent svg{width:16px;height:16px;display:block}
 body #viewCalendario #calAddEvent:active{transform:scale(.94)}
-#viewConfig .links a{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
- align-items:center;column-gap:12px;padding:14px 16px;background:var(--surface)}
-#viewConfig .links a::after{content:"";width:44px;height:1px}
-#viewConfig .links .ic{width:44px;height:44px;justify-self:center}
-#viewConfig .links a>span:nth-child(2){text-align:center;min-width:0}
-#viewConfig .links .t1,#viewConfig .links .t2{display:block;text-align:center}
+#viewConfig .links a{display:flex;align-items:center;gap:12px;
+ padding:12px 14px;background:var(--surface);text-align:left}
+#viewConfig .links a::after{content:none}
+#viewConfig .links .ic{width:40px;height:40px;flex:none}
+#viewConfig .links a>span:nth-child(2){text-align:left;min-width:0;flex:1 1 auto}
+#viewConfig .links .t1,#viewConfig .links .t2{display:block;text-align:left;overflow-wrap:break-word}
 #viewConfig .links .t1{line-height:1.35}
 #viewConfig .links .t2{line-height:1.45;margin-top:2px}
-body .pv-weekend-seg{display:flex}
-body .pv-weekend-seg button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;font-size:13.5px}
+body #viewConfig .pv-weekend-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
+body #viewConfig .pv-weekend-seg button{min-width:0;padding-left:6px;padding-right:6px;font-size:14.5px;
+ transition:background .22s ease,color .22s ease,box-shadow .22s ease}
+body #viewConfig .pv-weekend-seg button.active{
+ background:color-mix(in srgb,var(--accent) 16%,var(--surface)) !important;
+ color:var(--text) !important;font-weight:600;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
 body .sheet.pv-invading{transform:translateZ(0);backface-visibility:hidden}
 body #overlay.pv-invading{backface-visibility:hidden}
 body button:focus-visible,body a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
