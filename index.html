@@ -6122,11 +6122,11 @@ body .seg button,body .tabs button,body .day-tabs button,body .jump button{
   transition:background-color .22s ease,color .22s ease,transform .18s cubic-bezier(.22,1,.36,1)}
 /* Guía de la segunda entrada: página borrosita, tarjeta e icono claros */
 #pvTourBlur{position:fixed;inset:0;z-index:1000;pointer-events:none;
+  background:rgba(20,26,22,.38);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
   opacity:0;transition:opacity .35s ease}
 #pvTourBlur.show{opacity:1}
-#pvTourBlur i{position:absolute;display:block;background:rgba(20,26,22,.38);
-  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-body.pv-tour-on .bottom-nav{z-index:1003 !important;filter:none !important}
+body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
 body.pv-tour-on .bottom-nav button{opacity:.35;transition:opacity .3s ease}
 body.pv-tour-on .bottom-nav button.pv-tour-target{opacity:1}
 body.pv-tour-on .bottom-nav button.pv-tour-target svg{
@@ -6158,10 +6158,11 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
 (function(){
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ===== 7) Doble toque en el icono de la barra: subir arriba;
-     en Menú además actualizar datos con el círculo de cargando ===== */
+  /* ===== 7) Tocar de nuevo el icono ya seleccionado de la barra:
+     sube hasta arriba; en Menú además actualiza datos con el
+     círculo de cargando. Un solo toque, sin doble toque. ===== */
   var nav=document.getElementById('bottomNav');
-  var lastTapIdx=-1,lastTapAt=0,refreshing=false;
+  var refreshing=false;
   function currentView(){
     if(document.body.classList.contains('view-menu')) return 'menu';
     if(document.body.classList.contains('view-horario')) return 'horario';
@@ -6202,30 +6203,31 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
     refreshing=false; showSpinner(false);
   }
   if(nav){
-    nav.addEventListener('pointerup',function(e){
+    var press=null;
+    nav.addEventListener('pointerdown',function(e){
       var b=e.target.closest?e.target.closest('[data-bottom-go]'):null;
-      if(!b) return;
-      var btns=Array.prototype.slice.call(nav.querySelectorAll('[data-bottom-go]'));
-      var idx=btns.indexOf(b), now=Date.now();
-      var isDouble=(idx===lastTapIdx && now-lastTapAt<420);
-      lastTapIdx=idx; lastTapAt=now;
-      if(!isDouble) return;
-      lastTapIdx=-1;
-      /* solo si ya estás en ese apartado: el primer toque cambia,
-         el segundo seguido sube (y en Menú actualiza) */
-      setTimeout(function(){
-        if(currentView()!==b.dataset.bottomGo) return;
-        window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
-        if(b.dataset.bottomGo==='menu') refreshMenuData();
-      },60);
+      if(!b){ press=null; return; }
+      /* se anota ANTES de que el toque cambie de apartado:
+         solo cuenta si ya estabas en ese apartado */
+      press={go:b.dataset.bottomGo,wasHere:currentView()===b.dataset.bottomGo,
+             x:e.clientX,y:e.clientY};
     },true);
+    nav.addEventListener('pointerup',function(e){
+      if(!press || !press.wasHere){ press=null; return; }
+      var moved=Math.hypot(e.clientX-press.x,e.clientY-press.y);
+      var go=press.go; press=null;
+      if(moved>12) return; /* fue arrastre de la barra, no toque */
+      window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+      if(go==='menu') refreshMenuData();
+    },true);
+    nav.addEventListener('pointercancel',function(){ press=null; },true);
   }
 
   /* ===== 6) Guía única en la segunda entrada: tarjeta que sale del
      icono de la barra, 3 apartados seguidos, clic en cualquier parte
      avanza y al final se quita sola. Página borrosita detrás. ===== */
   try{
-    var KEY='menu-tour-v2';
+    var KEY='menu-tour-v3';
     var raw=localStorage.getItem(KEY);
     var st=raw?JSON.parse(raw):{opens:0,done:false};
     st.opens=(st.opens||0)+1;
@@ -6242,7 +6244,6 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
       {go:'calendario',title:'Calendario escolar',text:'Aquí podrás acceder al calendario escolar y tus eventos.'}
     ];
     var blur=document.createElement('div'); blur.id='pvTourBlur';
-    blur.innerHTML='<i></i><i></i><i></i><i></i>';
     var card=document.createElement('div'); card.id='pvTourCard';
     card.setAttribute('role','dialog'); card.setAttribute('aria-label','Guía de apartados');
     document.body.appendChild(blur); document.body.appendChild(card);
@@ -6254,17 +6255,6 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
         b.classList.toggle('pv-tour-target',b===btn);
       });
       var r=btn.getBoundingClientRect();
-      var nr=nav.getBoundingClientRect(), pad=6;
-      var nx=Math.max(0,nr.left-pad), ny=Math.max(0,nr.top-pad);
-      var nx2=Math.min(window.innerWidth,nr.right+pad);
-      var ny2=Math.min(window.innerHeight,nr.bottom+pad);
-      var ps=blur.children;
-      function panel(el,x,y,w,h){ el.style.left=x+'px'; el.style.top=y+'px';
-        el.style.width=Math.max(0,w)+'px'; el.style.height=Math.max(0,h)+'px'; }
-      panel(ps[0],0,0,window.innerWidth,ny);
-      panel(ps[1],0,ny2,window.innerWidth,window.innerHeight-ny2);
-      panel(ps[2],0,ny,nx,ny2-ny);
-      panel(ps[3],nx2,ny,window.innerWidth-nx2,ny2-ny);
       var cx=r.left+r.width/2;
       var w=Math.min(320,window.innerWidth-40);
       var left=Math.max(20+w/2,Math.min(window.innerWidth-20-w/2,cx));
@@ -6282,7 +6272,7 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
     }
     function finish(){
       st.done=true;
-      try{ localStorage.setItem('menu-tour-v2',JSON.stringify(st)); }catch(e){}
+      try{ localStorage.setItem('menu-tour-v3',JSON.stringify(st)); }catch(e){}
       blur.classList.remove('show'); card.classList.remove('show');
       document.body.classList.remove('pv-tour-on');
       nav.querySelectorAll('.pv-tour-target').forEach(function(b){
