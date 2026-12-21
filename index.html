@@ -7049,6 +7049,237 @@ html[data-theme="dark"] body .task-delete-btn{color:#F2B8B5}
 #viewConfig .personal-ig a{min-height:70px;height:70px;padding:14px;grid-template-columns:42px minmax(0,1fr) 24px}
 #viewConfig .personal-ig .t1{font-size:16px}
 </style>
+
+<style id="pvAnimSound20261221">
+/* Animaciones/sonidos configurables + Método de contacto desplegable */
+body.pv-no-anim *,body.pv-no-anim *::before,body.pv-no-anim *::after{
+ animation:none !important;transition:none !important}
+#viewConfig .pv-contact-toggle{width:100%;box-sizing:border-box;justify-content:center;
+ margin-top:14px;min-height:52px}
+#viewConfig .pv-contact-toggle svg{flex:none;transition:transform .28s ease}
+#viewConfig .pv-contact-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+#viewConfig .pv-contact-panel{overflow:hidden;max-height:0;opacity:0;visibility:hidden;
+ transform:translateY(-4px);
+ transition:max-height .32s ease,opacity .24s ease,transform .32s ease,visibility 0s linear .32s}
+#viewConfig .pv-contact-panel.open{opacity:1;visibility:visible;transform:none;
+ transition:max-height .32s ease,opacity .24s ease,transform .32s ease}
+#viewConfig .pv-contact-panel-inner{padding-top:14px}
+@media (prefers-reduced-motion:reduce){
+ #viewConfig .pv-contact-panel,#viewConfig .pv-contact-toggle svg{transition:none !important}}
+</style>
+<script>
+(function(){
+  "use strict";
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  function animOn(){
+    try{ return localStorage.getItem("menu-animations")!=="0" && !reduced.matches; }
+    catch(e){ return !reduced.matches; }
+  }
+  function soundOn(){
+    try{ return localStorage.getItem("menu-sounds")!=="0"; }catch(e){ return true; }
+  }
+  function applyAnimPref(){
+    document.body.classList.toggle("pv-no-anim",!animOn());
+  }
+  applyAnimPref();
+  if(reduced.addEventListener) reduced.addEventListener("change",applyAnimPref);
+
+  /* Animaciones apagadas: también las de WAAPI (invasión circular)
+     se vuelven instantáneas, sin tocar cada ventana. */
+  if(window.Element && Element.prototype.animate){
+    var origAnimate=Element.prototype.animate;
+    Element.prototype.animate=function(frames,options){
+      if(!animOn() && options && typeof options==="object"){
+        options=Object.assign({},options,{duration:1,delay:0});
+      }
+      return origAnimate.call(this,frames,options);
+    };
+  }
+
+  /* ===== Sonidito suave generado, sin archivos ===== */
+  var audioCtx=null,lastPop=0;
+  function pop(){
+    if(!soundOn()) return;
+    var now=performance.now();
+    if(now-lastPop<90) return;
+    lastPop=now;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      if(!audioCtx) audioCtx=new AC();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t=audioCtx.currentTime;
+      var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type="sine";
+      osc.frequency.setValueAtTime(540,t);
+      osc.frequency.exponentialRampToValueAtTime(780,t+0.055);
+      gain.gain.setValueAtTime(0.0001,t);
+      gain.gain.exponentialRampToValueAtTime(0.045,t+0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t+0.1);
+    }catch(e){}
+  }
+  document.addEventListener("click",function(e){
+    if(!e.target.closest) return;
+    if(e.target.closest("[data-bottom-go],.pv-config-top,#horTabs button,"+
+      "#settingsTabs button,#jumpBar button,.clases-jump button")) pop();
+  },true);
+
+  /* ===== Cascada estilo reel: título primero, tarjetas en su lugar ===== */
+  function cascade(container){
+    if(!container||!animOn()) return;
+    var kids=Array.prototype.slice.call(container.children)
+      .filter(function(n){ return n.nodeType===1 && !n.hidden &&
+        getComputedStyle(n).display!=="none"; })
+      .slice(0,14);
+    kids.forEach(function(n,i){
+      n.animate([
+        {opacity:0,transform:"translateY(8px)"},
+        {opacity:1,transform:"translateY(0)"}
+      ],{duration:260,delay:Math.min(i*28,196),
+         easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
+    });
+  }
+  var viewIds={menu:"viewMenu",horario:"viewHorario",calendario:"viewCalendario"};
+  function visibleView(){
+    for(var k in viewIds){
+      var v=document.getElementById(viewIds[k]);
+      if(v&&!v.hidden) return k;
+    }
+    return null;
+  }
+  var prevShow=window.showView,switchToken=0;
+  if(typeof prevShow==="function"){
+    window.showView=function(name){
+      if(name==="configuracion"||!viewIds[name]||!animOn()){
+        return prevShow(name);
+      }
+      var cur=visibleView();
+      if(!cur||cur===name) return prevShow(name);
+      var out=document.getElementById(viewIds[cur]);
+      var token=++switchToken;
+      var exit=out.animate([
+        {opacity:1,filter:"blur(0px)"},
+        {opacity:0,filter:"blur(2px)"}
+      ],{duration:110,easing:"ease-out",fill:"forwards"});
+      var go=function(){
+        if(token!==switchToken) return;
+        exit.cancel();
+        prevShow(name);
+        cascade(document.getElementById(viewIds[name]));
+      };
+      exit.onfinish=go;
+      /* red de seguridad si onfinish no llega */
+      setTimeout(go,160);
+    };
+  }
+  /* Subapartados: Horario/Tareas/Clases y pestañas de Configuración */
+  document.addEventListener("click",function(e){
+    if(!e.target.closest||!animOn()) return;
+    var hb=e.target.closest("#horTabs button");
+    if(hb){
+      requestAnimationFrame(function(){
+        cascade(document.getElementById("htab-"+hb.dataset.htab));
+      });
+      return;
+    }
+    var sb=e.target.closest("#settingsTabs button");
+    if(sb){
+      requestAnimationFrame(function(){
+        cascade(document.getElementById("tab-"+sb.dataset.tab));
+      });
+    }
+  });
+
+  /* ===== Configuración: interruptores arriba del código QR ===== */
+  function makeToggle(label,desc,key,initialOn,onChange){
+    var row=document.createElement("div"); row.className="toggle-row";
+    var txt=document.createElement("div");
+    var l=document.createElement("div"); l.className="lbl"; l.textContent=label;
+    var d=document.createElement("div"); d.className="desc"; d.textContent=desc;
+    txt.append(l,d);
+    var sw=document.createElement("button");
+    sw.type="button"; sw.className="switch"+(initialOn?" on":"");
+    sw.setAttribute("aria-label",label);
+    sw.setAttribute("aria-pressed",initialOn?"true":"false");
+    sw.onclick=function(){
+      var on=sw.classList.toggle("on");
+      sw.setAttribute("aria-pressed",on?"true":"false");
+      try{ localStorage.setItem(key,on?"1":"0"); }catch(e){}
+      if(onChange) onChange(on);
+      if(key==="menu-sounds"&&on) pop();
+    };
+    row.append(txt,sw);
+    return row;
+  }
+  var ajustes=document.getElementById("tab-ajustes");
+  if(ajustes){
+    var groups=Array.prototype.slice.call(
+      ajustes.querySelectorAll(":scope > .set-group"));
+    function groupByLabel(txt){
+      return groups.find(function(g){
+        var l=g.querySelector(":scope > .sec-label");
+        return l&&l.textContent.trim()===txt;
+      });
+    }
+    var qrGroup=groupByLabel("Compartir por QR");
+    var animGroup=document.createElement("div"); animGroup.className="set-group";
+    var gl=document.createElement("p"); gl.className="sec-label";
+    gl.textContent="Animaciones y sonidos";
+    animGroup.appendChild(gl);
+    var animStored=true,soundStored=true;
+    try{
+      animStored=localStorage.getItem("menu-animations")!=="0";
+      soundStored=localStorage.getItem("menu-sounds")!=="0";
+    }catch(e){}
+    animGroup.appendChild(makeToggle("Animaciones",
+      "Movimiento al cambiar de apartado y abrir ventanas.",
+      "menu-animations",animStored,function(){ applyAnimPref(); }));
+    animGroup.appendChild(makeToggle("Sonidos",
+      "Sonidito suave al cambiar de apartado y tocar botones.",
+      "menu-sounds",soundStored,null));
+    if(qrGroup) ajustes.insertBefore(animGroup,qrGroup);
+    else ajustes.appendChild(animGroup);
+
+    /* ===== Método de contacto: botón desplegable dentro de Mi horario ===== */
+    var horGroup=groupByLabel("Mi horario");
+    var contactGroup=groupByLabel("Método de contacto");
+    if(horGroup&&contactGroup){
+      var panel=document.createElement("div");
+      panel.className="pv-contact-panel"; panel.id="pvContactPanel";
+      panel.setAttribute("aria-hidden","true"); panel.inert=true;
+      var inner=document.createElement("div");
+      inner.className="pv-contact-panel-inner";
+      Array.prototype.slice.call(contactGroup.children).forEach(function(n){
+        if(n.classList&&n.classList.contains("sec-label")) return;
+        inner.appendChild(n);
+      });
+      panel.appendChild(inner);
+      var btn=document.createElement("button");
+      btn.type="button"; btn.className="btn-surface pv-contact-toggle";
+      btn.setAttribute("aria-expanded","false");
+      btn.setAttribute("aria-controls","pvContactPanel");
+      btn.innerHTML="<span>Método de contacto</span>"+
+        '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" '+
+        'fill="none" stroke="currentColor" stroke-width="1.8" '+
+        'stroke-linecap="round" stroke-linejoin="round">'+
+        '<path d="m6 9 6 6 6-6"/></svg>';
+      var open=false;
+      btn.onclick=function(){
+        open=!open;
+        btn.setAttribute("aria-expanded",String(open));
+        panel.classList.toggle("open",open);
+        panel.setAttribute("aria-hidden",String(!open));
+        panel.inert=!open;
+        panel.style.maxHeight=open?panel.scrollHeight+"px":"0";
+      };
+      horGroup.append(btn,panel);
+      contactGroup.remove();
+    }
+  }
+})();
+</script>
 </body>
 
 </html>
