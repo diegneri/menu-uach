@@ -3476,7 +3476,7 @@ body .pv-shake{animation:pvShake .32s ease;border-color:#C62828 !important}
 <style id="previewBarDragStyle">
 /* Sin efecto cristal en ningún lado: barra, bolita y círculo con el aspecto normal
    de la app (sólido, colores del tema). Solo vista previa. */
-body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #previewBadge{bottom:calc(70px + env(safe-area-inset-bottom)) !important}
 /* Configuración arriba, en círculo donde antes iban los círculos de arriba */
 .pv-config-top{flex:none;width:44px;height:44px;border-radius:999px;border:1px solid var(--border);
@@ -3491,22 +3491,22 @@ body main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 8%,transparent),0 1px 2px rgba(0,0,0,.06)}
 .pv-config-top.active svg{transform:rotate(35deg)}
 /* Barra más pequeña, ahora con 3 iconos, deslizable */
-.bottom-nav{width:min(272px,calc(100vw - 72px));padding:4px;bottom:calc(10px + env(safe-area-inset-bottom));
+.bottom-nav{width:min(292px,calc(100vw - 64px));padding:5px;bottom:calc(16px + env(safe-area-inset-bottom));
  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* la bolita: teñido del acento muy tenue, sólido, solo ahí */
-.bottom-nav .nav-pill{top:4px;left:4px;height:calc(100% - 8px);width:calc((100% - 8px)/3);
+.bottom-nav .nav-pill{top:5px;left:5px;height:calc(100% - 10px);width:calc((100% - 10px)/3);
  background:color-mix(in srgb,var(--accent) 5%,var(--surface));
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 8%,transparent);
  transition:transform .3s cubic-bezier(.22,1.18,.36,1),opacity .22s ease}
 .bottom-nav.dragging .nav-pill{transition:none;
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 14%,transparent),0 2px 8px rgba(0,0,0,.10)}
-.bottom-nav button{min-height:44px;padding:4px 2px 3px}
+.bottom-nav button{min-height:50px;padding:4px 2px 3px}
 /* iconos normales, delgados y sin teñido por dentro */
-.bottom-nav button svg{width:23px;height:23px;fill:none}
+.bottom-nav button svg{width:24px;height:24px;fill:none}
 .bottom-nav button svg *{stroke-width:1.25}
 .bottom-nav button.active svg{fill:none}
 .bottom-nav button.active svg *{stroke-width:1.45}
-.bottom-nav button span{font-size:9.5px;font-weight:300}
+.bottom-nav button span{font-size:10px;font-weight:300}
 @media (prefers-reduced-motion:reduce){
  .bottom-nav .nav-pill,.pv-config-top,.pv-config-top svg{transition:none !important}
 }
@@ -3652,7 +3652,7 @@ body .start-ic{width:auto;height:auto;border:none;border-radius:999px;padding:7p
 .bottom-nav .nav-pill{transition:transform .28s cubic-bezier(.22,1.12,.36,1),opacity .22s ease}
 .bottom-nav.dragging .nav-pill{transition:none}
 /* Botón discreto para subir, solo en Calendario */
-#pvTopBtn{position:fixed;right:14px;bottom:calc(118px + env(safe-area-inset-bottom));z-index:89;width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--dim);box-shadow:0 4px 14px rgba(0,0,0,.12),0 1px 4px rgba(0,0,0,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s cubic-bezier(.22,1,.36,1),color .2s ease}
+#pvTopBtn{position:fixed;right:14px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:89;width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--dim);box-shadow:0 4px 14px rgba(0,0,0,.12),0 1px 4px rgba(0,0,0,.08);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s cubic-bezier(.22,1,.36,1),color .2s ease}
 #pvTopBtn.show{opacity:1;pointer-events:auto;transform:none}
 #pvTopBtn:active{transform:scale(.93);color:var(--accent)}
 body.pv-sheet-open #pvTopBtn{opacity:0 !important;pointer-events:none !important}
@@ -3714,14 +3714,14 @@ body.pv-sheet-open #pvTopBtn{opacity:0 !important;pointer-events:none !important
    cambia el alto de la barra. Los 3 botones miden igual y la bolita queda
    centrada sobre el botón elegido. */
 .bottom-nav{align-items:stretch}
-.bottom-nav button{flex:1 1 0;height:46px;min-height:46px;padding:0;justify-content:center}
+.bottom-nav button{flex:1 1 0;height:50px;min-height:50px;padding:0;justify-content:center}
 .bottom-nav button svg{display:block;flex:none}
 .bottom-nav button.active svg{transform:scale(1.06);animation:pvArcCenter .28s cubic-bezier(.22,1,.36,1)}
 @keyframes pvArcCenter{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1.06)}}
 .bottom-nav button span{position:absolute;left:0;right:0;bottom:0;height:11px;max-height:11px;
  line-height:11px;text-align:center;pointer-events:none;transform:none;transition:opacity .22s ease}
 .bottom-nav button.show-label span{max-height:11px}
-.bottom-nav .nav-pill{top:4px;bottom:4px;height:auto}
+.bottom-nav .nav-pill{top:5px;bottom:5px;height:auto}
 @media (prefers-reduced-motion:reduce){
  .bottom-nav button.active svg{animation:none}
  .bottom-nav button span{transition:none !important}
