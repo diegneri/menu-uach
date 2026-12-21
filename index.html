@@ -6417,10 +6417,15 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
 #pvHomeSuggest .pv-home-steps-inner{overflow:hidden;min-height:0}
 #pvHomeSuggest .pv-home-guide .steps{font-size:15.5px;line-height:1.6;color:var(--text)}
 #pvHomeSuggest.expanded{justify-content:flex-start}
-#pvHomeSuggestClose{position:absolute;top:14px;right:14px;width:44px;height:44px;
-  flex:0 0 44px;padding:0;border-radius:999px;border:1px solid var(--border);
+#pvHomeSuggestClose{position:sticky;top:10px;z-index:6;width:44px;height:44px;
+  margin:-28px -14px -44px auto;padding:0;border-radius:999px;border:1px solid var(--border);
   background:var(--bg);color:var(--text);display:flex;
-  align-items:center;justify-content:center;cursor:pointer}
+  align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.14)}
+#pvHomeSuggest .pv-home-auto-msg{display:none;margin:12px 0 0;padding:12px 14px;
+  border-radius:14px;background:var(--accent-soft);color:var(--text);
+  font-size:14.5px;line-height:1.45;text-align:left}
+#pvHomeSuggest .pv-home-auto-msg.show{display:block}
 @media (max-width:380px){
   #pvHomeSuggest{padding:40px 22px 24px}
   #pvHomeSuggest p{font-size:16px}
@@ -6587,11 +6592,61 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
           })();
         });
       });
+      /* La guía se clona con cloneNode(true), que NO copia los onclick:
+         hay que enlazar aquí los chips de navegador de la copia. */
+      var androidPanel=panels.android;
+      if(androidPanel&&typeof ANDROID_BROWSERS!=='undefined'){
+        var chipsBox=androidPanel.querySelector('.browser-chips');
+        var browserBody=chipsBox?chipsBox.nextElementSibling:null;
+        if(chipsBox&&browserBody){
+          var showBrowser=function(b){
+            chipsBox.querySelectorAll('button[data-browser]').forEach(function(c){
+              c.classList.toggle('active',c.dataset.browser===b.id);
+              c.setAttribute('aria-pressed',c.dataset.browser===b.id?'true':'false');
+            });
+            browserBody.innerHTML='';
+            browserBody.appendChild(guideSteps(b.steps));
+            if(b.note){
+              var note=document.createElement('div');
+              note.className='guide-note'; note.innerHTML=b.note;
+              browserBody.appendChild(note);
+            }
+          };
+          chipsBox.querySelectorAll('button[data-browser]').forEach(function(c){
+            c.type='button';
+            c.addEventListener('click',function(){
+              var b=ANDROID_BROWSERS.find(function(x){ return x.id===c.dataset.browser; });
+              if(b) showBrowser(b);
+            });
+          });
+        }
+      }
       var auto=inner.querySelector('.wide-btn');
-      if(auto) auto.addEventListener('click',function(){
-        var real=document.getElementById('autoInstallBtn');
-        if(real) real.click();
-      });
+      if(auto){
+        auto.type='button';
+        var autoMsg=document.createElement('p');
+        autoMsg.className='pv-home-auto-msg';
+        autoMsg.setAttribute('role','status');
+        auto.insertAdjacentElement('afterend',autoMsg);
+        auto.addEventListener('click',async function(){
+          autoMsg.classList.remove('show');
+          try{
+            if(typeof deferredPrompt!=='undefined'&&deferredPrompt){
+              deferredPrompt.prompt();
+              var choice=await deferredPrompt.userChoice;
+              deferredPrompt=null;
+              autoMsg.textContent=(choice&&choice.outcome==='accepted')
+                ? 'Listo, se está agregando a tu pantalla de inicio.'
+                : 'No se agregó. Puedes intentarlo de nuevo o seguir los pasos de abajo.';
+            }else{
+              autoMsg.textContent='No se pudo agregar automáticamente en este navegador. Sigue los pasos de abajo.';
+            }
+          }catch(e){
+            autoMsg.textContent='No se pudo agregar automáticamente. Sigue los pasos de abajo.';
+          }
+          autoMsg.classList.add('show');
+        });
+      }
     })();
     requestAnimationFrame(function(){ backdrop.classList.add('show'); });
   }
