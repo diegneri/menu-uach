@@ -2458,8 +2458,17 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   let locked=false, savedY=0;
   function anyOpen(){ return !!document.querySelector('.sheet.open, .start-backdrop, #pvHomeSuggestBackdrop, .pv-version-backdrop, .pv-confirm-backdrop, .confirm-backdrop:not([hidden])'); }
   function syncLock(){
-    if(document.body.dataset.pvHomeLock) return; /* la sugerencia bloquea por su cuenta */
+    if(document.body.dataset.pvHomeLock && document.getElementById('pvHomeSuggestBackdrop')) return;
+    if(document.body.dataset.pvHomeLock) delete document.body.dataset.pvHomeLock;
     const open=anyOpen();
+    if(!open && !locked && (document.body.style.position==='fixed'||document.body.style.overflow==='hidden'||document.documentElement.style.overflow==='hidden')){
+      /* seguro anti-pegado: sin ventana abierta, scroll siempre libre */
+      document.body.style.position=''; document.body.style.top='';
+      document.body.style.left=''; document.body.style.right='';
+      document.body.style.width=''; document.body.style.overflow='';
+      document.documentElement.style.overflow='';
+      return;
+    }
     if(open && !locked){
       locked=true; savedY=window.scrollY;
       document.body.style.position='fixed';
@@ -2482,6 +2491,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   const mo=new MutationObserver(syncLock);
   document.querySelectorAll('.sheet').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));
   mo.observe(document.body,{childList:true});
+  setInterval(syncLock,400); /* seguro: nunca bloqueo pegado sin ventana */
 
   let snapshot=null;
   const fs=$('formSheet');
@@ -6476,22 +6486,18 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
     function close(done){
       if(closed) return; closed=true;
       backdrop.classList.remove('show');
-      setTimeout(function(){
-        backdrop.remove();
-        delete document.body.dataset.pvHomeLock;
-        document.documentElement.style.overflow=prevHtmlOverflow;
-        document.body.style.position=prevBody.position;
-        document.body.style.top=prevBody.top;
-        document.body.style.left=prevBody.left;
-        document.body.style.right=prevBody.right;
-        document.body.style.width=prevBody.width;
-        document.body.style.overflow=prevBody.overflow;
-        var de=document.documentElement, prevSB=de.style.scrollBehavior;
-        de.style.scrollBehavior='auto';
-        window.scrollTo({top:savedY,left:0,behavior:'instant'});
-        de.style.scrollBehavior=prevSB;
-        if(done) done();
-      },340);
+      /* desbloquear YA, al estado libre siempre (nunca restaurar un
+         body fijo capturado: eso dejaba la página pegada) */
+      delete document.body.dataset.pvHomeLock;
+      document.documentElement.style.overflow='';
+      document.body.style.position=''; document.body.style.top='';
+      document.body.style.left=''; document.body.style.right='';
+      document.body.style.width=''; document.body.style.overflow='';
+      var de=document.documentElement, prevSB=de.style.scrollBehavior;
+      de.style.scrollBehavior='auto';
+      window.scrollTo({top:savedY,left:0,behavior:'instant'});
+      de.style.scrollBehavior=prevSB;
+      setTimeout(function(){ backdrop.remove(); if(done) done(); },340);
     }
     backdrop.querySelector('#pvHomeSuggestClose').addEventListener('click',function(){ close(); });
     backdrop.addEventListener('click',function(e){
