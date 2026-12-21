@@ -5521,5 +5521,337 @@ body.pv-sheet-lock{overflow:hidden}
   }
 })();
 </script>
+<style id="previewCleanWindow20261221Style">
+/* ===== Ventanas sin corte: nada de recorte circular sobre la página.
+   La hoja es opaca de principio a fin y entra bajando suave; solo el
+   fondo se desvanece. Así no se enciman dos pantallas ni se ve el arco
+   fantasma que Diego grabó al abrir Editar clase. ===== */
+body .sheet{opacity:1 !important;clip-path:none !important;will-change:transform}
+body #overlay{will-change:opacity}
+body .sheet.pv-clean-animating{pointer-events:none}
+
+/* ===== Compartir anterior: la franja de la captura, no botón largo ===== */
+body #viewMenu footer .share-strip{
+  display:flex !important;align-items:center;justify-content:space-between;
+  gap:14px;margin-top:18px;padding:18px;border-radius:24px;
+  background:var(--accent-soft);box-sizing:border-box}
+body #viewMenu footer .share-strip p{
+  margin:0;font-size:17px;font-weight:500;line-height:1.45;color:var(--text)}
+body #viewMenu footer .share-strip #sharePageBtn{
+  flex:none;min-height:52px;padding:0 22px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--surface);color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 42%,var(--border));
+  box-shadow:var(--shadow);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+body #viewMenu footer .pv-foot-row{flex-direction:column;gap:10px}
+body #viewMenu footer .pv-foot-row #addHomeBtn{
+  flex:none;width:100%;min-height:56px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--accent-soft);color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border));
+  font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+
+/* ===== Flechas: lo blanco se estira solo a los lados, limpio.
+   Altura fija dentro de la pastilla, sin sombra que se deforme y sin
+   crecer hacia abajo; duración corta e interrumpible. ===== */
+body .pv-daynav #calBtn::before{
+  inset:2px 0 !important;border:none !important;box-shadow:none !important;
+  border-radius:999px;transform:none;
+  transition:transform .24s cubic-bezier(.22,1,.36,1) !important}
+body .pv-daynav #calBtn.pv-cover-left::before{
+  transform-origin:right center;transform:scaleX(var(--pv-cover,2)) !important}
+body .pv-daynav #calBtn.pv-cover-right::before{
+  transform-origin:left center;transform:scaleX(var(--pv-cover,2)) !important}
+body .pv-daynav #pvDayPrev:active,body .pv-daynav #pvDayNext:active{transform:none}
+body .pv-daynav #pvDayPrev:active svg,body .pv-daynav #pvDayNext:active svg{transform:scale(.92)}
+body .pv-daynav #pvDayPrev svg,body .pv-daynav #pvDayNext svg{
+  transition:transform .16s ease}
+
+/* ===== Día sin menú: todo el texto uniforme, como el párrafo de abajo ===== */
+body #viewMenu #menu .empty{text-align:left;max-width:420px;padding:36px 6px 8px}
+body #viewMenu #menu .empty p,
+body #viewMenu #menu .empty p.empty-note{
+  margin:0 0 12px !important;font-size:13.5px !important;font-weight:400 !important;
+  line-height:1.55 !important;color:var(--dim) !important;text-align:left !important}
+body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
+@media (prefers-reduced-motion:reduce){
+  body .pv-daynav #calBtn::before{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var overlay=document.getElementById('overlay');
+  var cfgTop=document.getElementById('pvConfigTop');
+  var prevShow=window.showView;
+  var state=null, tokenSeq=0, queued=[];
+
+  /* Redibujos durante el cierre se aplican ya sin ventana: nada cambia
+     detrás del fondo mientras la hoja sale. */
+  ['render','renderHorario','renderCal'].forEach(function(name){
+    if(typeof window[name]!=='function') return;
+    var orig=window[name];
+    window[name]=function(){
+      if(state&&state.phase==='closing'){
+        var args=arguments,self=this;
+        queued.push(function(){ orig.apply(self,args); });
+        return;
+      }
+      return orig.apply(this,arguments);
+    };
+  });
+  if(typeof window.setDay==='function'){
+    var origSetDay=window.setDay;
+    window.setDay=function(ds){
+      var cal=document.getElementById('calSheet');
+      if(cal&&cal.classList.contains('open')){
+        queued.push(function(){ origSetDay(ds); });
+        return;
+      }
+      return origSetDay(ds);
+    };
+  }
+  function flushQueued(){
+    var q=queued; queued=[];
+    q.forEach(function(fn){ try{fn();}catch(e){} });
+  }
+  function setConfigState(open){
+    document.body.classList.toggle('pv-config-open',open);
+    if(cfgTop){
+      cfgTop.classList.toggle('active',open);
+      cfgTop.setAttribute('aria-expanded',open?'true':'false');
+      if(open) cfgTop.setAttribute('aria-current','page');
+      else cfgTop.removeAttribute('aria-current');
+    }
+  }
+  function clean(sheet){
+    sheet.classList.remove('pv-invading','pv-closing','pv-clean-animating');
+    sheet.style.clipPath=''; sheet.style.transform=''; sheet.style.opacity='';
+  }
+  function hideAllInstant(){
+    document.querySelectorAll('.sheet.open').forEach(function(sheet){
+      sheet.classList.remove('open'); clean(sheet);
+      if(sheet.id==='settingsSheet'){
+        setConfigState(false);
+        if(location.hash==='#configuracion')
+          history.replaceState(null,'',location.pathname+location.search);
+      }
+    });
+    if(overlay){
+      overlay.classList.remove('open','pv-invading'); overlay.style.opacity='';
+    }
+    var cb=document.getElementById('codeBackdrop');
+    if(cb) cb.classList.remove('open');
+    if(typeof window.resetCode==='function'){ try{window.resetCode();}catch(e){} }
+    document.body.classList.remove('pv-sheet-lock');
+  }
+  function cancelState(){
+    if(!state) return;
+    try{state.anim&&state.anim.cancel();}catch(e){}
+    try{state.oAnim&&state.oAnim.cancel();}catch(e){}
+    state=null;
+  }
+
+  /* Punto medio pedido por Diego: se ve la animación, fluida y rápida,
+     sin la espera larga de antes ni el parpadeo de la versión rápida.
+     Hoja opaca siempre (opacity 1): no hay fantasma de la página detrás
+     dentro de la ventana, y sin clip-path no hay arco que corte. */
+  var OPEN_MS=500, CLOSE_MS=400;
+  var OPEN_EASE='cubic-bezier(.22,1,.36,1)';
+  var CLOSE_EASE='cubic-bezier(.55,0,.85,.36)';
+
+  window.openSheet=function(id){
+    var sheet=document.getElementById(id);
+    if(!sheet) return;
+    if(state&&state.id===id&&state.phase==='opening') return;
+    if(sheet.classList.contains('open')&&!state) return;
+    cancelState(); hideAllInstant();
+    if(id==='settingsSheet'){
+      var view=document.getElementById('viewConfig');
+      if(view) view.hidden=false;
+      sheet.scrollTop=0;
+    }
+    sheet.style.clipPath=''; sheet.style.opacity='1';
+    if(overlay) overlay.style.opacity=reduced?'':'0';
+    sheet.classList.add('open');
+    if(overlay) overlay.classList.add('open');
+    document.body.classList.add('pv-sheet-lock');
+    if(id==='settingsSheet') setConfigState(true);
+    if(reduced||!sheet.animate){ sheet.style.opacity=''; return; }
+    sheet.classList.add('pv-clean-animating');
+    var anim=sheet.animate([
+      {transform:'translateY(-16px) scale(.992)'},
+      {transform:'translateY(0) scale(1)'}
+    ],{duration:OPEN_MS,easing:OPEN_EASE,fill:'both'});
+    var oAnim=overlay?overlay.animate([{opacity:0},{opacity:1}],
+      {duration:OPEN_MS,easing:'ease-out',fill:'both'}):null;
+    var token=++tokenSeq;
+    state={id:id,phase:'opening',anim:anim,oAnim:oAnim,token:token};
+    function done(){
+      if(!state||state.token!==token) return;
+      state=null;
+      anim.cancel(); if(oAnim) oAnim.cancel();
+      clean(sheet);
+      if(overlay) overlay.style.opacity='';
+    }
+    anim.onfinish=done;
+    anim.oncancel=function(){
+      if(state&&state.token===token) done();
+    };
+  };
+
+  window.closeSheets=function(){
+    var sheet=document.querySelector('.sheet.open');
+    if(!sheet){ cancelState(); hideAllInstant(); flushQueued(); return; }
+    if(state&&state.phase==='closing') return;
+    var id=sheet.id;
+    if(reduced||!sheet.animate){
+      cancelState(); hideAllInstant(); flushQueued(); return;
+    }
+    /* Si se cierra a mitad de apertura, se parte de donde va: sin salto. */
+    var from='translateY(0) scale(1)';
+    if(state&&state.anim){
+      try{
+        var cur=getComputedStyle(sheet).transform;
+        if(cur&&cur!=='none') from=cur;
+      }catch(e){}
+      cancelState();
+    }
+    sheet.style.clipPath=''; sheet.style.opacity='1';
+    sheet.classList.add('pv-clean-animating');
+    var anim=sheet.animate([
+      {transform:from},
+      {transform:'translateY(-14px) scale(.994)'}
+    ],{duration:CLOSE_MS,easing:CLOSE_EASE,fill:'both'});
+    var oAnim=overlay?overlay.animate([{opacity:1},{opacity:0}],
+      {duration:CLOSE_MS,easing:'ease-in',fill:'both'}):null;
+    var token=++tokenSeq;
+    state={id:id,phase:'closing',anim:anim,oAnim:oAnim,token:token};
+    function done(){
+      if(!state||state.token!==token) return;
+      state=null;
+      hideAllInstant();
+      anim.cancel(); if(oAnim) oAnim.cancel();
+      flushQueued();
+    }
+    anim.onfinish=done;
+    anim.oncancel=function(){
+      if(state&&state.token===token) done();
+    };
+  };
+
+  window.showView=function(name){
+    if(name==='configuracion'){ window.openSheet('settingsSheet'); return; }
+    cancelState(); hideAllInstant(); flushQueued();
+    if(typeof prevShow==='function') return prevShow(name);
+  };
+  window.pvOpenConfig=function(){ window.openSheet('settingsSheet'); };
+  window.pvCloseConfig=function(){
+    var s=document.getElementById('settingsSheet');
+    if(s&&s.classList.contains('open')) window.closeSheets();
+  };
+  if(cfgTop) cfgTop.onclick=function(){
+    var s=document.getElementById('settingsSheet');
+    if(s&&s.classList.contains('open')) window.closeSheets();
+    else window.openSheet('settingsSheet');
+  };
+  if(overlay) overlay.onclick=function(){ window.closeSheets(); };
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.onclick=function(){ window.closeSheets(); };
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape') window.closeSheets();
+  });
+
+  /* ===== Flechas: estirón horizontal corto e interrumpible ===== */
+  var cal=document.getElementById('calBtn');
+  var prev=document.getElementById('pvDayPrev');
+  var next=document.getElementById('pvDayNext');
+  if(cal&&prev&&next){
+    var timer=0, currentDir=0;
+    function cover(dir,arrow){
+      var cr=cal.getBoundingClientRect(), ar=arrow.getBoundingClientRect();
+      if(!cr.width) return;
+      var ext=dir<0 ? (cr.left-ar.left) : (ar.right-cr.right);
+      cal.style.setProperty('--pv-cover',
+        ((cr.width+Math.max(0,ext))/cr.width).toFixed(3));
+      if(currentDir!==dir){
+        currentDir=dir;
+        cal.classList.remove('pv-cover-left','pv-cover-right');
+        cal.classList.add(dir<0?'pv-cover-left':'pv-cover-right');
+      }
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        currentDir=0;
+        cal.classList.remove('pv-cover-left','pv-cover-right');
+      },300);
+    }
+    [[prev,-1],[next,1]].forEach(function(pair){
+      pair[0].addEventListener('pointerdown',function(){ cover(pair[1],pair[0]); });
+      pair[0].addEventListener('click',function(e){
+        if(e.detail===0) cover(pair[1],pair[0]);
+      });
+    });
+  }
+
+  /* ===== Pie del Menú: franja Compartir anterior + Agregar debajo ===== */
+  var footer=document.querySelector('#viewMenu footer');
+  if(footer){
+    var strip=footer.querySelector('.share-strip');
+    var sharePage=document.getElementById('sharePageBtn');
+    var addHome=document.getElementById('addHomeBtn');
+    var row=footer.querySelector('.pv-foot-row');
+    var updated=document.getElementById('updated');
+    var src=null;
+    footer.querySelectorAll('p').forEach(function(p){
+      if(p.textContent.indexOf('Fuente:')===0) src=p;
+    });
+    if(strip&&sharePage){
+      var p=strip.querySelector('p');
+      if(!p){
+        p=document.createElement('p');
+        strip.insertBefore(p,strip.firstChild);
+      }
+      p.textContent='Comparte la página para que más personas la conozcan.';
+      var icon=sharePage.querySelector('svg');
+      sharePage.textContent='';
+      if(icon) sharePage.appendChild(icon);
+      var label=document.createTextNode('Compartir');
+      sharePage.appendChild(label);
+      sharePage.setAttribute('aria-label','Compartir la página');
+      sharePage.onclick=async function(){
+        var data={title:'Menú UACh',
+          text:'Menú del día, mi horario y calendario escolar de Chapingo',
+          url:'https://diegneri.github.io/menu-uach/'};
+        try{
+          if(navigator.share) await navigator.share(data);
+          else{
+            await navigator.clipboard.writeText(data.url);
+            label.textContent='Enlace copiado';
+            setTimeout(function(){ label.textContent='Compartir'; },2000);
+          }
+        }catch(e){}
+      };
+      strip.appendChild(sharePage);
+    }
+    if(!row){
+      row=document.createElement('div');
+      row.className='pv-foot-row';
+    }
+    if(addHome){
+      addHome.textContent='＋ Agregar a pantalla de inicio';
+      row.appendChild(addHome);
+    }
+    /* Orden: franja Compartir, Agregar a pantalla de inicio,
+       última revisión y fuente al final. */
+    if(strip) footer.appendChild(strip);
+    footer.appendChild(row);
+    var note=document.getElementById('shareNote');
+    if(note) footer.appendChild(note);
+    if(updated) footer.appendChild(updated);
+    if(src) footer.appendChild(src);
+  }
+})();
+</script>
 </body>
 </html>
