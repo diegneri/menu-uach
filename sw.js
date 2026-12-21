@@ -1,8 +1,12 @@
-/* Menú UACh: la página abre AL INSTANTE con la copia guardada y se
-   actualiza en segundo plano; menú y avisos también salen de la copia
-y se actualizan en segundo plano. Sin conexión, lo último guardado. */
-const CACHE = 'menu-uach-v34';
-const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'menu.json', 'avisos.json', 'v1/index.html'];
+/* Menú UACh: abre al instante desde la copia guardada.
+   - Shell (página/icono/manifest): caché primero; una versión nueva
+     llega con el service worker nuevo (caché nueva), sin descargar
+     745 KB en cada apertura en celulares lentos.
+   - Menú y avisos: copia al instante y actualización en segundo
+     plano para la próxima apertura.
+   - La v1 NO se precarga (pesa 554 KB): se guarda solo si se visita. */
+const CACHE = 'menu-uach-v35';
+const SHELL = ['./', 'index.html', 'manifest.json', 'icon.png', 'menu.json', 'avisos.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -24,22 +28,19 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   const isData = /(menu|avisos)\.json$/.test(url.pathname);
+  const forceFresh = url.searchParams.has('refresh') || url.searchParams.has('sugerencia');
 
   event.respondWith(
     caches.open(CACHE).then(async cache => {
       const hit = await cache.match(event.request, {ignoreSearch: true});
+      if (hit && !isData && !forceFresh) return hit;
       const network = fetch(event.request, {cache: 'no-cache'})
         .then(response => {
           if (response && response.ok) cache.put(event.request, response.clone());
           return response;
         })
         .catch(() => null);
-      /* todo, incluidos menú y avisos: copia al instante,
-         actualización en segundo plano para la próxima apertura */
-      if (url.searchParams.has('refresh') || url.searchParams.has('sugerencia')) { const fresh = await network; if (fresh) return fresh; }
-      if (hit) { event.waitUntil(network); return hit; }
-      if (isData) return (await network) || cache.match('index.html');
-      /* página y recursos: copia inmediata + actualización en segundo plano */
+      if (forceFresh) { const fresh = await network; if (fresh) return fresh; }
       if (hit) { event.waitUntil(network); return hit; }
       const fresh = await network;
       return fresh || cache.match('index.html');
