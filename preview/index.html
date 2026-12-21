@@ -5856,5 +5856,134 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
   }
 })();
 </script>
+
+<style id="previewDiegoArrowsConfigV1Style">
+/* Flechas/calendario: el blanco siempre es del calendario. Al tocar
+   una flecha se expande solo a los lados (altura fija) hasta cubrir
+   tambien esa flecha, sin dejar de estar en el calendario, y regresa
+   suave al soltar. */
+body #viewMenu .pv-daynav{position:relative}
+body #viewMenu .pv-daynav #pvDayPrev,
+body #viewMenu .pv-daynav #pvDayNext{
+  background:transparent !important;box-shadow:none !important;border:none !important;
+  position:relative;z-index:3;color:var(--dim);
+  transition:color .16s ease}
+body #viewMenu .pv-daynav #pvDayPrev:active,
+body #viewMenu .pv-daynav #pvDayNext:active{
+  background:transparent !important;color:var(--accent);transform:none}
+body #viewMenu .pv-daynav #calBtn{
+  background:transparent !important;box-shadow:none !important;border:none !important;
+  position:relative;z-index:2;color:var(--text)}
+body #viewMenu .pv-daynav #calBtn::before{
+  content:"";position:absolute;inset:0;z-index:0;box-sizing:border-box;
+  background:var(--surface);border:1px solid transparent;border-radius:999px;
+  box-shadow:var(--shadow);transform:none;
+  transition:transform .22s cubic-bezier(.22,1,.36,1)}
+html[data-theme="dark"] body #viewMenu .pv-daynav #calBtn::before{
+  background:#333E35;border-color:#46534A}
+body #viewMenu .pv-daynav #calBtn svg{position:relative;z-index:1}
+body #viewMenu .pv-daynav #calBtn.pv-expand-left::before{
+  transform-origin:right center;
+  transform:scaleX(var(--pv-expand,2.03)) !important}
+body #viewMenu .pv-daynav #calBtn.pv-expand-right::before{
+  transform-origin:left center;
+  transform:scaleX(var(--pv-expand,2.03)) !important}
+body #viewMenu .pv-daynav.pv-press-left #pvDayPrev,
+body #viewMenu .pv-daynav.pv-press-right #pvDayNext{color:var(--accent)}
+
+/* Configuracion / Ajustes: Vista al abrir y Pantalla como la
+   version 1 (pagina real y foto de Diego), con su aire. */
+body #viewConfig #tab-ajustes .set-group.pv-v1-group{
+  box-sizing:border-box;padding:6px 16px 16px;margin:10px 0 0;border-radius:20px}
+body #viewConfig #tab-ajustes .set-group.pv-v1-group>.sec-label{
+  font-size:14px;font-weight:400;color:var(--dim);margin:14px 0 8px}
+body #viewConfig #tab-ajustes .pv-v1-start .seg{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;
+  box-sizing:border-box;background:var(--track);border:1px solid var(--border);
+  border-radius:999px;padding:4px}
+body #viewConfig #tab-ajustes .pv-v1-start .seg button{
+  min-height:46px;padding:0 4px;border:none;border-radius:999px;
+  background:transparent;color:var(--dim);box-shadow:none;
+  font-family:inherit;font-size:14.5px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;text-align:center}
+body #viewConfig #tab-ajustes .pv-v1-start .seg button.active{
+  background:var(--surface);color:var(--text);font-weight:600;
+  box-shadow:0 1px 2px rgba(0,0,0,.08)}
+html[data-theme="dark"] body #viewConfig #tab-ajustes .pv-v1-start .seg button.active{
+  background:#333E35;border:1px solid #46534A}
+body #viewConfig #tab-ajustes .pv-v1-start .desc{
+  font-size:14px;line-height:1.5;color:var(--dim);margin:12px 0 2px !important}
+body #viewConfig #tab-ajustes .pv-v1-screen .backup-btns{
+  display:flex;flex-wrap:wrap;justify-content:flex-start;gap:10px;
+  width:auto;margin:10px 0 0}
+body #viewConfig #tab-ajustes .pv-v1-screen .backup-btns>*{
+  width:auto;flex:0 1 auto;min-width:0;min-height:48px;box-sizing:border-box;
+  padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;
+  justify-content:center;gap:8px;font-size:15px;font-weight:600}
+@media (prefers-reduced-motion:reduce){
+  body #viewMenu .pv-daynav #calBtn::before{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  /* Expansion del blanco del calendario hacia la flecha tocada:
+     anclado en el calendario, solo horizontal, mientras se toca.
+     Corta e interrumpible para regresar rapido varios dias. */
+  var nav=document.querySelector('#viewMenu .pv-daynav');
+  var cal=document.getElementById('calBtn');
+  var prev=document.getElementById('pvDayPrev');
+  var next=document.getElementById('pvDayNext');
+  if(nav&&cal&&prev&&next){
+    var pressedAt=0, releaseTimer=0, activeDir=0;
+    function expand(dir,arrow){
+      clearTimeout(releaseTimer);
+      var cr=cal.getBoundingClientRect(), ar=arrow.getBoundingClientRect();
+      if(cr.width){
+        var scale=(cr.width+ar.width+4)/cr.width;
+        cal.style.setProperty('--pv-expand',scale.toFixed(3));
+      }
+      activeDir=dir; pressedAt=Date.now();
+      cal.classList.toggle('pv-expand-left',dir<0);
+      cal.classList.toggle('pv-expand-right',dir>0);
+      nav.classList.toggle('pv-press-left',dir<0);
+      nav.classList.toggle('pv-press-right',dir>0);
+    }
+    function release(dir){
+      if(activeDir!==dir) return;
+      var wait=Math.max(0,160-(Date.now()-pressedAt));
+      clearTimeout(releaseTimer);
+      releaseTimer=setTimeout(function(){
+        if(activeDir!==dir) return;
+        activeDir=0;
+        cal.classList.remove('pv-expand-left','pv-expand-right');
+        nav.classList.remove('pv-press-left','pv-press-right');
+      },wait);
+    }
+    [[prev,-1],[next,1]].forEach(function(pair){
+      var arrow=pair[0], dir=pair[1];
+      arrow.addEventListener('pointerdown',function(){ expand(dir,arrow); });
+      ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+        arrow.addEventListener(ev,function(){ release(dir); });
+      });
+      arrow.addEventListener('click',function(e){
+        if(e.detail===0){ expand(dir,arrow); release(dir); }
+      });
+    });
+  }
+
+  /* Marca Vista al abrir y Pantalla para copiar el aspecto de la
+     version 1 sin tocar los demas grupos de Ajustes. */
+  var ajustes=document.getElementById('tab-ajustes');
+  if(ajustes){
+    ajustes.querySelectorAll('.set-group').forEach(function(g){
+      var label=g.querySelector(':scope > .sec-label');
+      if(!label) return;
+      var t=label.textContent.trim();
+      if(t==='Vista al abrir') g.classList.add('pv-v1-group','pv-v1-start');
+      if(t==='Pantalla') g.classList.add('pv-v1-group','pv-v1-screen');
+    });
+  }
+})();
+</script>
 </body>
 </html>
