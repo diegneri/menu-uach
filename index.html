@@ -7086,7 +7086,9 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     catch(e){ return !reduced.matches; }
   }
   function soundOn(){
-    try{ return localStorage.getItem("menu-sounds")!=="0"; }catch(e){ return true; }
+    /* Apagado por defecto: solo suena si la persona lo activó
+       en Configuración (queda guardado como "1"). */
+    try{ return localStorage.getItem("menu-sounds")==="1"; }catch(e){ return false; }
   }
   function applyAnimPref(){
     document.body.classList.toggle("pv-no-anim",!animOn());
@@ -7106,34 +7108,84 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     };
   }
 
-  /* ===== Sonidito suave generado, sin archivos ===== */
-  var audioCtx=null,lastPop=0;
-  function pop(){
+  /* ===== Sonidos suaves generados, sin archivos =====
+     Variedad por acción, todos cortos y bajitos. Solo suenan
+     si la persona activó Sonidos en Configuración. */
+  var audioCtx=null,noiseBuf=null,lastSound={};
+  function tone(f0,f1,dur,delay,vol,type){
+    var t=audioCtx.currentTime+(delay||0);
+    var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    osc.type=type||"sine";
+    osc.frequency.setValueAtTime(Math.max(40,f0),t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(vol||0.04,t+0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur+0.02);
+  }
+  function whoosh(up){
+    var t=audioCtx.currentTime;
+    if(!noiseBuf){
+      noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*0.25,audioCtx.sampleRate);
+      var d=noiseBuf.getChannelData(0);
+      for(var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
+    }
+    var src=audioCtx.createBufferSource(); src.buffer=noiseBuf;
+    var filter=audioCtx.createBiquadFilter(); filter.type="bandpass"; filter.Q.value=1.1;
+    filter.frequency.setValueAtTime(up?420:1150,t);
+    filter.frequency.exponentialRampToValueAtTime(up?1250:430,t+0.18);
+    var gain=audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(0.022,t+0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+    src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+    src.start(t); src.stop(t+0.22);
+  }
+  function playSound(kind){
     if(!soundOn()) return;
     var now=performance.now();
-    if(now-lastPop<90) return;
-    lastPop=now;
+    if(lastSound[kind]&&now-lastSound[kind]<80) return;
+    lastSound[kind]=now;
     try{
       var AC=window.AudioContext||window.webkitAudioContext;
       if(!AC) return;
       if(!audioCtx) audioCtx=new AC();
       if(audioCtx.state==="suspended") audioCtx.resume();
-      var t=audioCtx.currentTime;
-      var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-      osc.type="sine";
-      osc.frequency.setValueAtTime(540,t);
-      osc.frequency.exponentialRampToValueAtTime(780,t+0.055);
-      gain.gain.setValueAtTime(0.0001,t);
-      gain.gain.exponentialRampToValueAtTime(0.045,t+0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(t); osc.stop(t+0.1);
+      switch(kind){
+        case "section": whoosh(true); tone(520,760,0.09,0.02,0.028); break;
+        case "open": tone(430,780,0.14,0,0.038); break;
+        case "close": tone(720,430,0.12,0,0.032); break;
+        case "next": tone(560,860,0.08,0,0.034,"triangle"); break;
+        case "prev": tone(820,540,0.08,0,0.034,"triangle"); break;
+        case "switchOn": tone(620,620,0.06,0,0.034); tone(880,880,0.08,0.055,0.034); break;
+        case "switchOff": tone(760,760,0.06,0,0.03); tone(520,520,0.08,0.055,0.03); break;
+        case "save": tone(660,660,0.07,0,0.036); tone(990,990,0.1,0.065,0.036); break;
+        case "delete": tone(540,360,0.13,0,0.034,"triangle"); tone(330,240,0.1,0.07,0.026,"triangle"); break;
+        case "check": tone(740,740,0.06,0,0.034); tone(1110,1110,0.09,0.055,0.032); break;
+        case "bell": tone(1040,980,0.16,0,0.03); tone(1560,1480,0.12,0.02,0.014); break;
+        case "click": tone(900,760,0.045,0,0.024,"triangle"); break;
+        default: tone(540,780,0.085,0,0.04); break; /* pop */
+      }
     }catch(e){}
   }
+  function pop(){ playSound("pop"); }
   document.addEventListener("click",function(e){
-    if(!e.target.closest) return;
-    if(e.target.closest("[data-bottom-go],.pv-config-top,#horTabs button,"+
-      "#settingsTabs button,#jumpBar button,.clases-jump button")) pop();
+    if(!e.target.closest||!soundOn()) return;
+    var t=e.target;
+    var sw=t.closest(".switch");
+    if(sw){ playSound(sw.classList.contains("on")?"switchOff":"switchOn"); return; }
+    if(t.closest(".task-delete-btn,#formDelete,.subidos-del,.confirm-btn.danger,.pv-confirm-yes,.mini-btn.danger")){ playSound("delete"); return; }
+    if(t.closest("#formSave,.start-save,.confirm-btn.primary")){ playSound("save"); return; }
+    if(t.closest(".task-check")){ playSound("check"); return; }
+    if(t.closest("[data-close],.sheet .x,#pvHomeSuggest .x")){ playSound("close"); return; }
+    if(t.closest("#pvDayNext,#calNext")){ playSound("next"); return; }
+    if(t.closest("#pvDayPrev,#calPrev")){ playSound("prev"); return; }
+    if(t.closest("#pvAvisosBell,#avisosBtn")){ playSound("bell"); return; }
+    if(t.closest("[data-bottom-go]")){ playSound("section"); return; }
+    if(t.closest(".pv-config-top,#settingsBtn,.cfg-open,#calBtn,#calAddEvent,#savedBtn,#savedHorBtn,.add-btn,.edit-btn")){ playSound("open"); return; }
+    if(t.closest("#horTabs button,#settingsTabs button,#jumpBar button,.clases-jump button,.seg button,.tabs button,.day-tabs button,.contact-opt,.pv-contact-toggle")){ playSound("click"); return; }
+    if(t.closest("button")) playSound("pop");
   },true);
 
   /* ===== Cascada estilo reel: título primero, tarjetas en su lugar =====
@@ -7238,7 +7290,7 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
       sw.setAttribute("aria-pressed",on?"true":"false");
       try{ localStorage.setItem(key,on?"1":"0"); }catch(e){}
       if(onChange) onChange(on);
-      if(key==="menu-sounds"&&on) pop();
+      if(key==="menu-sounds"&&on) playSound("switchOn");
     };
     row.append(txt,sw);
     return row;
@@ -7258,16 +7310,16 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     var gl=document.createElement("p"); gl.className="sec-label";
     gl.textContent="Animaciones y sonidos";
     animGroup.appendChild(gl);
-    var animStored=true,soundStored=true;
+    var animStored=true,soundStored=false;
     try{
       animStored=localStorage.getItem("menu-animations")!=="0";
-      soundStored=localStorage.getItem("menu-sounds")!=="0";
+      soundStored=localStorage.getItem("menu-sounds")==="1";
     }catch(e){}
     animGroup.appendChild(makeToggle("Animaciones",
       "Movimiento al cambiar de apartado y abrir ventanas.",
       "menu-animations",animStored,function(){ applyAnimPref(); }));
     animGroup.appendChild(makeToggle("Sonidos",
-      "Sonidito suave al cambiar de apartado y tocar botones.",
+      "Sonidos suaves al cambiar de apartado y tocar botones. Apagado por defecto.",
       "menu-sounds",soundStored,null));
     if(qrGroup) ajustes.insertBefore(animGroup,qrGroup);
     else ajustes.appendChild(animGroup);
