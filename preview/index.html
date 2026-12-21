@@ -4751,7 +4751,7 @@ body #viewMenu #menu .empty{padding-top:44px}
 /* Campanita de avisos: debajo del círculo de Configuración, solo en
    Menú, mismo círculo de 44px. Va alineada con el título para no
    descuadrar el encabezado de 3 renglones. Sin glass. */
-.pv-bell{position:absolute;right:0;top:calc(100% + 10px);z-index:5;
+.pv-bell{position:absolute;right:0;top:calc(100% + 4px);z-index:5;
   width:44px;height:44px;border-radius:999px;box-sizing:border-box;padding:0;
   display:none;align-items:center;justify-content:center;cursor:pointer;
   background:var(--surface);color:var(--dim);border:1px solid var(--border);
@@ -6023,5 +6023,64 @@ body #viewConfig #tab-ajustes .pv-v1-start .desc{
   body #viewMenu .pv-daynav #calBtn::before{transition:none !important}
 }
 </style>
+<style id="previewArrowExpandVisibleStyle">
+/* Flechas: expansion del blanco claramente visible aunque el toque
+   sea rapido. Se anima left/right reales (radio constante, sin
+   deformar), solo horizontal, cubriendo calendario + flecha. */
+body #viewMenu .pv-daynav #calBtn{overflow:visible !important}
+body #viewMenu .pv-daynav #calBtn::before{
+  left:0;right:0;top:0;bottom:0;transform:none !important;
+  border-radius:999px;
+  transition:left .24s cubic-bezier(.22,1,.36,1),right .24s cubic-bezier(.22,1,.36,1) !important}
+body #viewMenu .pv-daynav #calBtn.pv-expand-left::before{
+  left:calc(-100% - 4px) !important;right:0 !important;transform:none !important}
+body #viewMenu .pv-daynav #calBtn.pv-expand-right::before{
+  left:0 !important;right:calc(-100% - 4px) !important;transform:none !important}
+/* Fecha: una sola, sin encimado al cambiar de dia (sin escala ni
+   transicion que deje fantasma del texto anterior). */
+body #viewMenu #dateLabel{transition:none !important;animation:none !important}
+body #viewMenu #dateLabel:active{transform:none !important}
+@media (prefers-reduced-motion:reduce){
+  body #viewMenu .pv-daynav #calBtn::before{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  /* Expansion sostenida: el toque rapido soltaba la clase a los
+     160 ms, antes de que la transicion de 300 ms llegara a cubrir
+     la flecha, y en el telefono casi no se veia. Ahora se sostiene
+     visible ~420 ms desde el toque, sobrevive al cambio de dia
+     (la barra no se redibuja) y regresa suave. Toques seguidos la
+     mantienen y cambian de direccion al instante. */
+  var nav=document.querySelector('#viewMenu .pv-daynav');
+  var cal=document.getElementById('calBtn');
+  var prev=document.getElementById('pvDayPrev');
+  var next=document.getElementById('pvDayNext');
+  if(!nav||!cal||!prev||!next) return;
+  var timer=0, activeDir=0;
+  function expand(dir){
+    activeDir=dir;
+    clearTimeout(timer);
+    cal.classList.toggle('pv-expand-left',dir<0);
+    cal.classList.toggle('pv-expand-right',dir>0);
+    nav.classList.toggle('pv-press-left',dir<0);
+    nav.classList.toggle('pv-press-right',dir>0);
+    timer=setTimeout(function(){
+      activeDir=0;
+      cal.classList.remove('pv-expand-left','pv-expand-right');
+      nav.classList.remove('pv-press-left','pv-press-right');
+    },420);
+  }
+  [[prev,-1],[next,1]].forEach(function(pair){
+    var arrow=pair[0], dir=pair[1];
+    /* capture: antes que cualquier otro manejador */
+    arrow.addEventListener('pointerdown',function(){ expand(dir); },true);
+    arrow.addEventListener('touchstart',function(){ expand(dir); },{capture:true,passive:true});
+    /* si el pointerdown no llego (navegador dentro de app), el
+       click lo dispara y lo sostiene igual */
+    arrow.addEventListener('click',function(){ expand(dir); },true);
+  });
+})();
+</script>
 </body>
 </html>
