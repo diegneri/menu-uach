@@ -5110,5 +5110,402 @@ body .pv-daynav #calBtn.pv-stretch-right::before{
   });
 })();
 </script>
+<style id="previewFinal20261221Style">
+/* ===== Fecha de hoy: solo el borde teñido, sin subir el tono ===== */
+body #viewMenu #dateLabel.is-today{
+  border:1px solid var(--accent) !important;
+  background:var(--accent-soft) !important;color:var(--accent)}
+body #viewMenu #dateLabel.is-today:active{background:var(--accent-soft) !important}
+
+/* ===== Pie del Menú: dos botones largos, uno por línea ===== */
+body #viewMenu footer .pv-foot-row{flex-direction:column;gap:10px}
+body #viewMenu footer .pv-foot-row>*{flex:none;width:100%;min-height:56px}
+
+/* ===== Flechas sin relleno blanco propio: lo blanco es del calendario
+   y al tocar una flecha se estira hasta cubrirla completa ===== */
+body .pv-daynav{overflow:visible}
+body .pv-daynav #pvDayPrev,body .pv-daynav #pvDayNext{
+  background:transparent !important;box-shadow:none !important;border:none !important;
+  position:relative;z-index:2;color:var(--text)}
+body .pv-daynav #pvDayPrev:active,body .pv-daynav #pvDayNext:active{
+  background:transparent !important;color:var(--accent);transform:scale(.95)}
+body .pv-daynav #pvDayPrev svg,body .pv-daynav #pvDayNext svg{position:relative;z-index:2}
+body .pv-daynav #calBtn{position:relative;z-index:1}
+body .pv-daynav #calBtn::before{transition:transform .34s cubic-bezier(.22,1,.36,1)}
+body .pv-daynav #calBtn.pv-cover-left::before{
+  transform-origin:right center;transform:scaleX(var(--pv-cover,2)) !important}
+body .pv-daynav #calBtn.pv-cover-right::before{
+  transform-origin:left center;transform:scaleX(var(--pv-cover,2)) !important}
+
+/* ===== Ventanas: un solo motor, sin sombras que aparezcan de golpe,
+   sin animaciones internas que rearranquen, fondo sin transición ===== */
+body .sheet{transition:none !important}
+body #calSheet,body #formSheet,body #homeSheet,body #savedSheet,
+body #avisosSheet,body #settingsSheet{box-shadow:none !important}
+body #calSheet *,body #formSheet *,body #homeSheet *,body #savedSheet *,
+body #avisosSheet *,body #settingsSheet *{animation:none !important}
+body #overlay{transition:none !important;animation:none !important}
+body.pv-sheet-lock{overflow:hidden}
+
+/* ===== Historial de versiones ===== */
+.pv-version-link{display:inline-block;margin-top:14px;padding:2px 0;border:none;background:none;
+  font-family:inherit;font-size:15px;font-weight:500;color:var(--accent);
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pv-version-backdrop{position:fixed;inset:0;z-index:118;background:rgba(10,14,12,.45);
+  opacity:0;pointer-events:none;transition:opacity .25s ease}
+.pv-version-backdrop.open{opacity:1;pointer-events:auto}
+.pv-version-panel{position:fixed;top:12px;left:0;right:0;z-index:119;
+  width:min(576px,calc(100vw - 24px));margin:0 auto;box-sizing:border-box;
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  border-radius:24px;padding:18px;opacity:0;pointer-events:none;
+  transform:translateY(-14px);transition:opacity .28s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+.pv-version-panel.open{opacity:1;pointer-events:auto;transform:none}
+.pv-version-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pv-version-head h3{margin:0;font-size:19px;font-weight:700}
+.pv-version-x{width:40px;height:40px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);cursor:pointer;display:flex;
+  align-items:center;justify-content:center;flex:0 0 40px}
+.pv-version-opt{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;
+  margin-top:12px;padding:15px 16px;border-radius:18px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);font-family:inherit;font-size:16px;
+  font-weight:600;text-align:left;cursor:pointer}
+.pv-version-opt small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--dim)}
+.pv-radio{width:24px;height:24px;flex:0 0 24px;border-radius:999px;box-sizing:border-box;
+  border:2px solid var(--border);display:flex;align-items:center;justify-content:center;
+  color:var(--on-accent);background:transparent}
+.pv-version-opt.selected{border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.pv-version-opt.selected .pv-radio{background:var(--accent);border-color:var(--accent)}
+.pv-version-status{margin:14px 2px 0;font-size:14px;line-height:1.5;color:var(--dim);display:none}
+.pv-version-status.show{display:block}
+.pv-confirm-backdrop{position:fixed;inset:0;z-index:128;background:rgba(10,14,12,.5);
+  display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+.pv-confirm-backdrop.open{display:flex}
+.pv-confirm-card{width:min(420px,100%);box-sizing:border-box;background:var(--surface);
+  color:var(--text);border:1px solid var(--border);border-radius:22px;padding:20px}
+.pv-confirm-card p{margin:0;font-size:16px;line-height:1.55}
+.pv-confirm-row{display:flex;gap:10px;margin-top:18px}
+.pv-confirm-row button{flex:1;min-height:50px;border-radius:999px;font-family:inherit;
+  font-size:15px;font-weight:600;cursor:pointer}
+.pv-confirm-no{border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.pv-confirm-yes{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}
+@media (prefers-reduced-motion:reduce){
+  .pv-version-backdrop,.pv-version-panel{transition:none !important}
+  body .pv-daynav #calBtn::before{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var overlay=document.getElementById('overlay');
+  var cfgTop=document.getElementById('pvConfigTop');
+  var prevShow=window.showView;
+  var WORTHY={calSheet:1,formSheet:1,homeSheet:1,savedSheet:1,avisosSheet:1,settingsSheet:1};
+  var state=null; /* {id,phase,anim,oAnim,token} */
+  var tokenSeq=0;
+  var lastTrigger=null;
+  var queued=[];
+
+  document.addEventListener('pointerdown',function(e){
+    if(e.target&&e.target.closest&&e.target.closest('.sheet')) return;
+    if(e.clientX||e.clientY) lastTrigger={x:e.clientX,y:e.clientY,t:Date.now()};
+  },true);
+
+  /* Redibujos pedidos mientras una ventana se cierra se aplican en el
+     mismo cuadro en que ya desapareció, nunca tras el fondo. */
+  ['render','renderHorario','renderCal'].forEach(function(name){
+    if(typeof window[name]!=='function') return;
+    var orig=window[name];
+    window[name]=function(){
+      if(state&&state.phase==='closing'){
+        var args=arguments,self=this;
+        queued.push(function(){ orig.apply(self,args); });
+        return;
+      }
+      return orig.apply(this,arguments);
+    };
+  });
+  if(typeof window.setDay==='function'){
+    var origSetDay=window.setDay;
+    window.setDay=function(ds){
+      var cal=document.getElementById('calSheet');
+      if(cal&&cal.classList.contains('open')){
+        queued.push(function(){ origSetDay(ds); });
+        return;
+      }
+      return origSetDay(ds);
+    };
+  }
+  function flushQueued(){
+    var q=queued; queued=[];
+    q.forEach(function(fn){ try{fn();}catch(e){} });
+  }
+
+  function originFor(id){
+    if(id==='settingsSheet'&&cfgTop){
+      var r=cfgTop.getBoundingClientRect();
+      return {x:r.left+r.width/2,y:r.top+r.height/2};
+    }
+    if(lastTrigger&&Date.now()-lastTrigger.t<1500) return {x:lastTrigger.x,y:lastTrigger.y};
+    return {x:window.innerWidth/2,y:72};
+  }
+  function geometry(sheet,pt){
+    var r=sheet.getBoundingClientRect();
+    var lx=pt.x-r.left, ly=pt.y-r.top;
+    return {lx:lx,ly:ly,rad:Math.hypot(Math.max(lx,r.width-lx),Math.max(ly,r.height-ly))};
+  }
+  function setConfigState(open){
+    document.body.classList.toggle('pv-config-open',open);
+    if(cfgTop){
+      cfgTop.classList.toggle('active',open);
+      cfgTop.setAttribute('aria-expanded',open?'true':'false');
+      if(open) cfgTop.setAttribute('aria-current','page');
+      else cfgTop.removeAttribute('aria-current');
+    }
+  }
+  function hideSheet(sheet){
+    sheet.classList.remove('open','pv-invading','pv-closing');
+    sheet.style.clipPath='';
+    if(sheet.id==='settingsSheet'){
+      setConfigState(false);
+      if(location.hash==='#configuracion')
+        history.replaceState(null,'',location.pathname+location.search);
+    }
+  }
+  function hideAllInstant(){
+    document.querySelectorAll('.sheet.open').forEach(hideSheet);
+    if(overlay){
+      overlay.classList.remove('open','pv-invading');
+      overlay.style.opacity='';
+    }
+    var cb=document.getElementById('codeBackdrop');
+    if(cb) cb.classList.remove('open');
+    if(typeof window.resetCode==='function'){ try{window.resetCode();}catch(e){} }
+    document.body.classList.remove('pv-sheet-lock');
+  }
+  function cancelState(){
+    if(!state) return;
+    try{state.anim&&state.anim.cancel();}catch(e){}
+    try{state.oAnim&&state.oAnim.cancel();}catch(e){}
+    state=null;
+  }
+  function finishAnim(sheet,anim,oAnim){
+    /* Todo en la misma tarea sincrónica: el navegador no pinta ningún
+       cuadro intermedio entre quitar la animación y limpiar estilos. */
+    if(anim) anim.cancel();
+    if(oAnim) oAnim.cancel();
+    sheet.classList.remove('pv-invading','pv-closing');
+    sheet.style.clipPath='';
+    if(overlay){ overlay.classList.remove('pv-invading'); overlay.style.opacity=''; }
+  }
+
+  window.openSheet=function(id){
+    var sheet=document.getElementById(id);
+    if(!sheet) return;
+    if(state&&state.id===id&&state.phase!=='closing') return;
+    if(sheet.classList.contains('open')&&!state) return;
+    cancelState();
+    hideAllInstant();
+    if(id==='settingsSheet'){
+      var view=document.getElementById('viewConfig');
+      if(view) view.hidden=false;
+      sheet.scrollTop=0;
+    }
+    if(reduced||!WORTHY[id]||!sheet.animate){
+      sheet.classList.add('open');
+      if(overlay) overlay.classList.add('open');
+      document.body.classList.add('pv-sheet-lock');
+      if(id==='settingsSheet') setConfigState(true);
+      return;
+    }
+    var pt=originFor(id);
+    /* Primer cuadro ya recortado a círculo 0: nunca se pinta completa */
+    sheet.style.clipPath='circle(0px at 50% 0px)';
+    if(overlay) overlay.style.opacity='0';
+    sheet.classList.add('open','pv-invading');
+    if(overlay) overlay.classList.add('open','pv-invading');
+    document.body.classList.add('pv-sheet-lock');
+    if(id==='settingsSheet') setConfigState(true);
+    var g=geometry(sheet,pt);
+    sheet.style.clipPath='circle(0px at '+g.lx+'px '+g.ly+'px)';
+    void sheet.offsetWidth;
+    var dur=420,ease='cubic-bezier(.22,1,.36,1)';
+    var anim=sheet.animate([
+      {clipPath:'circle(0px at '+g.lx+'px '+g.ly+'px)'},
+      {clipPath:'circle('+g.rad+'px at '+g.lx+'px '+g.ly+'px)'}
+    ],{duration:dur,easing:ease,fill:'both'});
+    var oAnim=overlay?overlay.animate([{opacity:0},{opacity:1}],
+      {duration:dur,easing:ease,fill:'both'}):null;
+    var token=++tokenSeq;
+    state={id:id,phase:'opening',anim:anim,oAnim:oAnim,token:token,origin:pt};
+    anim.onfinish=function(){
+      if(!state||state.token!==token) return;
+      state=null;
+      finishAnim(sheet,anim,oAnim);
+    };
+    anim.oncancel=function(){
+      if(!state||state.token!==token) return;
+      state=null;
+      finishAnim(sheet,anim,oAnim);
+    };
+  };
+
+  window.closeSheets=function(){
+    var open=document.querySelector('.sheet.open');
+    if(!open){ cancelState(); hideAllInstant(); flushQueued(); return; }
+    if(state&&state.phase==='closing') return;
+    var sheet=open, id=sheet.id;
+    if(reduced||!WORTHY[id]||!sheet.animate){
+      cancelState(); hideAllInstant(); flushQueued(); return;
+    }
+    var pt=(state&&state.origin)||originFor(id);
+    if(state){ try{state.anim&&state.anim.cancel();}catch(e){}
+               try{state.oAnim&&state.oAnim.cancel();}catch(e){} }
+    var g=geometry(sheet,pt);
+    sheet.classList.add('pv-invading','pv-closing');
+    if(overlay) overlay.classList.add('pv-invading');
+    var dur=340,ease='cubic-bezier(.55,0,.85,.36)';
+    var anim=sheet.animate([
+      {clipPath:'circle('+g.rad+'px at '+g.lx+'px '+g.ly+'px)'},
+      {clipPath:'circle(0px at '+g.lx+'px '+g.ly+'px)'}
+    ],{duration:dur,easing:ease,fill:'both'});
+    var oAnim=overlay?overlay.animate([{opacity:1},{opacity:0}],
+      {duration:dur,easing:ease,fill:'both'}):null;
+    var token=++tokenSeq;
+    state={id:id,phase:'closing',anim:anim,oAnim:oAnim,token:token,origin:pt};
+    function done(){
+      if(!state||state.token!==token) return;
+      state=null;
+      /* Ocultar y limpiar en la misma tarea; los redibujos encolados
+         se aplican ya sin ventana, antes del siguiente pintado. */
+      hideAllInstant();
+      finishAnim(sheet,anim,oAnim);
+      flushQueued();
+    }
+    anim.onfinish=done;
+    anim.oncancel=done;
+  };
+
+  window.showView=function(name){
+    if(name==='configuracion'){ window.openSheet('settingsSheet'); return; }
+    cancelState(); hideAllInstant(); flushQueued();
+    if(typeof prevShow==='function') return prevShow(name);
+  };
+  window.pvOpenConfig=function(){ window.openSheet('settingsSheet'); };
+  window.pvCloseConfig=function(){
+    var s=document.getElementById('settingsSheet');
+    if(s&&s.classList.contains('open')) window.closeSheets();
+  };
+  if(cfgTop) cfgTop.onclick=function(){
+    var s=document.getElementById('settingsSheet');
+    if(s&&s.classList.contains('open')) window.closeSheets();
+    else window.openSheet('settingsSheet');
+  };
+  if(overlay) overlay.onclick=function(){ window.closeSheets(); };
+  document.querySelectorAll('[data-close]').forEach(function(b){
+    b.onclick=function(){ window.closeSheets(); };
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape') window.closeSheets();
+  });
+
+  /* ===== Flechas: lo blanco del calendario cubre la flecha completa ===== */
+  var cal=document.getElementById('calBtn');
+  var prev=document.getElementById('pvDayPrev');
+  var next=document.getElementById('pvDayNext');
+  if(cal&&prev&&next){
+    var timer=0;
+    function cover(dir,arrow){
+      var cr=cal.getBoundingClientRect(), ar=arrow.getBoundingClientRect();
+      if(!cr.width) return;
+      var ext=dir<0 ? (cr.left-ar.left+2) : (ar.right-cr.right+2);
+      cal.style.setProperty('--pv-cover',((cr.width+Math.max(0,ext))/cr.width).toFixed(3));
+      cal.classList.remove('pv-cover-left','pv-cover-right');
+      void cal.offsetWidth;
+      cal.classList.add(dir<0?'pv-cover-left':'pv-cover-right');
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        cal.classList.remove('pv-cover-left','pv-cover-right');
+      },520);
+    }
+    [[prev,-1],[next,1]].forEach(function(pair){
+      pair[0].addEventListener('pointerdown',function(){ cover(pair[1],pair[0]); });
+      pair[0].addEventListener('click',function(e){
+        if(e.detail===0) cover(pair[1],pair[0]);
+      });
+    });
+  }
+
+  /* ===== Historial de versiones (solo el apartado; aún no instala) ===== */
+  var versionP=null;
+  document.querySelectorAll('#viewConfig p.desc').forEach(function(p){
+    if(p.textContent.trim()==='Versión 1.0') versionP=p;
+  });
+  if(versionP){
+    var link=document.createElement('button');
+    link.type='button'; link.className='pv-version-link';
+    link.textContent='Historial de versiones';
+    versionP.replaceWith(link);
+
+    var backdrop=document.createElement('div');
+    backdrop.className='pv-version-backdrop';
+    var panel=document.createElement('div');
+    panel.className='pv-version-panel';
+    panel.setAttribute('role','dialog');
+    panel.setAttribute('aria-label','Historial de versiones');
+    panel.innerHTML=
+      '<div class="pv-version-head"><h3>Historial de versiones</h3>'
+      +'<button type="button" class="pv-version-x" aria-label="Cerrar">'
+      +'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+      +'</button></div>'
+      +'<button type="button" class="pv-version-opt" data-version="1.0">'
+      +'<span class="pv-radio" aria-hidden="true"></span>'
+      +'<span>Versión 1.0<small>Anterior</small></span></button>'
+      +'<button type="button" class="pv-version-opt selected" data-version="1.1" aria-current="true">'
+      +'<span class="pv-radio" aria-hidden="true">'
+      +'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+      +'</span><span>Versión 1.1<small>Actual</small></span></button>'
+      +'<p class="pv-version-status" role="status"></p>';
+    var confirm=document.createElement('div');
+    confirm.className='pv-confirm-backdrop';
+    confirm.innerHTML='<div class="pv-confirm-card" role="alertdialog" aria-label="Instalar versión 1.0">'
+      +'<p>¿Seguro que quieres instalar la versión 1.0 de la página web? Esta versión ya no tiene soporte.</p>'
+      +'<div class="pv-confirm-row">'
+      +'<button type="button" class="pv-confirm-no">No</button>'
+      +'<button type="button" class="pv-confirm-yes">Sí</button>'
+      +'</div></div>';
+    document.body.appendChild(backdrop);
+    document.body.appendChild(panel);
+    document.body.appendChild(confirm);
+    var status=panel.querySelector('.pv-version-status');
+    function openPanel(){ backdrop.classList.add('open'); panel.classList.add('open'); }
+    function closePanel(){
+      backdrop.classList.remove('open'); panel.classList.remove('open');
+      confirm.classList.remove('open');
+    }
+    link.onclick=openPanel;
+    backdrop.onclick=closePanel;
+    panel.querySelector('.pv-version-x').onclick=closePanel;
+    panel.querySelector('[data-version="1.1"]').onclick=function(){
+      status.textContent='Ya estás en la versión 1.1, la actual.';
+      status.classList.add('show');
+    };
+    panel.querySelector('[data-version="1.0"]').onclick=function(){
+      confirm.classList.add('open');
+    };
+    confirm.querySelector('.pv-confirm-no').onclick=function(){
+      confirm.classList.remove('open');
+    };
+    confirm.querySelector('.pv-confirm-yes').onclick=function(){
+      confirm.classList.remove('open');
+      status.textContent='Por ahora no se instaló nada: este apartado queda listo para cuando se aplique la versión 1.1 a la página normal.';
+      status.classList.add('show');
+    };
+    confirm.addEventListener('click',function(e){
+      if(e.target===confirm) confirm.classList.remove('open');
+    });
+  }
+})();
+</script>
 </body>
 </html>
