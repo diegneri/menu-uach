@@ -493,7 +493,7 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
     <h2 id="calMonthTitle" class="cal-month"></h2>
     <div class="month-nav">
     <button class="cal-btn" id="calPrev" aria-label="Mes anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-    <button class="today-btn" id="calToday"><span aria-hidden="true">📍</span> Hoy</button>
+    <button class="today-btn" id="calToday">Hoy</button>
     <button class="cal-btn" id="calAddEvent" aria-label="Agregar evento"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="cal-btn" id="calNext" aria-label="Mes siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
@@ -6098,7 +6098,7 @@ body #viewMenu #dateLabel:active{transform:none !important}
 /* ===== Ajustes 2026-12-21 (tarde): simetría, fluidez, guía ===== */
 /* Letras de la barra un poquito más arriba, centradas bajo el icono */
 .bottom-nav button span{bottom:4px}
-/* Calendario: + en la esquinita de la caja, Hoy con 📍 centrado
+/* Calendario: + en la esquinita de la caja, Hoy solo texto centrado
    entre las flechas, todo del mismo alto */
 body #viewCalendario .cal-box{position:relative}
 body #viewCalendario .month-nav{justify-content:center;align-items:center;gap:10px}
@@ -6121,11 +6121,12 @@ body main:not([hidden]){animation:pvViewIn .3s cubic-bezier(.22,1,.36,1)}
 body .seg button,body .tabs button,body .day-tabs button,body .jump button{
   transition:background-color .22s ease,color .22s ease,transform .18s cubic-bezier(.22,1,.36,1)}
 /* Guía de la segunda entrada: página borrosita, tarjeta e icono claros */
-#pvTourBlur{position:fixed;inset:0;z-index:1000;background:rgba(20,26,22,.38);
-  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+#pvTourBlur{position:fixed;inset:0;z-index:1000;pointer-events:none;
   opacity:0;transition:opacity .35s ease}
 #pvTourBlur.show{opacity:1}
-body.pv-tour-on .bottom-nav{z-index:1001}
+#pvTourBlur i{position:absolute;display:block;background:rgba(20,26,22,.38);
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+body.pv-tour-on .bottom-nav{z-index:1003 !important;filter:none !important}
 body.pv-tour-on .bottom-nav button{opacity:.35;transition:opacity .3s ease}
 body.pv-tour-on .bottom-nav button.pv-tour-target{opacity:1}
 body.pv-tour-on .bottom-nav button.pv-tour-target svg{
@@ -6224,7 +6225,7 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
      icono de la barra, 3 apartados seguidos, clic en cualquier parte
      avanza y al final se quita sola. Página borrosita detrás. ===== */
   try{
-    var KEY='menu-tour-v1';
+    var KEY='menu-tour-v2';
     var raw=localStorage.getItem(KEY);
     var st=raw?JSON.parse(raw):{opens:0,done:false};
     st.opens=(st.opens||0)+1;
@@ -6241,6 +6242,7 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
       {go:'calendario',title:'Calendario escolar',text:'Aquí podrás acceder al calendario escolar y tus eventos.'}
     ];
     var blur=document.createElement('div'); blur.id='pvTourBlur';
+    blur.innerHTML='<i></i><i></i><i></i><i></i>';
     var card=document.createElement('div'); card.id='pvTourCard';
     card.setAttribute('role','dialog'); card.setAttribute('aria-label','Guía de apartados');
     document.body.appendChild(blur); document.body.appendChild(card);
@@ -6252,6 +6254,17 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
         b.classList.toggle('pv-tour-target',b===btn);
       });
       var r=btn.getBoundingClientRect();
+      var nr=nav.getBoundingClientRect(), pad=6;
+      var nx=Math.max(0,nr.left-pad), ny=Math.max(0,nr.top-pad);
+      var nx2=Math.min(window.innerWidth,nr.right+pad);
+      var ny2=Math.min(window.innerHeight,nr.bottom+pad);
+      var ps=blur.children;
+      function panel(el,x,y,w,h){ el.style.left=x+'px'; el.style.top=y+'px';
+        el.style.width=Math.max(0,w)+'px'; el.style.height=Math.max(0,h)+'px'; }
+      panel(ps[0],0,0,window.innerWidth,ny);
+      panel(ps[1],0,ny2,window.innerWidth,window.innerHeight-ny2);
+      panel(ps[2],0,ny,nx,ny2-ny);
+      panel(ps[3],nx2,ny,window.innerWidth-nx2,ny2-ny);
       var cx=r.left+r.width/2;
       var w=Math.min(320,window.innerWidth-40);
       var left=Math.max(20+w/2,Math.min(window.innerWidth-20-w/2,cx));
@@ -6269,7 +6282,7 @@ body.pv-tour-on .bottom-nav button.pv-tour-target svg{
     }
     function finish(){
       st.done=true;
-      try{ localStorage.setItem('menu-tour-v1',JSON.stringify(st)); }catch(e){}
+      try{ localStorage.setItem('menu-tour-v2',JSON.stringify(st)); }catch(e){}
       blur.classList.remove('show'); card.classList.remove('show');
       document.body.classList.remove('pv-tour-on');
       nav.querySelectorAll('.pv-tour-target').forEach(function(b){
