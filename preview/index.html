@@ -4046,14 +4046,30 @@ body #menu section:nth-child(4),body #horBody>*:nth-child(n+4),body #calCard>*:n
 #settingsSheet #viewConfig>h1{display:none}
 body.pv-config-open{overflow:hidden}
 body.pv-config-open .bottom-nav{opacity:0;pointer-events:none;transform:translate(-50%,16px)}
-/* Invasión circular del tema nuevo, como el video */
+/* Botón de Configuración teñido con el color elegido (sigue Apariencia) */
+.pv-config-top{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 38%,var(--border));
+  box-shadow:0 1px 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.pv-config-top.active{background:color-mix(in srgb,var(--accent) 24%,var(--surface));color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--border));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 1px 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+/* Mientras invade, sin sombras pesadas ni animaciones internas que
+   redibujen a mitad de camino (eso se veía trabado) */
+#settingsSheet.pv-invading{box-shadow:none;will-change:clip-path}
+#settingsSheet.pv-invading *,#settingsSheet.pv-invading *::before,#settingsSheet.pv-invading *::after{animation:none !important}
+#overlay.pv-invading{animation:none !important;will-change:opacity}
+/* Durante el cambio de tema, las transiciones de color de cada elemento
+   no siguen corriendo después de la invasión (parpadeo al final) */
+html.pv-theme-animating *,html.pv-theme-animating *::before,html.pv-theme-animating *::after{transition:none !important}
+/* Invasión circular del tema nuevo, como el video: curva pareja
+   (antes arrancaba de golpe y dejaba una cola lenta) */
 ::view-transition-old(root){animation:none}
-::view-transition-new(root){animation:pvThemeInvade .65s cubic-bezier(.22,1,.36,1) both}
+::view-transition-new(root){animation:pvThemeInvade .52s cubic-bezier(.65,0,.35,1) both}
 @keyframes pvThemeInvade{
   from{clip-path:circle(0px at var(--pv-theme-x,50%) var(--pv-theme-y,50%))}
   to{clip-path:circle(var(--pv-theme-r,150vmax) at var(--pv-theme-x,50%) var(--pv-theme-y,50%))}
 }
-.pv-theme-fallback{position:fixed;inset:0;z-index:9998;pointer-events:none}
+.pv-theme-fallback{position:fixed;inset:0;z-index:9998;pointer-events:none;will-change:clip-path,opacity}
 @media (prefers-reduced-motion:reduce){
   ::view-transition-old(root),::view-transition-new(root){animation:none !important}
 }
@@ -4101,8 +4117,9 @@ body.pv-config-open .bottom-nav{opacity:0;pointer-events:none;transform:translat
   }
   function finishClose(){
     sheet.classList.remove('open');
+    sheet.classList.remove('pv-invading');
     sheet.style.clipPath='';
-    if(overlay) overlay.classList.remove('open');
+    if(overlay){ overlay.classList.remove('open'); overlay.classList.remove('pv-invading'); overlay.style.opacity=''; }
     setOpenState(false);
     if(location.hash==='#configuracion') history.replaceState(null,'',location.pathname+location.search);
     animating=false;
@@ -4120,17 +4137,35 @@ body.pv-config-open .bottom-nav{opacity:0;pointer-events:none;transform:translat
     var rad=Math.hypot(Math.max(lx,r.width-lx),Math.max(ly,r.height-ly));
     if(reduced || !sheet.animate){ sheet.style.clipPath=''; return; }
     animating=true;
+    sheet.classList.add('pv-invading');
+    if(overlay) overlay.classList.add('pv-invading');
+    sheet.style.clipPath='circle(0px at '+lx+'px '+ly+'px)';
+    if(overlay) overlay.style.opacity='0';
+    void sheet.offsetWidth; /* primer cuadro ya recortado, sin destello */
     var anim=sheet.animate([
       {clipPath:'circle(0px at '+lx+'px '+ly+'px)'},
       {clipPath:'circle('+rad+'px at '+lx+'px '+ly+'px)'}
-    ],{duration:600,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
-    anim.onfinish=function(){ sheet.style.clipPath=''; anim.cancel(); animating=false; };
-    anim.oncancel=function(){ animating=false; };
+    ],{duration:520,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+    if(overlay) overlay.animate([{opacity:0},{opacity:1}],
+      {duration:520,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+    anim.onfinish=function(){
+      sheet.style.clipPath=''; anim.cancel();
+      sheet.classList.remove('pv-invading');
+      if(overlay){ overlay.classList.remove('pv-invading'); overlay.style.opacity=''; }
+      animating=false;
+    };
+    anim.oncancel=function(){
+      sheet.classList.remove('pv-invading');
+      if(overlay){ overlay.classList.remove('pv-invading'); overlay.style.opacity=''; }
+      animating=false;
+    };
   }
   function closeConfig(){
     if(!sheet || !sheet.classList.contains('open')) return false;
     if(reduced || !sheet.animate || animating){ finishClose(); return true; }
     animating=true;
+    sheet.classList.add('pv-invading');
+    if(overlay) overlay.classList.add('pv-invading');
     var pt=circlePoint();
     var r=sheet.getBoundingClientRect();
     var lx=pt.x-r.left, ly=pt.y-r.top;
@@ -4138,9 +4173,13 @@ body.pv-config-open .bottom-nav{opacity:0;pointer-events:none;transform:translat
     var anim=sheet.animate([
       {clipPath:'circle('+rad+'px at '+lx+'px '+ly+'px)'},
       {clipPath:'circle(0px at '+lx+'px '+ly+'px)'}
-    ],{duration:450,easing:'cubic-bezier(.55,0,.55,.2)',fill:'both'});
-    anim.onfinish=function(){ anim.cancel(); finishClose(); };
-    anim.oncancel=function(){ finishClose(); };
+    ],{duration:460,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+    if(overlay) overlay.animate([{opacity:1},{opacity:0}],
+      {duration:460,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+    anim.onfinish=function(){ anim.cancel(); sheet.classList.remove('pv-invading');
+      if(overlay) overlay.classList.remove('pv-invading'); finishClose(); };
+    anim.oncancel=function(){ sheet.classList.remove('pv-invading');
+      if(overlay) overlay.classList.remove('pv-invading'); finishClose(); };
     return true;
   }
   window.pvOpenConfig=openConfig;
@@ -4201,7 +4240,10 @@ body.pv-config-open .bottom-nav{opacity:0;pointer-events:none;transform:translat
       root.style.setProperty('--pv-theme-x',x+'px');
       root.style.setProperty('--pv-theme-y',y+'px');
       root.style.setProperty('--pv-theme-r',rad+'px');
-      document.startViewTransition(apply);
+      root.classList.add('pv-theme-animating');
+      var vt=document.startViewTransition(apply);
+      var done=function(){ requestAnimationFrame(function(){ root.classList.remove('pv-theme-animating'); }); };
+      if(vt && vt.finished && vt.finished.then) vt.finished.then(done,done); else done();
     }else{
       /* Respaldo Safari sin View Transitions: círculo del fondo nuevo
          que invade y al cubrir aplica el tema debajo. */
@@ -4209,14 +4251,19 @@ body.pv-config-open .bottom-nav{opacity:0;pointer-events:none;transform:translat
       veil.className='pv-theme-fallback';
       veil.style.background=willDark?'#0E120F':'#FBFAF7';
       document.body.appendChild(veil);
+      document.documentElement.classList.add('pv-theme-animating');
       var anim=veil.animate([
         {clipPath:'circle(0px at '+x+'px '+y+'px)'},
         {clipPath:'circle('+rad+'px at '+x+'px '+y+'px)'}
-      ],{duration:600,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+      ],{duration:520,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
       anim.onfinish=function(){
         apply();
-        var fade=veil.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease',fill:'both'});
-        fade.onfinish=function(){ veil.remove(); };
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){
+          var fade=veil.animate([{opacity:1},{opacity:0}],
+            {duration:240,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+          fade.onfinish=function(){ veil.remove();
+            document.documentElement.classList.remove('pv-theme-animating'); };
+        }); });
       };
     }
   },true);
