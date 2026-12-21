@@ -1767,15 +1767,22 @@ function showMoreBlock(body, expanded, onToggle, build){
   const link=el('button','show-more-link', expanded?'Mostrar menos':'Mostrar más');
   link.type='button'; link.setAttribute('aria-expanded',String(expanded));
   link.onclick=onToggle;
-  body.appendChild(link);
   if(expanded){
     const wrap=el('div','show-more-wrap');
     build(wrap);
     body.appendChild(wrap);
   }
+  return link;
+}
+function appendAddRow(body, btn, link){
+  const row=el('div','add-more-row');
+  row.appendChild(btn);
+  if(link) row.appendChild(link);
+  body.appendChild(row);
 }
 function renderMaterias(){
   const body = $('subjBody'); body.innerHTML='';
+  let moreLink=null;
   const names = Object.keys(hor.subjects).sort((a,b)=>a.localeCompare(b,'es'));
   if(!names.length){
     const empty = el('div','empty-card');
@@ -1802,11 +1809,11 @@ function renderMaterias(){
       return grid;
     };
     if(vigentes.length) body.appendChild(mkGrid(vigentes));
-    if(noVigentes.length) showMoreBlock(body, showMoreSubjects, ()=>{ showMoreSubjects=!showMoreSubjects; renderMaterias(); }, wrap=>wrap.appendChild(mkGrid(noVigentes)));
+    if(noVigentes.length) moreLink=showMoreBlock(body, showMoreSubjects, ()=>{ showMoreSubjects=!showMoreSubjects; renderMaterias(); }, wrap=>wrap.appendChild(mkGrid(noVigentes)));
   }
   const btn = el('button','add-btn ghost','＋ Agregar materia');
   btn.onclick = ()=>subjectForm(null);
-  body.appendChild(btn);
+  appendAddRow(body, btn, moreLink);
 }
 
 /* contacto de profesores: teléfono (WhatsApp) y correo (Outlook/Gmail) */
@@ -1912,6 +1919,7 @@ function professorForm(existing){
 }
 function renderProfesores(){
   const body = $('profBody'); body.innerHTML='';
+  let moreLink=null;
   if(!hor.professors.length){
     const empty = el('div','empty-card');
     empty.style.marginTop = '0';
@@ -1949,11 +1957,11 @@ function renderProfesores(){
       parent.appendChild(card);
     };
     vigentesP.forEach(p=>mkProf(p,body));
-    if(noVigentesP.length) showMoreBlock(body, showMoreProfessors, ()=>{ showMoreProfessors=!showMoreProfessors; renderProfesores(); }, wrap=>noVigentesP.forEach(p=>mkProf(p,wrap)));
+    if(noVigentesP.length) moreLink=showMoreBlock(body, showMoreProfessors, ()=>{ showMoreProfessors=!showMoreProfessors; renderProfesores(); }, wrap=>noVigentesP.forEach(p=>mkProf(p,wrap)));
   }
   const btn = el('button','add-btn ghost','＋ Agregar profesor');
   btn.onclick = ()=>professorForm(null);
-  body.appendChild(btn);
+  appendAddRow(body, btn, moreLink);
 }
 let clasesJumpBuilt=false;
 function setupClasesJump(){
@@ -1966,7 +1974,10 @@ function setupClasesJump(){
       b.onclick=()=>{
         setClasesJump(key);
         const target = key==='materias' ? tab.querySelector('.sec-title') : tab.querySelectorAll('.sec-title')[1];
-        if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+        if(!target) return;
+        const barH=bar.getBoundingClientRect().height||54;
+        const top=Math.max(0, target.getBoundingClientRect().top + window.scrollY - barH - 18);
+        window.scrollTo({top, behavior:'smooth'});
       };
       bar.appendChild(b);
     });
@@ -1978,7 +1989,7 @@ function setupClasesJump(){
         const titles=tab.querySelectorAll('.sec-title');
         if(titles.length<2) return;
         const y=titles[1].getBoundingClientRect().top;
-        setClasesJump(y < window.innerHeight*0.45 ? 'profesores' : 'materias');
+        setClasesJump(y < (bar.getBoundingClientRect().height||54)+28 ? 'profesores' : 'materias');
       },{passive:true});
     }
   }
@@ -2767,7 +2778,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   btn.onclick=()=>{ level=0; renderSaved(); openSheet('savedSheet'); };
 })();
 
-/* restablecer horario / tareas / clases desde Configuración */
+/* restablecer horario / materias / profesores desde Configuración */
 (function(){
   const bb=($('exportBtn') && $('exportBtn').closest) ? $('exportBtn').closest('.backup-btns') : null; if(!bb || !bb.parentNode) return;
   function confirmReset(title,text,fn){
@@ -2824,10 +2835,10 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   };
   mkBtn('Restablecer horario','¿Restablecer el horario?','Se borran todas tus clases del horario semanal. Tus materias, profesores, tareas y eventos se quedan.',
     ()=>{ hor.classes=[]; saveHor(); renderHorario(); });
-  mkBtn('Restablecer tareas','¿Restablecer las tareas?','Se borran todas tus tareas, pendientes y completadas. Lo demás se queda como está.',
-    ()=>{ hor.tasks=[]; saveHor(); renderHorario(); });
-  mkBtn('Restablecer clases','¿Restablecer las clases?','Se borran todas tus materias y profesores. Las clases del horario se quedan, pero sin materia ni profesor ligados.',
-    ()=>{ hor.subjects={}; hor.professors=[]; saveHor(); renderHorario(); });
+  mkBtn('Restablecer materias','¿Restablecer las materias?','Se borran todas tus materias y también las clases del horario, porque cada clase va ligada a una materia. Tus profesores, tareas y eventos se quedan.',
+    ()=>{ hor.subjects={}; hor.classes=[]; hor.professors.forEach(p=>{ p.subjects=[]; }); saveHor(); renderHorario(); });
+  mkBtn('Restablecer profesores','¿Restablecer los profesores?','Se borran todos tus profesores y su contacto. Tus materias, clases del horario, tareas y eventos se quedan, sin profesor ligado.',
+    ()=>{ hor.professors=[]; Object.values(hor.subjects).forEach(sub=>{ sub.professors=[]; sub.professor=''; }); hor.classes.forEach(c=>{ c.professor=''; }); saveHor(); renderHorario(); });
   wrap.append(toggle,options);
   bb.parentNode.insertBefore(wrap,bb.nextSibling);
 })();
@@ -6742,5 +6753,23 @@ body .code-backdrop{z-index:1130 !important}
   if(strip) footer.appendChild(strip);
 })();
 </script>
+
+<style id="pvDiego20261221c">
+/* Mostrar más al lado de Agregar materia/profesor, misma fila. */
+.add-more-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+.add-more-row .add-btn{margin-top:0 !important;flex:none}
+.add-more-row .show-more-link{margin:0 0 0 auto;padding:10px 6px;flex:none;white-space:nowrap}
+/* Sin botón Agregar a pantalla de inicio en el apartado Menú. */
+body #viewMenu footer #addHomeBtn{display:none !important}
+</style>
+<script>
+(function(){
+  var b=document.querySelector('#viewMenu footer #addHomeBtn');
+  if(b) b.remove();
+  var row=document.querySelector('#viewMenu footer .pv-foot-row');
+  if(row && !row.children.length) row.remove();
+})();
+</script>
 </body>
+
 </html>
