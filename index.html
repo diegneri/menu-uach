@@ -954,28 +954,28 @@ function cleanText(s, max){ return String(s==null?'':s).replace(/\s+/g,' ').trim
 
 /* --- Calendario Académico 2026-2027 (transcrito del oficial) --- */
 const CAL_CATS = [
-  {id:'inicio', label:'Inicio de semestre', kind:'circle', color:'#F2B183', text:'#5A3418', dates:['2026-08-03','2027-01-25']},
-  {id:'fin', label:'Fin de semestre', kind:'circle', color:'#E88F7A', text:'#5C2E22', dates:['2026-12-18','2027-06-25']},
-  {id:'nolab-acad', label:'No laborable para personal académico', kind:'lines', color:'#D97F7F', text:'#7A3434', dates:[]},
-  {id:'limite', label:'Límite para solicitar permisos (Baja temporal de estudiantes)', kind:'circle', color:'#B7A6E8', text:'#3F3266', dates:['2026-11-17','2027-05-21']},
-  {id:'reporte-mod', label:'Reporte de modificaciones a la carga académica de los DEIS a la Subdirección de Apoyo Académico', kind:'circle', color:'#7FC8A9', text:'#1F4D3A', dates:['2026-09-18','2027-03-05']},
-  {id:'nolab', label:'Días no laborables', kind:'circle', color:'#F0A0A0', text:'#6B2A2A',
+  {id:'inicio', label:'Inicio de semestre', kind:'circle', color:'#F5A06E', text:'#5A3418', dates:['2026-08-03','2027-01-25']},
+  {id:'fin', label:'Fin de semestre', kind:'circle', color:'#F07F63', text:'#5C2E22', dates:['2026-12-18','2027-06-25']},
+  {id:'nolab-acad', label:'No laborable para personal académico', kind:'lines', color:'#E86A6A', text:'#7A3434', dates:[]},
+  {id:'limite', label:'Límite para solicitar permisos (Baja temporal de estudiantes)', kind:'circle', color:'#A78BEE', text:'#3F3266', dates:['2026-11-17','2027-05-21']},
+  {id:'reporte-mod', label:'Reporte de modificaciones a la carga académica de los DEIS a la Subdirección de Apoyo Académico', kind:'circle', color:'#4FC08D', text:'#1F4D3A', dates:['2026-09-18','2027-03-05']},
+  {id:'nolab', label:'Días no laborables', kind:'circle', color:'#F28B8B', text:'#6B2A2A',
     dates:['2026-09-01','2026-09-15','2026-09-16','2026-10-12','2026-11-02','2026-11-20','2026-12-25','2027-01-01','2027-02-05','2027-05-05','2027-05-10'],
     ranges:[['2027-03-22','2027-03-26']]},
-  {id:'examenes', label:'Exámenes finales y evaluación de cursos sin suspensión de clase', kind:'block', color:'#EED97E', text:'#5C4E1E',
+  {id:'examenes', label:'Exámenes finales y evaluación de cursos sin suspensión de clase', kind:'block', color:'#F2D24B', text:'#5C4E1E',
     ranges:[['2026-12-07','2026-12-11'],['2027-06-14','2027-06-18']]},
-  {id:'agronomo', label:'Día del Agrónomo', kind:'dots', color:'#A8D8C8', text:'#245244', dates:['2027-02-22']},
-  {id:'reconocimiento', label:'Reconocimiento a alumnos de Alto Rendimiento Escolar', kind:'circle', color:'#7FB3D9', text:'#23445E', dates:['2026-10-23']},
-  {id:'admision', label:'Examen de admisión', kind:'circle', color:'#DDE08A', text:'#4E551E', dates:['2027-05-22']},
-  {id:'oferta', label:'Registro y publicación de oferta de asignaturas optativas y electivas', kind:'circle', color:'#93D6B5', text:'#1F4D38',
+  {id:'agronomo', label:'Día del Agrónomo', kind:'dots', color:'#7FD8C0', text:'#245244', dates:['2027-02-22']},
+  {id:'reconocimiento', label:'Reconocimiento a alumnos de Alto Rendimiento Escolar', kind:'circle', color:'#5FA8DC', text:'#23445E', dates:['2026-10-23']},
+  {id:'admision', label:'Examen de admisión', kind:'circle', color:'#DDE65A', text:'#4E551E', dates:['2027-05-22']},
+  {id:'oferta', label:'Registro y publicación de oferta de asignaturas optativas y electivas', kind:'circle', color:'#6FD3A3', text:'#1F4D38',
     ranges:[['2026-09-28','2026-10-02'],['2027-03-29','2027-04-02']]},
-  {id:'registro', label:'Registro de estudiantes en asignaturas optativas o electivas', kind:'stripes-h', color:'#6FC7A0', text:'#1F4D38',
+  {id:'registro', label:'Registro de estudiantes en asignaturas optativas o electivas', kind:'stripes-h', color:'#3FC48C', text:'#1F4D38',
     ranges:[['2026-10-05','2026-10-09'],['2027-04-05','2027-04-09']]},
-  {id:'vacaciones', label:'Vacaciones para estudiantes', kind:'block', color:'#8FC7DC', text:'#234E63', weekdaysOnly:true,
+  {id:'vacaciones', label:'Vacaciones para estudiantes', kind:'block', color:'#6FBCDD', text:'#234E63', weekdaysOnly:true,
     ranges:[['2026-07-01','2026-07-31'],['2026-12-21','2026-12-31'],['2027-01-04','2027-01-22'],['2027-06-28','2027-06-30']]},
-  {id:'actualizacion', label:'Actualización Docente', kind:'circle', color:'#D9A8D8', text:'#5A2E5A',
+  {id:'actualizacion', label:'Actualización Docente', kind:'circle', color:'#E58AD8', text:'#5A2E5A',
     ranges:[['2026-07-27','2026-07-31'],['2027-01-18','2027-01-22']]},
-  {id:'reporte-calif', label:'Reporte de calificaciones finales al Departamento de Servicios Escolares', kind:'stripes-v', color:'#EBC49A', text:'#6A4A26',
+  {id:'reporte-calif', label:'Reporte de calificaciones finales al Departamento de Servicios Escolares', kind:'stripes-v', color:'#F0B97A', text:'#6A4A26',
     ranges:[['2026-12-14','2026-12-18'],['2027-06-21','2027-06-25']]}
 ];
 const CAL_SEMESTRES = [['2026-08-03','2026-12-18'],['2027-01-25','2027-06-25']];
@@ -1018,10 +1018,10 @@ function calStatus(ds){
   return {cats, weekend, inSem, title};
 }
 function catSwatchStyle(c){
-  if(c.kind==='stripes-h') return 'background:repeating-linear-gradient(0deg,#6FC7A0 0 2px,#E2F3E8 2px 6px)';
-  if(c.kind==='stripes-v') return 'background:repeating-linear-gradient(90deg,#E0B57E 0 2px,#F7EBD8 2px 6px)';
-  if(c.kind==='dots') return 'background:radial-gradient(circle,#5FB39A 1.6px,#E4F4EE 1.8px);background-size:7px 7px';
-  if(c.kind==='lines') return 'background:linear-gradient(180deg,transparent 3px,#D97F7F 3px 5px,transparent 5px 9px,#D97F7F 9px 11px,transparent 11px)';
+  if(c.kind==='stripes-h') return 'background:repeating-linear-gradient(0deg,#3FC48C 0 2px,#E2F3E8 2px 6px)';
+  if(c.kind==='stripes-v') return 'background:repeating-linear-gradient(90deg,#EEA95C 0 2px,#F7EBD8 2px 6px)';
+  if(c.kind==='dots') return 'background:radial-gradient(circle,#2FAE8F 1.6px,#E4F4EE 1.8px);background-size:7px 7px';
+  if(c.kind==='lines') return 'background:linear-gradient(180deg,transparent 3px,#E86A6A 3px 5px,transparent 5px 9px,#E86A6A 9px 11px,transparent 11px)';
   return 'background:' + c.color;
 }
 function catChip(c){
@@ -1031,7 +1031,7 @@ function catChip(c){
   chip.appendChild(el('span',null,c.label));
   return chip;
 }
-const TASK_COLOR = '#A9B8E8', EVENT_COLOR = '#7FCFD1';
+const TASK_COLOR = '#93A8F0', EVENT_COLOR = '#4FD1D8';
 let calCursor = null, calSelected = null;
 function calClampCursor(y,m){
   const key = y + '-' + String(m+1).padStart(2,'0');
