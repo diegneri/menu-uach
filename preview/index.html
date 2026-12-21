@@ -4269,5 +4269,114 @@ html.pv-theme-animating *,html.pv-theme-animating *::before,html.pv-theme-animat
   },true);
 })();
 </script>
+
+<style id="previewDayNavStyle">
+/* Distribucion del menu segun la idea de Diego: flechas + calendario
+   arriba, fecha en todo el renglon. Solo vista previa, sin glass. */
+body #days{display:none !important}
+body .pv-daynav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+body .pv-daynav>button{width:48px;height:48px;flex:0 0 48px;border-radius:999px;box-sizing:border-box;
+ display:flex;align-items:center;justify-content:center;cursor:pointer;
+ background:var(--surface);border:1px solid var(--border);color:var(--text);
+ box-shadow:0 1px 2px rgba(0,0,0,.06);
+ transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .16s ease,opacity .16s ease}
+body .pv-daynav>button:active{transform:scale(.93);background:var(--accent-soft)}
+body .pv-daynav>button:disabled{opacity:.3;cursor:default;box-shadow:none}
+body .pv-daynav>button:disabled:active{transform:none;background:var(--surface)}
+body .pv-daynav #calBtn{color:var(--accent)}
+body .date-row{margin-top:2px}
+body #dateLabel{flex:1;width:100%;min-height:44px;height:auto;background:transparent !important;
+ border:none !important;box-shadow:none !important;border-radius:0;
+ font-size:17px;font-weight:600;color:var(--text);text-align:center;padding:10px 8px 4px}
+body #dateLabel:active{transform:none;background:transparent !important}
+body #dateLabel.is-today{color:var(--accent)}
+body #dateLabel.is-today::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+ background:var(--accent);margin-right:8px;vertical-align:2px}
+body #jumpBar{margin-top:14px}
+/* Calendario del menu: el dia actual se ve. Antes el numero quedaba en
+   color --on-accent (blanco) sobre fondo transparente: solo se veia el
+   anillo ten~ido. Ahora numero legible + anillo y fondo suave. */
+body .cal-grid button.today,body .mini-cal button.today{
+ color:var(--text);font-weight:700;opacity:1;
+ background:color-mix(in srgb,var(--accent) 10%,transparent);
+ box-shadow:inset 0 0 0 2px var(--accent)}
+body .cal-grid button.today.sel,body .mini-cal button.today.sel{
+ color:var(--on-accent);background:var(--accent);
+ box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on-accent) 65%,var(--accent))}
+/* Boton de Configuracion ten~ido fuerte con el color elegido,
+   como los iconos de antes. Sigue el acento de Apariencia. */
+body .pv-config-top{background:var(--accent);color:var(--on-accent);
+ border:1px solid var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 40%,transparent)}
+body .pv-config-top.active{background:color-mix(in srgb,var(--accent) 82%,#000);
+ color:var(--on-accent);border-color:color-mix(in srgb,var(--accent) 82%,#000)}
+@media (prefers-reduced-motion:reduce){
+ body .pv-daynav>button{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  /* Flechas de dia: anterior/siguiente entre los menus disponibles.
+     Se apagan cuando no hay menu de ese lado. */
+  var dateRow=document.querySelector('.date-row');
+  var calBtn=document.getElementById('calBtn');
+  var dateLabel=document.getElementById('dateLabel');
+  if(!dateRow||!calBtn||!dateLabel) return;
+  function arrow(dir,labelText,path){
+    var b=document.createElement('button');
+    b.type='button'; b.id=dir<0?'pvDayPrev':'pvDayNext';
+    b.setAttribute('aria-label',labelText); b.title=labelText;
+    b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+    b.onclick=function(){ var t=target(dir); if(t) setDay(t); };
+    return b;
+  }
+  var prev=arrow(-1,'Día anterior','M19 12H5M11 6l-6 6 6 6');
+  var next=arrow(1,'Día siguiente','M5 12h14M13 6l6 6-6 6');
+  var nav=document.createElement('div');
+  nav.className='pv-daynav';
+  dateRow.parentNode.insertBefore(nav,dateRow);
+  nav.appendChild(prev); nav.appendChild(calBtn); nav.appendChild(next);
+
+  function dates(){
+    var seen={}, out=[];
+    (typeof menus!=='undefined'?menus:[]).forEach(function(m){
+      if(m&&m.menuDate&&!seen[m.menuDate]){ seen[m.menuDate]=1; out.push(m.menuDate); }
+    });
+    return out.sort();
+  }
+  function target(dir){
+    if(typeof selected==='undefined'||!selected) return null;
+    var ds=dates(), t=null;
+    for(var i=0;i<ds.length;i++){
+      if(dir<0 && ds[i]<selected) t=ds[i];
+      if(dir>0 && ds[i]>selected){ t=ds[i]; break; }
+    }
+    return t;
+  }
+  function fmt(ds){
+    var s=new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'})
+      .format(parseDate(ds));
+    return s.charAt(0).toUpperCase()+s.slice(1);
+  }
+  var syncing=false;
+  function sync(){
+    if(syncing) return; syncing=true;
+    try{
+      prev.disabled=!target(-1);
+      next.disabled=!target(1);
+      if(typeof selected!=='undefined'&&selected){
+        var isToday=selected===todayStr(0);
+        var text=fmt(selected)+(isToday?' · Hoy':'');
+        if(dateLabel.textContent!==text) dateLabel.textContent=text;
+        dateLabel.classList.toggle('is-today',isToday);
+      }
+    }catch(e){}
+    syncing=false;
+  }
+  new MutationObserver(sync).observe(dateLabel,{childList:true,characterData:true,subtree:true});
+  var menuBox=document.getElementById('menu');
+  if(menuBox) new MutationObserver(sync).observe(menuBox,{childList:true});
+  sync();
+})();
+</script>
 </body>
 </html>
