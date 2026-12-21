@@ -5791,20 +5791,41 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
   var state=null, tokenSeq=0, queued=[];
   /* Origen de la invasión: el punto tocado que abrió la ventana. */
   var lastTap=null;
+  function centerOf(el){
+    if(!el||!el.getBoundingClientRect) return null;
+    var r=el.getBoundingClientRect();
+    if(!r.width||!r.height) return null;
+    return {x:r.left+r.width/2,y:r.top+r.height/2,t:Date.now()};
+  }
   document.addEventListener('pointerdown',function(e){
-    lastTap={x:e.clientX,y:e.clientY,t:Date.now()};
+    var el=e.target&&e.target.closest?
+      e.target.closest('button,a,[role="button"],input,select,textarea,label'):null;
+    lastTap=centerOf(el)||{x:e.clientX,y:e.clientY,t:Date.now()};
   },true);
-  function invasion(sheet){
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){
+      var c=centerOf(document.activeElement);
+      if(c) lastTap=c;
+    }
+  },true);
+  function invasion(sheet,point){
     var r=sheet.getBoundingClientRect();
     var x=r.left+r.width/2, y=r.top+24;
-    if(lastTap&&Date.now()-lastTap.t<1000){ x=lastTap.x; y=lastTap.y; }
-    var cx=Math.max(0,Math.min(r.width,x-r.left));
-    var cy=Math.max(0,Math.min(r.height,y-r.top));
+    if(point){ x=point.x; y=point.y; }
+    else if(lastTap&&Date.now()-lastTap.t<1000){ x=lastTap.x; y=lastTap.y; }
+    else if(sheet.id==='settingsSheet'&&cfgTop){
+      var c=centerOf(cfgTop); if(c){ x=c.x; y=c.y; }
+    }
+    /* Sin recortar al panel: el centro exacto del botón puede quedar
+       fuera de la hoja (engrane/campana en la esquina) y el círculo
+       debe nacer ahí, no pegado al borde ni en la X. */
+    var cx=x-r.left;
+    var cy=y-r.top;
     var rad=Math.ceil(Math.max(
       Math.hypot(cx,cy),Math.hypot(r.width-cx,cy),
       Math.hypot(cx,r.height-cy),Math.hypot(r.width-cx,r.height-cy)))+2;
     return {cx:cx,cy:cy,rad:rad,
-      from:'circle(14px at '+cx+'px '+cy+'px)',
+      from:'circle(0px at '+cx+'px '+cy+'px)',
       mid:'circle('+Math.round(rad*.55)+'px at '+cx+'px '+cy+'px)',
       near:'circle('+Math.round(rad*.88)+'px at '+cx+'px '+cy+'px)',
       to:'circle('+rad+'px at '+cx+'px '+cy+'px)'};
@@ -5879,7 +5900,7 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
   /* Punto medio pedido por Diego: se ve la animación, fluida y rápida,
      sin la espera larga de antes ni el parpadeo de la versión rápida.
      Invasión circular desde el punto tocado, hoja opaca (opacity 1). */
-  var OPEN_MS=500, CLOSE_MS=400;
+  var OPEN_MS=450, CLOSE_MS=450;
   var OPEN_EASE='cubic-bezier(.22,1,.36,1)';
   var CLOSE_EASE='cubic-bezier(.55,0,.85,.36)';
 
@@ -5942,9 +5963,7 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
     var inv=(state&&state.inv)?state.inv:invasion(sheet);
     var xBtn=sheet.querySelector('[data-close]');
     if(xBtn){
-      var xr=xBtn.getBoundingClientRect();
-      lastTap={x:xr.left+xr.width/2,y:xr.top+xr.height/2,t:Date.now()};
-      inv=invasion(sheet);
+      inv=invasion(sheet,centerOf(xBtn));
     }
     var from=inv.to;
     if(state&&state.anim){
@@ -5959,7 +5978,7 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
     if(overlay) overlay.classList.add('pv-invading');
     var fromRad=parseFloat((String(from).match(/circle\(([0-9.]+)px/)||[])[1]||inv.rad);
     var midClip=fromRad>inv.rad*.55 ? inv.mid
-      : 'circle('+Math.max(14,Math.round(fromRad*.45))+'px at '+inv.cx+'px '+inv.cy+'px)';
+      : 'circle('+Math.round(fromRad*.45)+'px at '+inv.cx+'px '+inv.cy+'px)';
     var anim=sheet.animate([
       {clipPath:from,opacity:1,offset:0},
       {clipPath:midClip,opacity:1,offset:.45},
