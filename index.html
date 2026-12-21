@@ -2456,7 +2456,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
 /* fondo bloqueado con ventana emergente abierta + aviso de cambios sin guardar */
 (function(){
   let locked=false, savedY=0;
-  function anyOpen(){ return !!document.querySelector('.sheet.open, .start-backdrop'); }
+  function anyOpen(){ return !!document.querySelector('.sheet.open, .start-backdrop, #pvHomeSuggestBackdrop, .pv-version-backdrop, .pv-confirm-backdrop, .confirm-backdrop:not([hidden])'); }
   function syncLock(){
     const open=anyOpen();
     if(open && !locked){
@@ -6242,7 +6242,7 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
      sigue al siguiente paso y tocar cualquier icono pone ese
      apartado. Página borrosita detrás. ===== */
   try{
-    var KEY='menu-tour-v6';
+    var KEY='menu-tour-v7';
     var raw=localStorage.getItem(KEY);
     var st=raw?JSON.parse(raw):{opens:0,done:false};
     st.opens=(st.opens||0)+1;
@@ -6317,7 +6317,7 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
     }
     function finish(){
       st.done=true;
-      try{ localStorage.setItem('menu-tour-v6',JSON.stringify(st)); }catch(e){}
+      try{ localStorage.setItem('menu-tour-v7',JSON.stringify(st)); }catch(e){}
       blur.classList.remove('show'); card.classList.remove('show');
       clone.classList.remove('show');
       document.body.classList.remove('pv-tour-on');
@@ -6423,7 +6423,7 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
   }
   function tourThisEntry(){
     try{
-      var st=JSON.parse(localStorage.getItem('menu-tour-v6')||'null');
+      var st=JSON.parse(localStorage.getItem('menu-tour-v7')||'null');
       return !!(st&&st.opens===2&&!st.done);
     }catch(e){ return false; }
   }
@@ -6452,11 +6452,10 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
       +'<div class="pv-home-guide" id="pvHomeGuide"></div>'
       +'</div>';
     document.body.appendChild(backdrop);
-    var oldOverflow=document.body.style.overflow;
-    document.body.style.overflow='hidden';
+    /* fondo bloqueado por el bloqueo general de ventanas:
+       sin scroll detrás y posición restaurada al cerrar */
     function close(done){
       backdrop.classList.remove('show');
-      document.body.style.overflow=oldOverflow;
       setTimeout(function(){
         backdrop.remove();
         if(done) done();
@@ -6518,6 +6517,14 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
           });
           wrap.classList.add('open');
           card.classList.add('expanded');
+          /* bajar sola hasta mostrar todo lo desplegado:
+             se repite mientras dura el despliegue (.38s) */
+          [60,200,340,460].forEach(function(ms){
+            setTimeout(function(){
+              if(openOs!==os) return;
+              card.scrollTo({top:card.scrollHeight,behavior:ms<460?'smooth':'auto'});
+            },ms);
+          });
         });
       });
       var auto=inner.querySelector('.wide-btn');
