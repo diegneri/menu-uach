@@ -5985,5 +5985,38 @@ body #viewConfig #tab-ajustes .pv-v1-screen .backup-btns>*{
   }
 })();
 </script>
+<style id="previewPillShapeConfigGapStyle">
+/* Pastilla del calendario: se alarga animando left/right reales, sin
+   scaleX, para que el radio redondo no se aplaste ni se ahueve. */
+body #viewMenu .pv-daynav #calBtn::before{
+  left:0;right:0;transform:none !important;border-radius:999px;
+  transition:left .3s cubic-bezier(.22,1,.36,1),right .3s cubic-bezier(.22,1,.36,1)}
+body #viewMenu .pv-daynav #calBtn.pv-expand-left::before{
+  left:calc(-100% - 4px);right:0;transform:none !important}
+body #viewMenu .pv-daynav #calBtn.pv-expand-right::before{
+  left:0;right:calc(-100% - 4px);transform:none !important}
+/* Ajustes: separacion pareja entre tarjetas (Menu del dia ya no va
+   pegada a Pantalla) y Vista al abrir identica a la version 1. */
+body #settingsSheet{scroll-padding-top:84px}
+body #viewConfig #tab-ajustes .set-group{margin:0 0 12px !important}
+body #viewConfig #tab-ajustes .set-group.pv-v1-group{
+  padding:6px 16px 16px;margin:0 0 12px !important;border-radius:20px}
+body #viewConfig #tab-ajustes .pv-v1-start>.sec-label{
+  font-size:14px;font-weight:400;color:var(--dim);margin:14px 0 8px}
+body #viewConfig #tab-ajustes .pv-v1-start .seg{
+  background:var(--track);border:1px solid var(--border);
+  border-radius:999px;padding:4px;gap:4px}
+body #viewConfig #tab-ajustes .pv-v1-start .seg button{
+  min-height:46px;padding:8px 4px;font-size:14px;font-weight:500;
+  color:var(--dim);border-radius:999px}
+body #viewConfig #tab-ajustes .pv-v1-start .seg button.active{
+  background:var(--surface);color:var(--text);font-weight:600;
+  box-shadow:var(--shadow)}
+body #viewConfig #tab-ajustes .pv-v1-start .desc{
+  font-size:14px;line-height:1.5;color:var(--dim);margin:8px 0 0 !important}
+@media (prefers-reduced-motion:reduce){
+  body #viewMenu .pv-daynav #calBtn::before{transition:none !important}
+}
+</style>
 </body>
 </html>
