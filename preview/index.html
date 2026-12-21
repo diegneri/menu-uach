@@ -4353,7 +4353,7 @@ body .pv-config-top.active{background:color-mix(in srgb,var(--accent) 82%,#000);
     return t;
   }
   function fmt(ds){
-    var s=new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'})
+    var s=new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})
       .format(parseDate(ds));
     return s.charAt(0).toUpperCase()+s.slice(1);
   }
@@ -4376,6 +4376,231 @@ body .pv-config-top.active{background:color-mix(in srgb,var(--accent) 82%,#000);
   var menuBox=document.getElementById('menu');
   if(menuBox) new MutationObserver(sync).observe(menuBox,{childList:true});
   sync();
+})();
+</script>
+
+<style id="previewDayMealWindowStyle">
+/* Flechas + calendario con los mismos botones de Ayer/Hoy/Mañana:
+   una sola pastilla segmentada (track gris, borde, celdas iguales),
+   calendario como celda elegida (superficie + sombra) y flechas tenues.
+   La fecha va debajo en todo el renglón, completa y con año. */
+body .pv-daynav{display:flex;align-items:stretch;justify-content:center;gap:4px;
+  width:min(100%,420px);margin:14px auto 0;padding:4px;box-sizing:border-box;
+  background:var(--track);border:1px solid var(--border);border-radius:999px}
+body .pv-daynav>button{flex:1 1 0;width:auto;height:44px;min-height:44px;max-height:44px;
+  border:none;border-radius:999px;background:transparent;color:var(--dim);box-shadow:none;
+  font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:transform .16s cubic-bezier(.22,1,.36,1),background-color .16s ease,color .16s ease,opacity .16s ease}
+body .pv-daynav>button:active{transform:scale(.96);background:var(--surface);color:var(--text)}
+body .pv-daynav>button:disabled{opacity:.32;cursor:default;box-shadow:none}
+body .pv-daynav>button:disabled:active{transform:none;background:transparent;color:var(--dim)}
+body .pv-daynav #calBtn{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+html[data-theme="dark"] body .pv-daynav #calBtn{background:#333E35;border:1px solid #46534A}
+body .pv-daynav #calBtn:active{background:var(--surface);color:var(--accent)}
+body .date-row{margin-top:2px}
+body #dateLabel{width:100%;text-align:center}
+
+/* Desayuno / Comida / Cena: cada apartado con borde en su color y
+   título más notorio, simétrico en claro y oscuro, sin glass. */
+body #menu>section{--pv-meal:var(--accent);margin:14px 0 0;padding:18px 16px 8px;
+  border:1.5px solid color-mix(in srgb,var(--pv-meal) 58%,var(--border));
+  border-radius:24px;background:color-mix(in srgb,var(--pv-meal) 4%,var(--surface));
+  box-shadow:0 1px 2px rgba(20,26,22,.05),0 6px 18px rgba(20,26,22,.04);
+  scroll-margin-top:140px}
+body #menu>section:first-of-type{margin-top:14px;padding-top:18px}
+body #menu>section+section{border-top:1.5px solid color-mix(in srgb,var(--pv-meal) 58%,var(--border))}
+body #menu>section.desayuno{--pv-meal:var(--meal-desayuno)}
+body #menu>section.comida{--pv-meal:var(--meal-comida)}
+body #menu>section.cena{--pv-meal:var(--meal-cena)}
+body #menu>section h2{font-size:22px;line-height:30px;font-weight:700;color:var(--pv-meal);gap:10px}
+body #menu>section h2 .bar{width:7px;height:24px;background:var(--pv-meal)}
+body #menu>section h2 .time{font-size:13px;font-weight:600;color:var(--pv-meal);
+  background:color-mix(in srgb,var(--pv-meal) 12%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--pv-meal) 32%,var(--border));
+  border-radius:999px;padding:4px 10px}
+body #menu>section ul{margin-top:8px}
+body #menu>section ul li{border-top-color:color-mix(in srgb,var(--pv-meal) 20%,var(--border))}
+html[data-theme="dark"] body #menu>section{
+  background:color-mix(in srgb,var(--pv-meal) 7%,var(--surface));
+  box-shadow:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.22)}
+
+/* Invasión circular en ventanas que valen la pena: sin animación CSS
+   extra de la hoja ni del fondo (eso duplicaba el oscurecimiento y se
+   veía un salto). El fondo lo anima una sola vez el script, al mismo
+   ritmo y con la misma curva que la ventana. */
+body .sheet.pv-invading{animation:none !important;box-shadow:none;will-change:clip-path}
+body .sheet.pv-invading *,body .sheet.pv-invading *::before,body .sheet.pv-invading *::after{animation:none !important}
+body .sheet.pv-closing{pointer-events:none}
+body #overlay.pv-invading{animation:none !important;will-change:opacity}
+@media (prefers-reduced-motion:reduce){
+  body .pv-daynav>button{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  /* Invasión circular desde el botón tocado, solo donde vale la pena:
+     SÍ: formulario (agregar/editar materia, clase, tarea, evento,
+     profesor), calendario mensual, guía de instalación y horarios
+     guardados. Son ventanas grandes de trabajo y el origen ayuda a
+     saber de dónde salieron.
+     NO: avisos (lectura menor), confirmaciones chicas, código,
+     ventana inicial ni cosas internas de Configuración: ahí la
+     invasión estorba y hace lenta una acción corta. Configuración
+     conserva la suya, ya puesta antes. */
+  var WORTHY={calSheet:1,formSheet:1,homeSheet:1,savedSheet:1};
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var overlay=document.getElementById('overlay');
+  var prevOpen=window.openSheet;
+  var prevClose=window.closeSheets;
+  var lastTrigger=null;      /* {x,y,t} del último toque */
+  var origins={};            /* id -> {x,y} desde donde invadió */
+  var busy=null;             /* {id,anim,overlayAnim,closing} */
+
+  function noteTrigger(e){
+    if(e.target && e.target.closest && e.target.closest('.sheet,.confirm-backdrop,.start-backdrop,.code-backdrop')) return;
+    var x=e.clientX,y=e.clientY;
+    if(!x&&!y){
+      var b=e.target.closest?e.target.closest('button,a,[role="button"]'):null;
+      if(b){ var r=b.getBoundingClientRect(); x=r.left+r.width/2; y=r.top+r.height/2; }
+    }
+    if(x||y) lastTrigger={x:x,y:y,t:Date.now()};
+  }
+  document.addEventListener('pointerdown',noteTrigger,true);
+  document.addEventListener('click',noteTrigger,true);
+
+  function clearOverlayAnim(){
+    if(!overlay) return;
+    if(overlay.getAnimations) overlay.getAnimations().forEach(function(a){ try{a.cancel();}catch(_){} });
+    overlay.classList.remove('pv-invading');
+    overlay.style.opacity='';
+  }
+  function geometry(sheet,pt){
+    var r=sheet.getBoundingClientRect();
+    var lx=pt.x-r.left, ly=pt.y-r.top;
+    var rad=Math.hypot(Math.max(lx,r.width-lx),Math.max(ly,r.height-ly));
+    return {lx:lx,ly:ly,rad:rad};
+  }
+  function originFor(id){
+    if(lastTrigger && Date.now()-lastTrigger.t<1500) return {x:lastTrigger.x,y:lastTrigger.y};
+    return {x:window.innerWidth/2,y:72};
+  }
+  function finishOpen(sheet){
+    sheet.classList.remove('pv-invading');
+    sheet.style.clipPath='';
+    clearOverlayAnim();
+    busy=null;
+  }
+  function animateIn(sheet,id){
+    var pt=originFor(id);
+    origins[id]=pt;
+    if(reduced || !sheet.animate) return;
+    var g=geometry(sheet,pt);
+    sheet.classList.add('pv-invading');
+    if(overlay) overlay.classList.add('pv-invading');
+    sheet.style.clipPath='circle(0px at '+g.lx+'px '+g.ly+'px)';
+    if(overlay) overlay.style.opacity='0';
+    void sheet.offsetWidth; /* primer cuadro recortado: sin destello */
+    var dur=480,ease='cubic-bezier(.65,0,.35,1)';
+    var anim=sheet.animate([
+      {clipPath:'circle(0px at '+g.lx+'px '+g.ly+'px)'},
+      {clipPath:'circle('+g.rad+'px at '+g.lx+'px '+g.ly+'px)'}
+    ],{duration:dur,easing:ease,fill:'both'});
+    var oAnim=null;
+    if(overlay) oAnim=overlay.animate([{opacity:0},{opacity:1}],
+      {duration:dur,easing:ease,fill:'both'});
+    busy={id:id,anim:anim,overlayAnim:oAnim,closing:false};
+    anim.onfinish=function(){
+      if(!busy||busy.anim!==anim) return;
+      anim.cancel(); if(oAnim) oAnim.cancel();
+      finishOpen(sheet);
+    };
+    anim.oncancel=function(){
+      if(busy&&busy.anim===anim&&!busy.closing) finishOpen(sheet);
+    };
+  }
+  function settleBusyInstant(){
+    if(!busy) return;
+    var sheet=document.getElementById(busy.id);
+    var wasClosing=busy.closing;
+    try{busy.anim.cancel();}catch(_){}
+    if(busy.overlayAnim){ try{busy.overlayAnim.cancel();}catch(_){} }
+    busy=null;
+    if(sheet){
+      sheet.classList.remove('pv-invading','pv-closing');
+      sheet.style.clipPath='';
+      if(wasClosing) sheet.classList.remove('open');
+    }
+    clearOverlayAnim();
+    if(wasClosing && overlay) overlay.classList.remove('open');
+  }
+
+  window.openSheet=function(id){
+    settleBusyInstant();
+    clearOverlayAnim(); /* ninguna animación vieja del fondo sobrevive */
+    var result=prevOpen(id);
+    var sheet=document.getElementById(id);
+    if(WORTHY[id]&&sheet&&sheet.classList.contains('open')) animateIn(sheet,id);
+    return result;
+  };
+
+  window.closeSheets=function(){
+    var open=null;
+    Object.keys(WORTHY).forEach(function(id){
+      var s=document.getElementById(id);
+      if(s&&s.classList.contains('open')) open={id:id,sheet:s};
+    });
+    if(!open||reduced||!open.sheet.animate){
+      settleBusyInstant();
+      clearOverlayAnim();
+      return prevClose();
+    }
+    if(busy&&busy.closing&&busy.id===open.id) return;
+    if(busy&&busy.anim){ try{busy.anim.cancel();}catch(_){} }
+    if(busy&&busy.overlayAnim){ try{busy.overlayAnim.cancel();}catch(_){} }
+    var sheet=open.sheet;
+    var pt=origins[open.id]||originFor(open.id);
+    var g=geometry(sheet,pt);
+    sheet.classList.add('pv-invading','pv-closing');
+    if(overlay) overlay.classList.add('pv-invading');
+    var dur=420,ease='cubic-bezier(.65,0,.35,1)';
+    var anim=sheet.animate([
+      {clipPath:'circle('+g.rad+'px at '+g.lx+'px '+g.ly+'px)'},
+      {clipPath:'circle(0px at '+g.lx+'px '+g.ly+'px)'}
+    ],{duration:dur,easing:ease,fill:'both'});
+    var oAnim=null;
+    if(overlay){
+      overlay.style.opacity='1';
+      oAnim=overlay.animate([{opacity:1},{opacity:0}],
+        {duration:dur,easing:ease,fill:'both'});
+    }
+    busy={id:open.id,anim:anim,overlayAnim:oAnim,closing:true};
+    function done(){
+      if(!busy||busy.anim!==anim) return;
+      busy=null;
+      anim.cancel(); if(oAnim) oAnim.cancel();
+      sheet.classList.remove('pv-invading','pv-closing');
+      sheet.style.clipPath='';
+      clearOverlayAnim();
+      prevClose();
+    }
+    anim.onfinish=done;
+    anim.oncancel=function(){ if(busy&&busy.anim===anim) done(); };
+  };
+
+  /* Las X de estas ventanas apuntaban a la función original de cierre:
+     se re-apuntan a la nueva para que también se recojan en círculo.
+     El aviso de cambios sin guardar del formulario sigue mandando:
+     su escucha va en captura y detiene el toque antes del onclick. */
+  Object.keys(WORTHY).forEach(function(id){
+    var sheet=document.getElementById(id);
+    if(!sheet) return;
+    sheet.querySelectorAll('[data-close]').forEach(function(b){
+      b.onclick=function(){ window.closeSheets(); };
+    });
+  });
+  /* Horarios guardados se crea después en el código, pero ya existe al
+     llegar aquí; si algún día se crea tarde, su X queda con el cierre
+     normal y la invasión de apertura sigue aplicando. */
 })();
 </script>
 </body>
