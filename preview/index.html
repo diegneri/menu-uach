@@ -3665,7 +3665,7 @@ body.pv-sheet-open #pvTopBtn{opacity:0 !important;pointer-events:none !important
     else window.showView('configuracion');
   };
 
-  /* 4) Botón de regresar arriba, solo en Calendario */
+  /* 4) Botón de regresar arriba (Calendario; luego también Menú y Horario) */
   var topBtn=document.createElement('button');
   topBtn.type='button'; topBtn.id='pvTopBtn';
   topBtn.setAttribute('aria-label','Subir hasta arriba');
@@ -3679,7 +3679,7 @@ body.pv-sheet-open #pvTopBtn{opacity:0 !important;pointer-events:none !important
   var ticking=false;
   function updateTop(){
     ticking=false;
-    var show=currentName()==='calendario' && window.scrollY>500;
+    var show=['menu','horario','calendario'].indexOf(currentName())>=0 && window.scrollY>500;
     topBtn.classList.toggle('show',show);
   }
   window.addEventListener('scroll',function(){
@@ -4145,9 +4145,9 @@ html.pv-theme-animating *,html.pv-theme-animating *::before,html.pv-theme-animat
     var anim=sheet.animate([
       {clipPath:'circle(0px at '+lx+'px '+ly+'px)'},
       {clipPath:'circle('+rad+'px at '+lx+'px '+ly+'px)'}
-    ],{duration:520,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+    ],{duration:430,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
     if(overlay) overlay.animate([{opacity:0},{opacity:1}],
-      {duration:520,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+      {duration:430,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
     anim.onfinish=function(){
       sheet.style.clipPath=''; anim.cancel();
       sheet.classList.remove('pv-invading');
@@ -4173,13 +4173,15 @@ html.pv-theme-animating *,html.pv-theme-animating *::before,html.pv-theme-animat
     var anim=sheet.animate([
       {clipPath:'circle('+rad+'px at '+lx+'px '+ly+'px)'},
       {clipPath:'circle(0px at '+lx+'px '+ly+'px)'}
-    ],{duration:460,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+    ],{duration:380,easing:'cubic-bezier(.55,0,.85,.36)',fill:'both'});
     if(overlay) overlay.animate([{opacity:1},{opacity:0}],
-      {duration:460,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
-    anim.onfinish=function(){ anim.cancel(); sheet.classList.remove('pv-invading');
-      if(overlay) overlay.classList.remove('pv-invading'); finishClose(); };
-    anim.oncancel=function(){ sheet.classList.remove('pv-invading');
-      if(overlay) overlay.classList.remove('pv-invading'); finishClose(); };
+      {duration:380,easing:'cubic-bezier(.55,0,.85,.36)',fill:'both'});
+    anim.onfinish=function(){ finishClose(); anim.cancel();
+      sheet.classList.remove('pv-invading');
+      if(overlay) overlay.classList.remove('pv-invading'); };
+    anim.oncancel=function(){ finishClose();
+      sheet.classList.remove('pv-invading');
+      if(overlay) overlay.classList.remove('pv-invading'); };
     return true;
   }
   window.pvOpenConfig=openConfig;
@@ -4365,7 +4367,7 @@ body .pv-config-top.active{background:color-mix(in srgb,var(--accent) 82%,#000);
       next.disabled=!target(1);
       if(typeof selected!=='undefined'&&selected){
         var isToday=selected===todayStr(0);
-        var text=fmt(selected)+(isToday?' · Hoy':'');
+        var text=fmt(selected);
         if(dateLabel.textContent!==text) dateLabel.textContent=text;
         dateLabel.classList.toggle('is-today',isToday);
       }
@@ -4447,7 +4449,7 @@ body #overlay.pv-invading{animation:none !important;will-change:opacity}
      ventana inicial ni cosas internas de Configuración: ahí la
      invasión estorba y hace lenta una acción corta. Configuración
      conserva la suya, ya puesta antes. */
-  var WORTHY={calSheet:1,formSheet:1,homeSheet:1,savedSheet:1};
+  var WORTHY={calSheet:1,formSheet:1,homeSheet:1,savedSheet:1,avisosSheet:1};
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var overlay=document.getElementById('overlay');
   var prevOpen=window.openSheet;
@@ -4500,7 +4502,7 @@ body #overlay.pv-invading{animation:none !important;will-change:opacity}
     sheet.style.clipPath='circle(0px at '+g.lx+'px '+g.ly+'px)';
     if(overlay) overlay.style.opacity='0';
     void sheet.offsetWidth; /* primer cuadro recortado: sin destello */
-    var dur=480,ease='cubic-bezier(.65,0,.35,1)';
+    var dur=400,ease='cubic-bezier(.22,1,.36,1)';
     var anim=sheet.animate([
       {clipPath:'circle(0px at '+g.lx+'px '+g.ly+'px)'},
       {clipPath:'circle('+g.rad+'px at '+g.lx+'px '+g.ly+'px)'}
@@ -4562,7 +4564,7 @@ body #overlay.pv-invading{animation:none !important;will-change:opacity}
     var g=geometry(sheet,pt);
     sheet.classList.add('pv-invading','pv-closing');
     if(overlay) overlay.classList.add('pv-invading');
-    var dur=420,ease='cubic-bezier(.65,0,.35,1)';
+    var dur=350,ease='cubic-bezier(.55,0,.85,.36)';
     var anim=sheet.animate([
       {clipPath:'circle('+g.rad+'px at '+g.lx+'px '+g.ly+'px)'},
       {clipPath:'circle(0px at '+g.lx+'px '+g.ly+'px)'}
@@ -4577,11 +4579,13 @@ body #overlay.pv-invading{animation:none !important;will-change:opacity}
     function done(){
       if(!busy||busy.anim!==anim) return;
       busy=null;
+      /* atómico: ocultar primero, limpiar después; cancelar antes de
+         ocultar dejaba pintar un cuadro con la ventana completa */
+      prevClose();
       anim.cancel(); if(oAnim) oAnim.cancel();
       sheet.classList.remove('pv-invading','pv-closing');
       sheet.style.clipPath='';
       clearOverlayAnim();
-      prevClose();
     }
     anim.onfinish=done;
     anim.oncancel=function(){ if(busy&&busy.anim===anim) done(); };
@@ -4697,6 +4701,10 @@ body #viewMenu #menu .empty{padding-top:44px}
         if(ps[0]&&ps[0].textContent!==msg) ps[0].textContent=msg;
         var note='Cuando la comisión lo publique, aparecerá aquí. Puedes moverte con las flechas o elegir otro día en el calendario.';
         if(ps[1]&&ps[1].textContent!==note) ps[1].textContent=note;
+        var rev='Las revisiones son automáticas; si todavía no es la siguiente revisión, el menú puede o no estar publicado aún: consúltalo directamente en ';
+        if(ps[2]&&ps[2].textContent.indexOf('Las revisiones son automáticas;')!==0){
+          ps[2].innerHTML=rev+'<a href="https://www.instagram.com/comisiondealimentacionuach" target="_blank" rel="noopener">@comisiondealimentacionuach</a>.';
+        }
       }
       if(jumpBar){
         var show=true;
@@ -4816,6 +4824,290 @@ body.view-menu .pv-bell{display:flex}
   });
   paint();
   load();
+})();
+</script>
+
+<style id="previewDiego20261221Style">
+/* Fecha de hoy: sin punto y sin «Hoy». Se destaca tiñendo el borde de
+   su barrita con el color elegido, sin hacerlo más grueso (sigue 1px),
+   y subiendo un tonito el fondo del botón. */
+body #viewMenu #dateLabel.is-today::before{display:none !important;content:none !important}
+body #viewMenu #dateLabel.is-today{
+  border:1px solid var(--accent) !important;
+  background:color-mix(in srgb,var(--accent) 18%,var(--surface)) !important;
+  color:var(--accent)}
+body #viewMenu #dateLabel.is-today:active{
+  background:color-mix(in srgb,var(--accent) 24%,var(--surface)) !important}
+
+/* Corte al cerrar: la sombra de la ventana quedaba recortada por el
+   círculo de golpe al empezar a cerrar y reaparecía de golpe al terminar
+   de abrir. Ahora la sombra se desvanece/entrar suave y mientras invade
+   no hay sombra que recortar; el borde mantiene el contorno. */
+body .sheet{transition:box-shadow .2s ease}
+body .sheet.pv-invading,#settingsSheet.pv-invading{box-shadow:none !important}
+body #calSheet,body #formSheet,body #homeSheet,body #savedSheet,
+body #avisosSheet,body #settingsSheet{border:1px solid var(--border)}
+
+/* Pie del Menú: sin botón Avisos ni Compartir menú; quedan Compartir
+   página y Agregar a pantalla de inicio, parejos y simétricos. */
+body #viewMenu footer #avisosBtn,
+body #viewMenu footer #shareMenuBtn,
+body #viewMenu footer .share-strip{display:none !important}
+body #viewMenu footer .pv-foot-row{display:flex;gap:10px;margin-top:18px}
+body #viewMenu footer .pv-foot-row>*{
+  flex:1 1 0;min-width:0;min-height:56px;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:999px;padding:8px 12px;font-family:inherit;font-size:14.5px;
+  font-weight:600;line-height:1.25;text-align:center;cursor:pointer}
+body #viewMenu footer #sharePageBtn{
+  border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}
+body #viewMenu footer #addHomeBtn{
+  border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
+body #viewMenu footer #updated{margin-top:18px}
+body #viewMenu footer #updated + p{margin-top:6px}
+@media (prefers-reduced-motion:reduce){
+  body .sheet{transition:none !important}
+}
+</style>
+<script>
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== Corte al cerrar: el contenido de atrás no se redibuja a mitad
+     del cierre. Antes, al guardar una tarea (por ejemplo) el código
+     cerraba la ventana y enseguida redibujaba el horario: ese cambio se
+     veía detrás del fondo mientras la ventana se recogía y parecía que
+     la página se actualizaba con un corte. Ahora los redibujos pedidos
+     durante el cierre se guardan y se aplican en el mismo cuadro en que
+     la ventana ya desapareció, antes de pintar. ===== */
+  var closing=false, queued=[];
+  function anySheetOpen(){ return !!document.querySelector('.sheet.open'); }
+  function flush(){
+    if(anySheetOpen()) return;
+    closing=false;
+    var q=queued; queued=[];
+    q.forEach(function(fn){ try{ fn(); }catch(e){} });
+  }
+  new MutationObserver(flush).observe(document.body,
+    {subtree:true,attributes:true,attributeFilter:['class']});
+  function defer(fn){
+    return function(){
+      var args=arguments, self=this;
+      if(closing){ queued.push(function(){ fn.apply(self,args); }); return; }
+      return fn.apply(self,args);
+    };
+  }
+  ['render','renderHorario','renderCal'].forEach(function(name){
+    if(typeof window[name]==='function') window[name]=defer(window[name]);
+  });
+  /* Elegir día en el calendario redibujaba el menú antes de cerrar:
+     se difiere igual, para que el cambio no se vea tras el fondo. */
+  if(typeof window.setDay==='function'){
+    var origSetDay=window.setDay;
+    window.setDay=function(ds){
+      var cal=document.getElementById('calSheet');
+      if(cal&&cal.classList.contains('open')){
+        queued.push(function(){ origSetDay(ds); });
+        return;
+      }
+      return origSetDay(ds);
+    };
+  }
+  var prevClose=window.closeSheets;
+  window.closeSheets=function(){
+    if(anySheetOpen()) closing=true;
+    var r=prevClose.apply(this,arguments);
+    if(!anySheetOpen()) flush();
+    return r;
+  };
+
+  /* ===== Campanita: abre Avisos con la misma invasión circular que las
+     demás ventanas (avisosSheet ya entró a esa lista) y marca vistos.
+     Se captura el abrir original antes de eliminar el botón de abajo. */
+  var avisosBtn=document.getElementById('avisosBtn');
+  var openAvisos=avisosBtn?avisosBtn.onclick:null;
+  var bell=document.getElementById('pvAvisosBell');
+  function markAvisosSeen(){
+    fetch('../avisos.json',{cache:'no-cache'})
+      .then(function(r){ return r.ok?r.json():{avisos:[]}; })
+      .then(function(j){
+        var hoy=(typeof todayStr==='function')?todayStr(0)
+          :new Date().toISOString().slice(0,10);
+        var seen=[];
+        try{ seen=JSON.parse(localStorage.getItem('menu-avisos-vistos-v1')||'[]');
+          if(!Array.isArray(seen)) seen=[]; }catch(e){}
+        (j.avisos||[]).forEach(function(a){
+          var vigente=a.vigenteHasta?a.vigenteHasta>=hoy
+            :(a.publicado&&new Date(new Date(a.publicado+'T12:00:00').getTime()+7*864e5)
+              .toISOString().slice(0,10)>=hoy);
+          var id=a.id||a.url||a.titulo||'';
+          if(vigente&&id&&seen.indexOf(id)<0) seen.push(id);
+        });
+        try{ localStorage.setItem('menu-avisos-vistos-v1',
+          JSON.stringify(seen.slice(-50))); }catch(e){}
+        if(bell){
+          bell.classList.remove('has-pending');
+          var badge=bell.querySelector('.pv-bell-badge');
+          if(badge) badge.textContent='';
+          bell.setAttribute('aria-label','Avisos de la comisión');
+        }
+      }).catch(function(){});
+  }
+  if(bell&&openAvisos){
+    bell.onclick=function(){
+      openAvisos.call(avisosBtn);
+      markAvisosSeen();
+    };
+  }
+
+  /* ===== Desayuno/Comida/Cena: al tocar, la pantalla queda exactamente
+     donde se ve todo ese apartado, sin bajar ni subir después. Se
+     descuenta la barra pegajosa de arriba y la barra inferior; si el
+     apartado cabe entre las dos, queda completo a la vista, y si es más
+     alto que la pantalla, su título queda justo bajo la barra. ===== */
+  document.querySelectorAll('#jumpBar button[data-target]').forEach(function(b){
+    b.onclick=function(){
+      var el=document.getElementById(b.dataset.target);
+      if(!el) return;
+      var bar=document.getElementById('jumpBar');
+      var nav=document.querySelector('.bottom-nav');
+      var topSpace=8+(bar?bar.offsetHeight:54)+12;
+      var bottomSpace=(nav?nav.offsetHeight:54)+22;
+      var availTop=topSpace;
+      var availBottom=window.innerHeight-bottomSpace;
+      var h=el.offsetHeight;
+      var desiredTop=availTop;
+      if(h<=availBottom-availTop){
+        /* cabe completo: que tampoco quede tapado por la barra inferior */
+        desiredTop=Math.min(availTop,availBottom-h);
+        if(desiredTop<availTop) desiredTop=availTop;
+      }
+      var target=el.getBoundingClientRect().top+window.scrollY-desiredTop;
+      var max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+      target=Math.max(0,Math.min(max,target));
+      window.scrollTo({top:target,behavior:reduced?'auto':'smooth'});
+    };
+  });
+
+  /* ===== Pie del Menú, orden nuevo:
+     Compartir página | Agregar a pantalla de inicio, y al final
+     Última revisión + Fuente. Sin botón Avisos. ===== */
+  var footer=document.querySelector('#viewMenu footer');
+  if(footer){
+    if(avisosBtn) avisosBtn.remove();
+    var sharePage=document.getElementById('sharePageBtn');
+    var addHome=document.getElementById('addHomeBtn');
+    var updated=document.getElementById('updated');
+    var src=null;
+    footer.querySelectorAll('p').forEach(function(p){
+      if(p.textContent.indexOf('Fuente:')===0) src=p;
+    });
+    if(src){
+      src.innerHTML='Fuente: <a href="https://www.instagram.com/comisiondealimentacionuach" target="_blank" rel="noopener">@comisiondealimentacionuach</a> en Instagram. El menú está sujeto a las publicaciones de la comisión; esta página solo muestra lo que se publica en la página oficial.';
+    }
+    if(sharePage){
+      var icon=sharePage.querySelector('svg');
+      sharePage.textContent='';
+      if(icon) sharePage.appendChild(icon);
+      sharePage.appendChild(document.createTextNode('Compartir página'));
+      sharePage.setAttribute('aria-label','Compartir página');
+      sharePage.onclick=async function(){
+        var data={title:'Menú UACh',
+          text:'Menú del día, mi horario y calendario escolar de Chapingo',
+          url:'https://diegneri.github.io/menu-uach/'};
+        try{
+          if(navigator.share) await navigator.share(data);
+          else{
+            await navigator.clipboard.writeText(data.url);
+            var old=sharePage.lastChild;
+            if(old) old.textContent='Enlace copiado';
+            setTimeout(function(){ if(old) old.textContent='Compartir página'; },2000);
+          }
+        }catch(e){}
+      };
+    }
+    if(addHome) addHome.textContent='＋ Agregar a pantalla de inicio';
+    var row=document.createElement('div');
+    row.className='pv-foot-row';
+    if(sharePage) row.appendChild(sharePage);
+    if(addHome) row.appendChild(addHome);
+    var note=document.getElementById('shareNote');
+    footer.appendChild(row);
+    if(note) footer.appendChild(note);
+    if(updated) footer.appendChild(updated);
+    if(src) footer.appendChild(src);
+  }
+})();
+</script>
+
+<style id="previewArrowStretchStyle">
+/* Flechas de día más notorias como botones, sin romper la pastilla:
+   fondo apenas más claro que el track, borde discreto y sombra suave,
+   con respuesta clara al toque. */
+body .pv-daynav>button{position:relative}
+body .pv-daynav #pvDayPrev,body .pv-daynav #pvDayNext{
+  background:color-mix(in srgb,var(--surface) 62%,var(--track));
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px var(--border),0 1px 2px rgba(0,0,0,.07);
+  z-index:1}
+body .pv-daynav #pvDayPrev:active,body .pv-daynav #pvDayNext:active{
+  background:var(--surface);color:var(--accent);transform:scale(.95);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,var(--border)),
+    0 1px 3px rgba(0,0,0,.10)}
+/* El relleno blanco del calendario vive en su ::before, para poder
+   estirarse hacia la flecha sin deformar el icono. */
+body .pv-daynav #calBtn{background:transparent;box-shadow:none;z-index:2}
+body .pv-daynav #calBtn::before{
+  content:"";position:absolute;inset:0;border-radius:999px;z-index:0;
+  background:var(--surface);box-shadow:var(--shadow);
+  border:1px solid transparent;box-sizing:border-box;
+  transition:transform .28s cubic-bezier(.22,1.25,.36,1)}
+html[data-theme="dark"] body .pv-daynav #calBtn{background:transparent;border:none}
+html[data-theme="dark"] body .pv-daynav #calBtn::before{
+  background:#333E35;border-color:#46534A}
+body .pv-daynav #calBtn svg{position:relative;z-index:1}
+body .pv-daynav #calBtn.pv-stretch-left::before{
+  transform-origin:right center;transform:scaleX(var(--pv-stretch,1.55))}
+body .pv-daynav #calBtn.pv-stretch-right::before{
+  transform-origin:left center;transform:scaleX(var(--pv-stretch,1.55))}
+@media (prefers-reduced-motion:reduce){
+  body .pv-daynav #calBtn::before{transition:none !important}
+  body .pv-daynav #calBtn.pv-stretch-left::before,
+  body .pv-daynav #calBtn.pv-stretch-right::before{transform:none}
+}
+</style>
+<script>
+(function(){
+  /* Guiño al tocar una flecha: el relleno blanco del calendario se
+     alarga hacia esa flecha hasta tocarla y regresa suave. La medida
+     se calcula con la geometría real, para que llegue justo a la
+     flecha en cualquier ancho sin tapar su icono. */
+  var cal=document.getElementById('calBtn');
+  var prev=document.getElementById('pvDayPrev');
+  var next=document.getElementById('pvDayNext');
+  if(!cal||!prev||!next) return;
+  var timer=0;
+  function stretch(dir,arrow){
+    var cr=cal.getBoundingClientRect(), ar=arrow.getBoundingClientRect();
+    if(!cr.width) return;
+    var ext=dir<0 ? (cr.left-ar.right+18) : (ar.left-cr.right+18);
+    var scale=(cr.width+Math.max(0,ext))/cr.width;
+    cal.style.setProperty('--pv-stretch',scale.toFixed(3));
+    cal.classList.remove('pv-stretch-left','pv-stretch-right');
+    void cal.offsetWidth;
+    cal.classList.add(dir<0?'pv-stretch-left':'pv-stretch-right');
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      cal.classList.remove('pv-stretch-left','pv-stretch-right');
+    },340);
+  }
+  [[prev,-1],[next,1]].forEach(function(pair){
+    var arrow=pair[0], dir=pair[1];
+    arrow.addEventListener('pointerdown',function(){ stretch(dir,arrow); });
+    arrow.addEventListener('click',function(e){
+      if(e.detail===0) stretch(dir,arrow); /* teclado */
+    });
+  });
 })();
 </script>
 </body>
