@@ -8,11 +8,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FBFAF7">
 <meta name="apple-mobile-web-app-title" content="Menú UACh">
-<link rel="apple-touch-icon" href="../icon.png">
-<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/png" href="../icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <title>Menú del día — Universidad Autónoma Chapingo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -592,7 +592,6 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
       <input type="color" id="accentColor" aria-label="Elige un color">
     </label>
     <p class="desc" style="font-size:13.5px;line-height:1.5;color:var(--dim);margin:8px 2px 0">El azul es el color predeterminado. Toca el botón y elige el que quieras.</p>
-    <div class="chips" id="swatches" style="display:none"></div>
   </div>
   <div id="tab-fuentes" style="display:none">
     <p class="sec-title">Fuentes</p>
@@ -4260,7 +4259,7 @@ body #viewMenu #menu section:first-of-type{padding-top:14px}
    corto. Antes la bolita tardaba .28s con overshoot y encima se estiraba
    y asentaba a los 170ms (casi medio segundo en total), el icono/nombre
    tardaban .28s y la vista entraba en .26s con escalonado: se veia lenta. */
-.bottom-nav{will-change:transform;transition:opacity .18s ease,transform .18s ease}
+.bottom-nav{transition:opacity .18s ease,transform .18s ease}
 .bottom-nav .nav-pill{will-change:transform;transition:transform .16s cubic-bezier(.22,1,.36,1),opacity .12s ease}
 .bottom-nav.dragging .nav-pill{transition:none}
 .bottom-nav button{transition:color .14s ease}
@@ -7107,10 +7106,10 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     };
   }
 
-  /* ===== Sonidos suaves generados, sin archivos =====
-     Variedad por acción, todos cortos y bajitos. Solo suenan
-     si la persona activó Sonidos en Configuración. */
-  var audioCtx=null,noiseBuf=null,lastSound={};
+  /* ===== Sonidos elementales generados, sin archivos =====
+     Solo cambiar de apartado, abrir, cerrar y confirmar.
+     Apagados por defecto: solo si la persona los activó. */
+  var audioCtx=null,lastSound={};
   function tone(f0,f1,dur,delay,vol,type){
     var t=audioCtx.currentTime+(delay||0);
     var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
@@ -7123,24 +7122,6 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(t); osc.stop(t+dur+0.02);
   }
-  function whoosh(up){
-    var t=audioCtx.currentTime;
-    if(!noiseBuf){
-      noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*0.25,audioCtx.sampleRate);
-      var d=noiseBuf.getChannelData(0);
-      for(var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
-    }
-    var src=audioCtx.createBufferSource(); src.buffer=noiseBuf;
-    var filter=audioCtx.createBiquadFilter(); filter.type="bandpass"; filter.Q.value=1.1;
-    filter.frequency.setValueAtTime(up?420:1150,t);
-    filter.frequency.exponentialRampToValueAtTime(up?1250:430,t+0.18);
-    var gain=audioCtx.createGain();
-    gain.gain.setValueAtTime(0.0001,t);
-    gain.gain.exponentialRampToValueAtTime(0.022,t+0.05);
-    gain.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
-    src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-    src.start(t); src.stop(t+0.22);
-  }
   function playSound(kind){
     if(!soundOn()) return;
     var now=performance.now();
@@ -7152,39 +7133,21 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
       if(!audioCtx) audioCtx=new AC();
       if(audioCtx.state==="suspended") audioCtx.resume();
       switch(kind){
-        case "section": whoosh(true); tone(520,760,0.09,0.02,0.028); break;
-        case "open": tone(430,780,0.14,0,0.038); break;
-        case "close": tone(720,430,0.12,0,0.032); break;
-        case "next": tone(560,860,0.08,0,0.034,"triangle"); break;
-        case "prev": tone(820,540,0.08,0,0.034,"triangle"); break;
-        case "switchOn": tone(620,620,0.06,0,0.034); tone(880,880,0.08,0.055,0.034); break;
-        case "switchOff": tone(760,760,0.06,0,0.03); tone(520,520,0.08,0.055,0.03); break;
-        case "save": tone(660,660,0.07,0,0.036); tone(990,990,0.1,0.065,0.036); break;
-        case "delete": tone(540,360,0.13,0,0.034,"triangle"); tone(330,240,0.1,0.07,0.026,"triangle"); break;
-        case "check": tone(740,740,0.06,0,0.034); tone(1110,1110,0.09,0.055,0.032); break;
-        case "bell": tone(1040,980,0.16,0,0.03); tone(1560,1480,0.12,0.02,0.014); break;
-        case "click": tone(900,760,0.045,0,0.024,"triangle"); break;
-        default: tone(540,780,0.085,0,0.04); break; /* pop */
+        /* Solo elementales, un tono simple cada uno */
+        case "section": tone(560,700,0.07,0,0.03); break;
+        case "open": tone(520,720,0.09,0,0.032); break;
+        case "close": tone(680,500,0.08,0,0.028); break;
+        case "confirm": tone(660,880,0.09,0,0.032); break;
       }
     }catch(e){}
   }
-  function pop(){ playSound("pop"); }
   document.addEventListener("click",function(e){
     if(!e.target.closest||!soundOn()) return;
     var t=e.target;
-    var sw=t.closest(".switch");
-    if(sw){ playSound(sw.classList.contains("on")?"switchOff":"switchOn"); return; }
-    if(t.closest(".task-delete-btn,#formDelete,.subidos-del,.confirm-btn.danger,.pv-confirm-yes,.mini-btn.danger")){ playSound("delete"); return; }
-    if(t.closest("#formSave,.start-save,.confirm-btn.primary")){ playSound("save"); return; }
-    if(t.closest(".task-check")){ playSound("check"); return; }
-    if(t.closest("[data-close],.sheet .x,#pvHomeSuggest .x")){ playSound("close"); return; }
-    if(t.closest("#pvDayNext,#calNext")){ playSound("next"); return; }
-    if(t.closest("#pvDayPrev,#calPrev")){ playSound("prev"); return; }
-    if(t.closest("#pvAvisosBell,#avisosBtn")){ playSound("bell"); return; }
     if(t.closest("[data-bottom-go]")){ playSound("section"); return; }
-    if(t.closest(".pv-config-top,#settingsBtn,.cfg-open,#calBtn,#calAddEvent,#savedBtn,#savedHorBtn,.add-btn,.edit-btn")){ playSound("open"); return; }
-    if(t.closest("#horTabs button,#settingsTabs button,#jumpBar button,.clases-jump button,.seg button,.tabs button,.day-tabs button,.contact-opt,.pv-contact-toggle")){ playSound("click"); return; }
-    if(t.closest("button")) playSound("pop");
+    if(t.closest("[data-close],.sheet .x,#pvHomeSuggest .x")){ playSound("close"); return; }
+    if(t.closest("#formSave,.start-save,.confirm-btn.primary")){ playSound("confirm"); return; }
+    if(t.closest(".pv-config-top,#settingsBtn,.cfg-open,#calBtn,#calAddEvent,#savedBtn,#savedHorBtn,.add-btn")){ playSound("open"); return; }
   },true);
 
   /* ===== Cascada estilo reel: título primero, tarjetas en su lugar =====
@@ -7311,7 +7274,7 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
       sw.setAttribute("aria-pressed",on?"true":"false");
       try{ localStorage.setItem(key,on?"1":"0"); }catch(e){}
       if(onChange) onChange(on);
-      if(key==="menu-sounds"&&on) playSound("switchOn");
+      if(key==="menu-sounds"&&on) playSound("confirm");
     };
     row.append(txt,sw);
     return row;
@@ -7349,7 +7312,7 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
         applyAnimPref();
       }));
     animGroup.appendChild(makeToggle("Sonidos",
-      "Sonidos suaves al cambiar de apartado y tocar botones. Apagado por defecto.",
+      "Sonidos simples al cambiar de apartado, abrir, cerrar y confirmar. Apagado por defecto.",
       "menu-sounds",soundStored,null));
     if(qrGroup) ajustes.insertBefore(animGroup,qrGroup);
     else ajustes.appendChild(animGroup);
