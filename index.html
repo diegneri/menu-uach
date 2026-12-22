@@ -544,7 +544,7 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
 
 <div class="sheet" id="calSheet">
   <div class="sheet-head"><h3 class="plain">Elegir día</h3><button class="x" data-close aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-  <p class="cal-note" style="margin-top:4px">Toca un día para ver su menú. Puedes ver hasta 2 semanas atrás y mañana.</p>
+  <p class="cal-note" style="margin-top:4px">Toca un día para ver su menú. De días pasados solo se pueden elegir los que tienen menú publicado, hasta 2 semanas atrás; hoy y mañana siempre se pueden elegir.</p>
   <div id="calMonths"></div>
   <p class="cal-note">El punto marca los días con menú publicado.</p>
 </div>
@@ -1218,8 +1218,16 @@ function renderCalendario(){
     renderActTable('actPosgrado', ACT_POSGRADO, ['Otoño 2026','Primavera 2027','Verano 2027']);
   }
 }
-$('calPrev').onclick = ()=>{ let y=calCursor.y, m=calCursor.m-1; if(m<0){ m=11; y--; } calCursor = calClampCursor(y,m); renderEscGrid(); };
-$('calNext').onclick = ()=>{ let y=calCursor.y, m=calCursor.m+1; if(m>11){ m=0; y++; } calCursor = calClampCursor(y,m); renderEscGrid(); };
+function calGoMonth(y,m){
+  calCursor = calClampCursor(y,m);
+  const today = parseDate(todayStr(0));
+  calSelected = (today.getUTCFullYear()===calCursor.y && today.getUTCMonth()===calCursor.m)
+    ? todayStr(0)
+    : new Date(Date.UTC(calCursor.y, calCursor.m, 1)).toISOString().slice(0,10);
+  renderEscGrid(); renderCalCard();
+}
+$('calPrev').onclick = ()=>{ let y=calCursor.y, m=calCursor.m-1; if(m<0){ m=11; y--; } calGoMonth(y,m); };
+$('calNext').onclick = ()=>{ let y=calCursor.y, m=calCursor.m+1; if(m>11){ m=0; y++; } calGoMonth(y,m); };
 $('calToday').onclick = ()=>{
   const t = parseDate(todayStr(0));
   calCursor = calClampCursor(t.getUTCFullYear(), t.getUTCMonth());
@@ -2512,8 +2520,8 @@ function taskForm(existing){
     title: existing ? 'Editar tarea' : 'Nueva tarea',
     fields: [
       subjectNames.length
-        ? {id:'subject', label:'Materia', type:'select', value:t.subject || subjectNames[0], options:subjectNames.map(n=>({value:n,label:n}))}
-        : {id:'subject', label:'Materia', type:'text', value:t.subject, list:'dlMaterias', maxLength:80, placeholder:'Ej. Matemáticas'},
+        ? {id:'subject', label:'Materia (opcional)', type:'select', value:t.subject || '', options:[{value:'',label:'Sin materia'}].concat(subjectNames.map(n=>({value:n,label:n})))}
+        : {id:'subject', label:'Materia (opcional)', type:'text', value:t.subject, list:'dlMaterias', maxLength:80, placeholder:'Sin materia'},
       {id:'name', label:'Nombre de la tarea', type:'text', value:t.name, maxLength:120, placeholder:'Ej. Ejercicios del capítulo 3'},
       {id:'notes', label:'Notas (de qué trata)', type:'text', value:t.notes, maxLength:300, placeholder:'Ej. Páginas 40 a 45, en libreta'},
       {id:'due', label:'Fecha de entrega', type:'date', value:t.due}
@@ -7582,6 +7590,18 @@ body.pv-no-anim .switch.pv-anim-switch.pv-squash::after{
  body.pv-no-anim .switch.pv-anim-switch,
  body.pv-no-anim .switch.pv-anim-switch::after{transition:none !important}
  body.pv-no-anim .switch.pv-anim-switch.pv-squash::after{animation:none !important}}
+</style>
+<style id="pvRevision20261222">
+/* Revisión 2026-12-22: el botón Subir no tapa Compartir al final */
+body main{padding-bottom:calc(198px + env(safe-area-inset-bottom))}
+body #settingsSheet main,body #viewConfig{padding-bottom:8px}
+/* Fuentes: el usuario no se parte a mitad de palabra */
+#viewConfig .links .t2{font-size:12.8px;overflow-wrap:break-word;word-break:normal}
+/* Apariencia/Fuentes sin hueco reservado ni margen final de más */
+#viewConfig #tab-apariencia .set-group,#viewConfig #tab-fuentes .set-group{
+ content-visibility:visible;contain-intrinsic-size:none}
+#viewConfig #tab-apariencia .set-group:last-child,
+#viewConfig #tab-fuentes .set-group:last-child{margin-bottom:0}
 </style>
 </body>
 
