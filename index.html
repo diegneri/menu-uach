@@ -7741,6 +7741,17 @@ body #homeSheet .pv-home-auto-msg.show{display:block}
   window.pvOpenHomeGuide=openGuide;
 })();
 </script>
+<style id="pvMenuFooterGapFix20261222">
+/* Hueco entre la última comida y Última revisión: contenedores del
+   pie ya vacíos/ocultos (foot-btns, foot-half) sumaban sus márgenes
+   al padding del footer y al margen de #updated. Sin espacio
+   reservado: solo la separación normal pareja. */
+body #viewMenu footer{margin-top:14px;padding-top:14px}
+body #viewMenu footer .foot-btns:empty,
+body #viewMenu footer .foot-half,
+body #viewMenu footer .pv-foot-row:empty{display:none !important;margin:0 !important}
+body #viewMenu footer #updated{margin-top:0 !important}
+</style>
 </body>
 
 </html>
