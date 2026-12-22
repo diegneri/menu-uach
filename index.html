@@ -7362,6 +7362,160 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
   }
 })();
 </script>
+
+<style id="pvTips157Style">
+/* Tips 1, 5 y 7 del reel (2026-12-22): filas escalonadas,
+   aplasta y estira, seguimiento. Solo transform/opacity/scale,
+   sin blur ni layout: fluidez en Android y sin vibracion. */
+/* 5) La bolita se estira al deslizarse (interruptores y pastillas).
+   scale es propiedad aparte de transform, asi no pelea con el
+   translateX que coloca la pastilla ni con el left de la perilla. */
+@keyframes pvPillSquash{
+  0%{scale:1 1}35%{scale:1.07 .93}70%{scale:.99 1.01}100%{scale:1 1}}
+@keyframes pvKnobSquash{
+  0%{scale:1 1}35%{scale:1.28 .88}70%{scale:.96 1.04}100%{scale:1 1}}
+body .pv-seg .pv-seg-pill.pv-squash,
+body .bottom-nav .nav-pill.pv-squash{
+  animation:pvPillSquash .3s cubic-bezier(.22,1,.36,1)}
+body .switch.pv-squash::after{
+  animation:pvKnobSquash .28s cubic-bezier(.22,1,.36,1)}
+/* estiramiento al presionar, mas sutil que antes (30px -> 28px) */
+body .switch:active::after{width:28px}
+body .switch.on:active::after{left:24px}
+/* 7) Seguimiento: la pastilla/bolita se mueve primero y el
+   contenido (icono, nombre, texto) la sigue con un retraso corto. */
+body .bottom-nav button svg{transition-delay:30ms}
+body .bottom-nav button span{transition-delay:60ms}
+body .pv-seg>button{transition:color .18s ease 40ms,font-weight .18s ease 40ms}
+@media (prefers-reduced-motion:reduce){
+ body .pv-seg .pv-seg-pill.pv-squash,body .bottom-nav .nav-pill.pv-squash,
+ body .switch.pv-squash::after{animation:none !important}
+ body .bottom-nav button svg,body .bottom-nav button span,
+ body .pv-seg>button{transition-delay:0ms !important}
+}
+</style>
+<script id="pvTips157">
+(function(){
+  "use strict";
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  function animOn(){
+    try{ return localStorage.getItem("menu-animations")!=="0" && !reduced.matches; }
+    catch(e){ return !reduced.matches; }
+  }
+  /* 1) Filas escalonadas: 50 ms entre tarjeta y tarjeta.
+     Solo al navegar (no en cada redibujo: completar una tarea o
+     el reloj de cada minuto no deben re-animar la lista), con
+     tope de tarjetas para que una lista larga no tarde ni pese. */
+  var CARD=".subj-card,.prof-card,.task-card,.class-card,.aviso-card";
+  function stagger(scope){
+    if(!scope||!animOn()) return;
+    var cards=Array.prototype.slice.call(scope.querySelectorAll(CARD))
+      .filter(function(n){ return n.offsetParent!==null; }).slice(0,12);
+    cards.forEach(function(n,i){
+      if(n.getAnimations) n.getAnimations().forEach(function(a){ a.cancel(); });
+      n.animate([
+        {opacity:0,transform:"translate3d(0,8px,0)"},
+        {opacity:1,transform:"translate3d(0,0,0)"}
+      ],{duration:280,delay:i*50,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
+    });
+  }
+  function staggerLater(scope,ms){ setTimeout(function(){ stagger(scope); },ms); }
+  function byId(id){ return document.getElementById(id); }
+
+  /* 5) Aplasta y estira al deslizarse */
+  function squash(el){
+    if(!el||!animOn()) return;
+    /* pointerup y click del mismo toque no deben rearrancarlo */
+    var now=performance.now();
+    if(el._pvSquashAt&&now-el._pvSquashAt<350) return;
+    el._pvSquashAt=now;
+    el.classList.remove("pv-squash");
+    void el.offsetWidth;
+    el.classList.add("pv-squash");
+    el.addEventListener("animationend",function(){
+      el.classList.remove("pv-squash");
+    },{once:true});
+  }
+  function pillOf(bar){
+    return bar?bar.querySelector(".pv-seg-pill,.nav-pill"):null;
+  }
+
+  document.addEventListener("click",function(e){
+    if(!e.target.closest) return;
+    var t=e.target;
+    /* interruptores */
+    var sw=t.closest(".switch");
+    if(sw){ squash(sw); return; }
+    /* barras segmentadas + barra inferior */
+    var segBtn=t.closest(".pv-seg>button");
+    if(segBtn) squash(pillOf(segBtn.closest(".pv-seg")));
+    var navBtn=t.closest(".bottom-nav button");
+    if(navBtn){
+      squash(pillOf(navBtn.closest(".bottom-nav")));
+      if(navBtn.dataset.bottomGo==="horario")
+        staggerLater(byId("viewHorario"),180);
+      return;
+    }
+    /* listas segun el subapartado elegido */
+    var hb=t.closest("#horTabs button");
+    if(hb){ staggerLater(byId("htab-"+hb.dataset.htab),90); return; }
+    if(t.closest("#dayTabs button")){ staggerLater(byId("horBody"),70); return; }
+    var jump=t.closest("#clasesJump button");
+    if(jump){
+      staggerLater(byId(jump.dataset.jump==="profesores"?"profBody":"subjBody"),160);
+      return;
+    }
+    if(t.closest(".show-more-link")){
+      var body=t.closest("#subjBody,#profBody");
+      if(body) staggerLater(body,70);
+      return;
+    }
+    if(t.closest("#pvAvisosBell,#avisosBtn")){
+      staggerLater(byId("avisosBody"),320);
+    }
+  });
+  /* arrastre en barras: al soltar, la pastilla se asienta estirandose */
+  document.addEventListener("pointerup",function(e){
+    if(!e.target.closest) return;
+    var bar=e.target.closest(".pv-seg,.bottom-nav");
+    if(bar) setTimeout(function(){ squash(pillOf(bar)); },30);
+  },{passive:true});
+
+  /* 7) Seguimiento en ventanas: el contenedor entra primero
+     (invasion circular) y su contenido lo sigue un poco despues.
+     WAAPI, no CSS: la invasion apaga animaciones CSS de adentro
+     (.pv-invading *) pero no estas, y solo es transform/opacity. */
+  if(window.MutationObserver){
+    /* Solo en la transicion cerrada->abierta: la invasion cambia
+       clases varias veces con la ventana abierta y re-animar el
+       contenido en cada cambio seria justo la vibracion de antes. */
+    var openSheets=new WeakSet();
+    var sheetObs=new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        var el=m.target;
+        if(!el.classList.contains("open")){
+          openSheets.delete(el); return;
+        }
+        if(openSheets.has(el)||el.classList.contains("pv-closing")) return;
+        openSheets.add(el);
+        if(!animOn()) return;
+        var kids=Array.prototype.slice.call(el.children)
+          .filter(function(n){ return n.nodeType===1&&!n.hidden; }).slice(0,8);
+        kids.forEach(function(n,i){
+          n.animate([
+            {opacity:0,transform:"translate3d(0,6px,0)"},
+            {opacity:1,transform:"translate3d(0,0,0)"}
+          ],{duration:300,delay:70+i*35,
+             easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
+        });
+      });
+    });
+    document.querySelectorAll(".sheet").forEach(function(el){
+      sheetObs.observe(el,{attributes:true,attributeFilter:["class"]});
+    });
+  }
+})();
+</script>
 </body>
 
 </html>
