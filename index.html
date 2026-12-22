@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" href="icon.png">
 <title>Menú del día — Universidad Autónoma Chapingo</title>
+<link rel="preload" as="fetch" href="menu.json" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -652,6 +653,23 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
 
 <script>
 const TZ = 'America/Mexico_City';
+/* Avisos se pedía 3 veces al abrir (botón, campanita y marca de
+   vistos): una sola petición compartida por unos segundos. Las
+   recargas con ?refresh= no se comparten. */
+(function(){
+  var origFetch=window.fetch.bind(window), inflight=null, at=0;
+  window.fetch=function(input,init){
+    var url=typeof input==='string'?input:(input&&input.url)||'';
+    if(/(^|\/)avisos\.json$/.test(url)){
+      if(inflight&&Date.now()-at<8000) return inflight.then(r=>r.clone());
+      at=Date.now();
+      inflight=origFetch(input,init);
+      inflight.catch(function(){ inflight=null; });
+      return inflight.then(r=>r.clone());
+    }
+    return origFetch(input,init);
+  };
+})();
 const ACCENTS = {
   Verde:  {main:'#1E5B3E', soft:'#E7F0EA', darkMain:'#57B981', darkSoft:'#1E2F26', swatch:'#1E5B3E'},
   Azul:   {main:'#1E4F8A', soft:'#E2EBF7', darkMain:'#8DB8EC', darkSoft:'#1C2C42', swatch:'#1E4F8A'},
@@ -662,15 +680,20 @@ const ACCENTS = {
 let menus = [], menuData = null, selected = null, deferredPrompt = null;
 const $ = id => document.getElementById(id);
 const store = { get:(k,d)=>{ try{ return localStorage.getItem(k) ?? d }catch(e){ return d } }, set:(k,v)=>{ try{ localStorage.setItem(k,v) }catch(e){} } };
+const _fmtDay=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'});
+const _fmtLabel=new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+let _todayCache={m:-1,v:''};
 function todayStr(offset){
-  const parts = new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const _m=Math.floor(Date.now()/60000);
+  if(_todayCache.m!==_m){ _todayCache={m:_m,v:_fmtDay.format(new Date())}; }
+  const parts=_todayCache.v.split('-').map((v,i)=>({type:['year','month','day'][i],value:v}));
   const y = +parts.find(p=>p.type==='year').value, m = +parts.find(p=>p.type==='month').value - 1, day = +parts.find(p=>p.type==='day').value;
   const dt = new Date(Date.UTC(y,m,day)); dt.setUTCDate(dt.getUTCDate()+offset);
   return dt.toISOString().slice(0,10);
 }
 function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); }
 function label(dateStr){
-  const s = new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(parseDate(dateStr));
+  const s = _fmtLabel.format(parseDate(dateStr));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 function isDark(){
@@ -773,7 +796,7 @@ $('overlay').onclick = closeSheets;
 /* calendar */
 function renderCal(){
   const box = $('calMonths'); box.innerHTML = '';
-  const minD = todayStr(-14), maxD = todayStr(1);
+  const minD = todayStr(-14), maxD = todayStr(1), _today = todayStr(0);
   const months = [];
   let cur = minD.slice(0,7);
   while(cur <= maxD.slice(0,7)){ months.push(cur); const [y,m]=cur.split('-').map(Number); cur = m===12 ? (y+1)+'-01' : y+'-'+String(m+1).padStart(2,'0'); }
@@ -797,9 +820,9 @@ function renderCal(){
       const has = menus.some(x=>x.menuDate===ds);
       const inRange = ds >= minD && ds <= maxD;
       if(has && inRange) b.classList.add('has');
-      if(ds===todayStr(0)) b.classList.add('today');
+      if(ds===_today) b.classList.add('today');
       if(ds===selected) b.classList.add('sel');
-      if(!inRange || (!has && ds < todayStr(0))) b.disabled = true;
+      if(!inRange || (!has && ds < _today)) b.disabled = true;
       b.onclick = ()=>{ setDay(ds); closeSheets(); };
       grid.appendChild(b);
     }
@@ -2063,10 +2086,12 @@ function renderHorario(){
   ['horario','tareas','clases'].forEach(t=>$('htab-'+t).style.display = t===horTab ? 'block' : 'none');
   refreshDatalists();
   renderDayTabs();
-  renderHorarioBody();
-  renderTasks();
-  renderMaterias();
-  renderProfesores();
+  /* Solo la pestaña visible: las demás se dibujan al cambiar a ellas
+     (renderHorario corre en cada cambio), así el toque responde ya
+     en Android viejo en vez de dibujar las tres listas. */
+  if(horTab==='horario') renderHorarioBody();
+  else if(horTab==='tareas') renderTasks();
+  else { renderMaterias(); renderProfesores(); }
   const sinHorario = !hor.classes.length;
   document.querySelectorAll('#viewHorario .cal-foot').forEach(p=>{ p.style.display = sinHorario ? 'none' : ''; });
   const savedBtn=$('savedHorBtn')||$('savedBtn');
@@ -2658,7 +2683,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   document.querySelectorAll('.sheet').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));
   mo.observe(document.body,{childList:true});
   syncLock();
-  setInterval(()=>{ if(!document.hidden) syncLock(); },1200); /* seguro anti-pegado, sin despertar la CPU a cada rato */
+  setInterval(()=>{ if(!document.hidden) syncLock(); },3000); /* seguro anti-pegado, sin despertar la CPU a cada rato */
 
   let snapshot=null;
   const fs=$('formSheet');
@@ -6632,7 +6657,7 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
 #pvHomeSuggest .pv-home-guide{margin-top:16px;text-align:left}
 #pvHomeSuggest .pv-home-guide .tabs{margin-top:0}
 #pvHomeSuggest .pv-home-steps-wrap{display:grid;grid-template-rows:0fr;
-  transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1)}
+  transition:grid-template-rows .30s cubic-bezier(.22,1,.36,1)}
 #pvHomeSuggest .pv-home-steps-wrap.open{grid-template-rows:1fr}
 #pvHomeSuggest .pv-home-steps-inner{overflow:hidden;min-height:0}
 #pvHomeSuggest .pv-home-guide .steps{font-size:15.5px;line-height:1.6;color:var(--text)}
@@ -6681,8 +6706,8 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
     if(document.getElementById('pvHomeSuggestBackdrop')) return;
     /* No encimarse con otra ventana ni con la guía de iconos:
        espera a que la pantalla esté libre. */
-    if(document.querySelector('.sheet.open')||document.getElementById('pvTourBlur')){
-      setTimeout(show,1000); return;
+    if(document.hidden||document.querySelector('.sheet.open')||document.getElementById('pvTourBlur')){
+      setTimeout(show,1500); return;
     }
     markSeen();
     var backdrop=document.createElement('div');
@@ -6735,6 +6760,9 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
       setTimeout(function(){ backdrop.remove(); if(done) done(); },340);
     }
     backdrop.querySelector('#pvHomeSuggestClose').addEventListener('click',function(){ close(); });
+    backdrop.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){ e.stopPropagation(); close(); }
+    });
     backdrop.addEventListener('click',function(e){
       if(e.target===backdrop) close();
     });
@@ -6795,21 +6823,23 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
              Android: dejar la vista al inicio de lo desplegado, con los
              botones iPhone/Android arriba y «Agregar automáticamente»
              visible, sin irse hasta el final. */
-          var t0=performance.now();
-          (function pin(){
+          /* Un solo desplazamiento nativo suave al terminar de
+             desplegar: sin leer layout en cada cuadro (eso trababa
+             Android viejo). iPhone muestra todo; Android deja los
+             botones arriba con «Agregar automáticamente» visible. */
+          setTimeout(function(){
             if(openOs!==os) return;
+            var target;
             if(os==='android'){
-              var target=card.scrollTop
-                +myTabs.getBoundingClientRect().top
+              target=card.scrollTop+myTabs.getBoundingClientRect().top
                 -card.getBoundingClientRect().top-20;
-              target=Math.max(0,Math.min(target,card.scrollHeight-card.clientHeight));
-              card.scrollTop+=(target-card.scrollTop)*.22;
-              if(Math.abs(target-card.scrollTop)<1) card.scrollTop=target;
             }else{
-              card.scrollTop=card.scrollHeight;
+              target=card.scrollHeight;
             }
-            if(performance.now()-t0<560) requestAnimationFrame(pin);
-          })();
+            target=Math.max(0,Math.min(target,card.scrollHeight-card.clientHeight));
+            try{ card.scrollTo({top:target,behavior:'smooth'}); }
+            catch(e){ card.scrollTop=target; }
+          },320);
         });
       });
       /* La guía se clona con cloneNode(true), que NO copia los onclick:
@@ -6849,6 +6879,8 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
         autoMsg.setAttribute('role','status');
         auto.insertAdjacentElement('afterend',autoMsg);
         auto.addEventListener('click',async function(){
+          if(auto.disabled) return;
+          auto.disabled=true;
           autoMsg.classList.remove('show');
           try{
             if(typeof deferredPrompt!=='undefined'&&deferredPrompt){
@@ -6865,6 +6897,8 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
             autoMsg.textContent='No se pudo agregar automáticamente. Sigue los pasos de abajo.';
           }
           autoMsg.classList.add('show');
+          auto.disabled=false;
+          try{ autoMsg.scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
         });
       }
     })();
