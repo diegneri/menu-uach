@@ -7598,6 +7598,124 @@ body .bottom-nav button.active:active svg{transform:translateY(var(--pv-icon-y))
 @media (prefers-reduced-motion:reduce){
  body .bottom-nav .nav-pill,body .bottom-nav button svg,body .bottom-nav button span{transition:none !important}}
 </style>
+
+<style id="pvHomeGuideFix20261222Style">
+/* Guia de pantalla de inicio: siempre visible encima de Configuracion.
+   Antes homeSheet quedaba en z-index 51, debajo de Configuracion (95)
+   y de la barra inferior (90): al abrirla desde Pantalla no se veia
+   nada y no habia retroalimentacion. */
+body #homeSheet.pv-home-force-open{display:block !important;z-index:1005 !important;
+ opacity:1 !important;visibility:visible !important;clip-path:none !important;
+ transform:none !important;pointer-events:auto !important}
+body.pv-home-guide-open{overflow:hidden !important}
+body.pv-home-guide-open #overlay{display:block !important;z-index:1004 !important;
+ opacity:1 !important;pointer-events:auto !important}
+body #homeSheet .pv-home-auto-msg{display:none;margin:12px 0 0;padding:12px 14px;
+ border:1px solid var(--border);border-radius:14px;background:var(--surface);
+ color:var(--text);font-size:14.5px;line-height:1.5}
+body #homeSheet .pv-home-auto-msg.show{display:block}
+</style>
+<script id="pvHomeGuideFix20261222">
+(function(){
+  "use strict";
+  var sheet=document.getElementById('homeSheet');
+  var overlay=document.getElementById('overlay');
+  if(!sheet) return;
+  var wasSettingsOpen=false;
+  function showTab(os){
+    document.querySelectorAll('#homeTabs button').forEach(function(b){
+      b.classList.toggle('active',b.dataset.os===os);
+      b.setAttribute('aria-pressed',b.dataset.os===os?'true':'false');
+    });
+    var ip=document.getElementById('home-iphone');
+    var an=document.getElementById('home-android');
+    if(ip) ip.style.display=os==='iphone'?'block':'none';
+    if(an) an.style.display=os==='android'?'block':'none';
+  }
+  function openGuide(){
+    var settings=document.getElementById('settingsSheet');
+    wasSettingsOpen=!!(settings&&settings.classList.contains('open'));
+    /* Directo y visible: sin depender de openSheet/invasion ni de
+       beforeinstallprompt. Configuracion queda debajo y al cerrar
+       la guia se regresa a ella. */
+    sheet.classList.remove('pv-invading','pv-closing','pv-clean-animating');
+    sheet.style.clipPath=''; sheet.style.transform=''; sheet.style.opacity='1';
+    sheet.classList.add('open','pv-home-force-open');
+    sheet.setAttribute('role','dialog'); sheet.setAttribute('aria-modal','true');
+    sheet.scrollTop=0;
+    if(overlay){ overlay.classList.add('open'); overlay.style.opacity='1'; }
+    document.body.classList.add('pv-home-guide-open','pv-sheet-lock');
+    var ua=navigator.userAgent||'';
+    showTab(/Android/i.test(ua)?'android':'iphone');
+    var x=sheet.querySelector('[data-close],.x');
+    if(x){ try{x.focus({preventScroll:true});}catch(e){} }
+  }
+  function closeGuide(){
+    if(!sheet.classList.contains('pv-home-force-open')) return false;
+    sheet.classList.remove('open','pv-home-force-open','pv-invading','pv-closing');
+    sheet.style.clipPath=''; sheet.style.transform=''; sheet.style.opacity='';
+    document.body.classList.remove('pv-home-guide-open');
+    var settings=document.getElementById('settingsSheet');
+    var settingsStillOpen=!!(settings&&settings.classList.contains('open'));
+    if(!settingsStillOpen){
+      if(overlay){ overlay.classList.remove('open'); overlay.style.opacity=''; }
+      document.body.classList.remove('pv-sheet-lock');
+    }else if(overlay){
+      overlay.classList.add('open'); overlay.style.opacity='';
+    }
+    wasSettingsOpen=false;
+    return true;
+  }
+  /* Captura: gana a cualquier onclick viejo/clonado del boton. */
+  document.addEventListener('click',function(e){
+    if(!e.target.closest) return;
+    var btn=e.target.closest('#cfgAddHomeBtn,#addHomeBtn');
+    if(btn){ e.preventDefault(); e.stopPropagation(); openGuide(); return; }
+    if(sheet.classList.contains('pv-home-force-open')){
+      if(e.target.closest('#homeSheet [data-close],#homeSheet .x')){
+        e.preventDefault(); e.stopPropagation(); closeGuide(); return;
+      }
+      var tab=e.target.closest('#homeTabs button');
+      if(tab){ e.preventDefault(); e.stopPropagation(); showTab(tab.dataset.os); return; }
+      if(e.target===overlay){ e.preventDefault(); e.stopPropagation(); closeGuide(); }
+    }
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&sheet.classList.contains('pv-home-force-open')){
+      e.preventDefault(); e.stopPropagation(); closeGuide();
+    }
+  },true);
+  /* Agregar automaticamente: si el navegador no da aviso nativo,
+     mensaje visible dentro de la guia, nunca silencio. */
+  var auto=document.getElementById('autoInstallBtn');
+  if(auto){
+    auto.onclick=async function(){
+      var msg=sheet.querySelector('.pv-home-auto-msg');
+      if(!msg){
+        msg=document.createElement('p'); msg.className='pv-home-auto-msg';
+        msg.setAttribute('role','status'); auto.after(msg);
+      }
+      if(typeof deferredPrompt!=='undefined'&&deferredPrompt){
+        try{
+          deferredPrompt.prompt();
+          var choice=await deferredPrompt.userChoice;
+          deferredPrompt=null;
+          msg.textContent=choice&&choice.outcome==='accepted'
+            ?'Listo, se esta agregando a tu pantalla de inicio.'
+            :'No se agrego automaticamente. Sigue los pasos de arriba.';
+        }catch(err){
+          msg.textContent='No se pudo agregar automaticamente en este navegador. Sigue los pasos de arriba.';
+        }
+      }else{
+        msg.textContent='No se pudo agregar automaticamente en este navegador. Sigue los pasos de arriba.';
+      }
+      msg.classList.add('show');
+      showTab('android');
+    };
+  }
+  window.pvOpenHomeGuide=openGuide;
+})();
+</script>
 </body>
 
 </html>
