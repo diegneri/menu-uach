@@ -876,12 +876,14 @@ function loadMenus(attempt){
   menuData = data;
   menus = data.menus || [];
   if(!selected) selected = todayStr(0);
-  if (matchMedia('(display-mode: standalone)').matches) {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone===true) {
     const b = $('addHomeBtn');
-    const p = document.createElement('p');
-    p.textContent = '✓ Ya tienes el menú en tu pantalla de inicio.';
-    p.style.cssText = 'font-weight:500;color:var(--accent)';
-    b.replaceWith(p);
+    if(b){
+      const p = document.createElement('p');
+      p.textContent = '✓ Ya tienes el menú en tu pantalla de inicio.';
+      p.style.cssText = 'font-weight:500;color:var(--accent)';
+      b.replaceWith(p);
+    }
   }
   render();
 }).catch(()=>{
@@ -3124,8 +3126,12 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     const fs=$('cfgFs'); if(!fs) return;
     const row=fs.closest('.backup-btns'); if(!row) return;
     const b=document.createElement('button'); b.type='button'; b.className='btn-surface';
+    b.id='cfgAddHomeBtn';
     b.textContent='＋ Agregar a pantalla de inicio';
-    b.onclick=()=>{ const a=$('addHomeBtn'); if(a) a.click(); };
+    /* Directo a la guia: el boton del pie del Menu se elimina despues
+       (sin boton en el apartado Menu), asi que depender de su click
+       dejaba este boton muerto. */
+    b.onclick=()=>openSheet('homeSheet');
     row.appendChild(b);
   }catch(e){}
 })();
