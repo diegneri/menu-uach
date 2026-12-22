@@ -5949,6 +5949,7 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
      sin la espera larga de antes ni el parpadeo de la versión rápida.
      Invasión circular desde el punto tocado, hoja opaca (opacity 1). */
   var OPEN_MS=450, CLOSE_MS=450;
+  var openOrigins={}; /* id -> invasion de apertura: cierra ahi mismo */
   var OPEN_EASE='cubic-bezier(.22,1,.36,1)';
   var CLOSE_EASE='cubic-bezier(.55,0,.85,.36)';
 
@@ -5973,6 +5974,7 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
     sheet.classList.add('pv-clean-animating','pv-invading');
     if(overlay) overlay.classList.add('pv-invading');
     var inv=invasion(sheet);
+    openOrigins[id]=inv;
     sheet.style.clipPath=inv.from;
     var anim=sheet.animate([
       {clipPath:inv.from,offset:0},
@@ -6005,14 +6007,11 @@ body #viewMenu #menu .empty p:last-child{margin-bottom:0 !important}
     if(reduced||!sheet.animate){
       cancelState(); hideAllInstant(); flushQueued(); return;
     }
-    /* Se cierra recogiéndose hacia la X: mismo lugar para todas,
-       aunque se haya abierto desde otro botón. Si se cierra a mitad
-       de apertura, se parte del círculo actual. */
-    var inv=(state&&state.inv)?state.inv:invasion(sheet);
-    var xBtn=sheet.querySelector('[data-close]');
-    if(xBtn){
-      inv=invasion(sheet,centerOf(xBtn));
-    }
+    /* Prueba pedida por Diego: se cierra recogiendose al MISMO
+       boton/punto desde donde abrio (origen guardado al abrir),
+       ya no hacia la X. Si se cierra a mitad de apertura, se
+       parte del circulo actual, que nacio en ese mismo punto. */
+    var inv=openOrigins[id]||(state&&state.inv)||invasion(sheet);
     var from=inv.to;
     if(state&&state.anim){
       try{
@@ -7203,9 +7202,13 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     if(container.id==="viewCalendario"){
       /* Granular: titulo, subtitulo, caja del mes por partes,
          tarjeta del dia e indicaciones. Antes entraban bloques
-         enormes con 6px y casi no se notaba la animacion. */
+         enormes con 6px y casi no se notaba la animacion.
+         El (+) NO se anima ni su padre .month-nav: es absoluto
+         dentro de la caja y debe quedar fijo desde el primer
+         cuadro; solo flechas y Hoy entran en cascada. */
       kids=Array.prototype.slice.call(container.querySelectorAll(
-        ":scope > h1,:scope > .view-sub,.cal-box > *,"+
+        ":scope > h1,:scope > .view-sub,.cal-box > h2,"+
+        ".cal-box .month-nav > :not(#calAddEvent),.cal-box > .esc-grid,"+
         "#calCard,:scope > .sec-title,#calLegend"))
         .filter(function(n){ return !n.hidden; }).slice(0,10);
     }else{
