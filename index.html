@@ -7340,8 +7340,10 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
            instante y la perilla saltaba sin animacion (al
            prender si se veia). Se aplica tras la animacion de
            la perilla para que se vea en ambos sentidos. */
-        if(on) applyAnimPref();
-        else setTimeout(applyAnimPref,340);
+        /* pv-no-anim se aplica de inmediato; la excepcion CSS
+           .pv-anim-switch protege solo este interruptor para
+           que su perilla anime tambien al apagar. */
+        applyAnimPref();
       }));
     animGroup.appendChild(makeToggle("Sonidos",
       "Sonidos suaves al cambiar de apartado y tocar botones. Apagado por defecto.",
@@ -7599,6 +7601,21 @@ body .switch::after{transition:left .2s cubic-bezier(.45,0,.25,1),width .18s cub
  body .sug-menu,body .confirm-card,body .pv-confirm-card,
  body .pv-seg .pv-seg-pill.pv-squash,body .bottom-nav .nav-pill.pv-squash{animation:none !important}
  #viewConfig .pv-contact-panel,#viewConfig .pv-contact-toggle svg,body .switch::after{transition:none !important}}
+</style>
+<style id="pvAnimSwitchExempt20261222">
+/* Excepcion: el interruptor Animaciones siempre anima su propia
+   perilla (prender Y apagar), aunque pv-no-anim apague el resto.
+   Sin esto, al apagar la perilla saltaba sin transicion. */
+body.pv-no-anim .switch.pv-anim-switch{
+ transition:background-color .22s ease !important}
+body.pv-no-anim .switch.pv-anim-switch::after{
+ transition:left .2s cubic-bezier(.45,0,.25,1),width .18s cubic-bezier(.22,1,.36,1) !important}
+body.pv-no-anim .switch.pv-anim-switch.pv-squash::after{
+ animation:pvKnobSquash .28s cubic-bezier(.22,1,.36,1) !important}
+@media (prefers-reduced-motion:reduce){
+ body.pv-no-anim .switch.pv-anim-switch,
+ body.pv-no-anim .switch.pv-anim-switch::after{transition:none !important}
+ body.pv-no-anim .switch.pv-anim-switch.pv-squash::after{animation:none !important}}
 </style>
 </body>
 
