@@ -2940,14 +2940,14 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
   toggle.style.color='#C62828'; toggle.style.borderColor='color-mix(in srgb,#C62828 45%,transparent)';
   toggle.style.justifyContent='center'; toggle.style.width='100%'; toggle.style.boxSizing='border-box';
   toggle.setAttribute('aria-expanded','false'); toggle.setAttribute('aria-controls','resetOptions');
-  toggle.innerHTML='<span>Restablecer</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transition:transform .28s ease"><path d="m6 9 6 6 6-6"/></svg>';
+  toggle.innerHTML='<span>Restablecer</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;transition:transform .22s cubic-bezier(.22,1,.36,1)"><path d="m6 9 6 6 6-6"/></svg>';
   const chevron=toggle.querySelector('svg');
   if(reduced) chevron.style.transition='none';
   const options=document.createElement('div'); options.id='resetOptions';
   options.style.display='flex'; options.style.flexDirection='column'; options.style.gap='10px';
   options.style.overflow='hidden'; options.style.maxHeight='0'; options.style.opacity='0';
   options.style.transform='translateY(-4px)'; options.style.visibility='hidden'; options.style.marginTop='0';
-  options.style.transition=reduced ? 'none' : 'max-height .3s ease,opacity .24s ease,transform .3s ease,margin-top .3s ease,visibility 0s linear .3s';
+  options.style.transition=reduced ? 'none' : 'max-height .22s cubic-bezier(.22,1,.36,1),opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1),margin-top .22s cubic-bezier(.22,1,.36,1),visibility 0s linear .22s';
   options.setAttribute('aria-hidden','true'); options.inert=true;
   let open=false;
   function setOpen(next){
@@ -2963,7 +2963,7 @@ $('calAddEvent').onclick = ()=>eventForm(null, calSelected || todayStr(0));
     options.style.marginTop=open ? '10px' : '0';
     options.style.transition=reduced ? 'none' : (open
       ? 'max-height .3s ease,opacity .24s ease,transform .3s ease,margin-top .3s ease'
-      : 'max-height .3s ease,opacity .24s ease,transform .3s ease,margin-top .3s ease,visibility 0s linear .3s');
+      : 'max-height .22s cubic-bezier(.22,1,.36,1),opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1),margin-top .22s cubic-bezier(.22,1,.36,1),visibility 0s linear .22s');
   }
   toggle.onclick=()=>setOpen(!open);
   const mkBtn=(label,title,text,fn)=>{
@@ -7516,6 +7516,35 @@ body .pv-seg>button{transition:color .18s ease 40ms,font-weight .18s ease 40ms}
   }
 })();
 </script>
+
+<style id="pvTips2489Style">
+/* Tips 2,4,8,9 (2026-12-22): desplegables 150-250ms, popovers desde
+   0.95, movimiento en curvas, acelera/desacelera (nada lineal salvo
+   el spinner). Solo transform/opacity/scale/translate. */
+/* 2) Método de contacto y chevron: 220ms con curva */
+#viewConfig .pv-contact-panel{transition:max-height .22s cubic-bezier(.22,1,.36,1),opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1),visibility 0s linear .22s}
+#viewConfig .pv-contact-panel.open{transition:max-height .22s cubic-bezier(.22,1,.36,1),opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+#viewConfig .pv-contact-toggle svg{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+/* 2+4) desplegable de autocompletado: entra en 200ms desde .97 */
+@keyframes pvDropIn{from{opacity:0;transform:translateY(-3px) scale(.97)}to{opacity:1;transform:none}}
+body .sug-menu{transform-origin:top center;animation:pvDropIn .2s cubic-bezier(.22,1,.36,1)}
+/* Mostrar más: filas ya escalonan (tip 1); el enlace responde con curva */
+body .show-more-link{transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease,color .18s ease}
+/* 4) confirmaciones/popovers desde 0.95, nunca desde 0 */
+@keyframes pvPop95{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+body .confirm-card,body .pv-confirm-card{animation:pvPop95 .22s cubic-bezier(.22,1,.36,1)}
+/* 8) curvas: la bolita/pastilla sube un pelito a mitad de camino
+   (translate es aparte de transform, no pelea con su colocación) */
+@keyframes pvArcMove{0%{translate:0 0}45%{translate:0 -2px}100%{translate:0 0}}
+body .pv-seg .pv-seg-pill.pv-squash,body .bottom-nav .nav-pill.pv-squash{
+ animation:pvPillSquash .3s cubic-bezier(.22,1,.36,1),pvArcMove .3s cubic-bezier(.45,0,.25,1)}
+/* 9) nada lineal: perilla de interruptores con acelera/desacelera */
+body .switch::after{transition:left .2s cubic-bezier(.45,0,.25,1),width .18s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){
+ body .sug-menu,body .confirm-card,body .pv-confirm-card,
+ body .pv-seg .pv-seg-pill.pv-squash,body .bottom-nav .nav-pill.pv-squash{animation:none !important}
+ #viewConfig .pv-contact-panel,#viewConfig .pv-contact-toggle svg,body .switch::after{transition:none !important}}
+</style>
 </body>
 
 </html>
