@@ -3656,7 +3656,7 @@ body .pv-shake{animation:pvShake .32s ease;border-color:#C62828 !important}
       var idx=parseFloat(m[1])/100;
       if(prevIdx!==null&&idx!==prevIdx&&!document.getElementById('bottomNav').classList.contains('dragging')){
         clearTimeout(settle);
-        pill.style.transform='translateX('+(idx*100)+'%) scaleX(1.025) scaleY(.995)';
+        pill.style.transform='translateX('+(idx*100)+'%)';
         settle=setTimeout(function(){ pill.style.transform='translateX('+(idx*100)+'%)'; },80);
       }
       prevIdx=idx;
@@ -3764,7 +3764,7 @@ body main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
     if(!drag||!drag.moved) return;
     pillX+=(targetX-pillX)*0.42; /* sigue el dedo con suavidad, sin retraso feo */
     if(Math.abs(targetX-pillX)<0.4) pillX=targetX;
-    pill.style.transform='translateX('+pillX+'px)'+(reduced?'':' scale(1.05,1.1)');
+    pill.style.transform='translateX('+pillX+'px)';
     if(pillX!==targetX) raf=requestAnimationFrame(follow);
   }
   nav.addEventListener('pointerdown',function(e){
@@ -7578,6 +7578,25 @@ body #settingsSheet main,body #viewConfig{padding-bottom:8px}
  content-visibility:visible;contain-intrinsic-size:none}
 #viewConfig #tab-apariencia .set-group:last-child,
 #viewConfig #tab-fuentes .set-group:last-child{margin-bottom:0}
+</style>
+<style id="pvBottomNoBounce20261222">
+/* Barra inferior sin rebote: una sola transicion suave por pieza.
+   Fuera arco, squash de bolita/icono y retrasos de seguimiento que,
+   encimados, se veian como rebote al presionar. Se conserva el
+   diseno: bolita deslizable, icono sube con el nombre al presionar. */
+body .bottom-nav .nav-pill{animation:none !important;
+ transition:transform .24s cubic-bezier(.22,1,.36,1),opacity .18s ease}
+body .bottom-nav.dragging .nav-pill{transition:none}
+body .bottom-nav button{transition:color .18s ease}
+body .bottom-nav button:active{transform:none}
+body .bottom-nav button svg{animation:none !important;transition-delay:0ms;
+ transition:transform .22s cubic-bezier(.22,1,.36,1)}
+body .bottom-nav button span{transition-delay:0ms;
+ transition:opacity .18s ease,transform .22s cubic-bezier(.22,1,.36,1)}
+body .bottom-nav button:active svg{transform:translateY(var(--pv-icon-y)) scale(1.02)}
+body .bottom-nav button.active:active svg{transform:translateY(var(--pv-icon-y)) scale(1.06)}
+@media (prefers-reduced-motion:reduce){
+ body .bottom-nav .nav-pill,body .bottom-nav button svg,body .bottom-nav button span{transition:none !important}}
 </style>
 </body>
 
