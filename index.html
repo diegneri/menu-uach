@@ -899,15 +899,6 @@ function loadMenus(attempt){
   menuData = data;
   menus = data.menus || [];
   if(!selected) selected = todayStr(0);
-  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone===true) {
-    const b = $('addHomeBtn');
-    if(b){
-      const p = document.createElement('p');
-      p.textContent = '✓ Ya tienes el menú en tu pantalla de inicio.';
-      p.style.cssText = 'font-weight:500;color:var(--accent)';
-      b.replaceWith(p);
-    }
-  }
   render();
 }).catch(()=>{
   if(!attempt){ setTimeout(()=>loadMenus(1), 1500); return; }
