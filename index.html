@@ -7199,16 +7199,33 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     if(!container||!animOn()) return;
     document.body.classList.add("pv-cascade-done");
     var token=++cascadeToken;
-    var kids=Array.prototype.slice.call(container.children)
-      .filter(function(n){ return n.nodeType===1 && !n.hidden; })
-      .slice(0,14);
+    var kids;
+    if(container.id==="viewCalendario"){
+      /* Granular: titulo, subtitulo, caja del mes por partes,
+         tarjeta del dia e indicaciones. Antes entraban bloques
+         enormes con 6px y casi no se notaba la animacion. */
+      kids=Array.prototype.slice.call(container.querySelectorAll(
+        ":scope > h1,:scope > .view-sub,.cal-box > *,"+
+        "#calCard,:scope > .sec-title,#calLegend"))
+        .filter(function(n){ return !n.hidden; }).slice(0,10);
+    }else{
+      kids=Array.prototype.slice.call(container.children)
+        .filter(function(n){
+          /* htab-* es padre de las tarjetas: animarlo a el Y a
+             las tarjetas (stagger) componia dos movimientos y
+             se veia el rebote/texto fantasma. Las tarjetas las
+             anima solo el stagger. */
+          return n.nodeType===1 && !n.hidden &&
+            !(n.id&&n.id.indexOf("htab-")===0);
+        }).slice(0,14);
+    }
     container.classList.add("pv-cascading");
     kids.forEach(function(n,i){
       if(n.getAnimations) n.getAnimations().forEach(function(a){ a.cancel(); });
       n.animate([
-        {opacity:0,transform:"translate3d(0,6px,0)"},
+        {opacity:0,transform:"translate3d(0,10px,0)"},
         {opacity:1,transform:"translate3d(0,0,0)"}
-      ],{duration:320,delay:Math.min(i*24,144),
+      ],{duration:360,delay:Math.min(i*36,216),
          easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
     });
     setTimeout(function(){
@@ -7227,7 +7244,12 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
   if(typeof prevShow==="function"){
     window.showView=function(name){
       if(name==="configuracion"||!viewIds[name]||!animOn()){
-        return prevShow(name);
+        var r=prevShow(name);
+        /* showView pone body.className='view-...' y borraba
+           pv-no-anim: con animaciones apagadas las CSS viejas
+           volvian a correr al cambiar de apartado. */
+        applyAnimPref();
+        return r;
       }
       var cur=visibleView();
       if(!cur||cur===name) return prevShow(name);
@@ -7259,13 +7281,9 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
   /* Subapartados: Horario/Tareas/Clases y pestañas de Configuración */
   document.addEventListener("click",function(e){
     if(!e.target.closest||!animOn()) return;
-    var hb=e.target.closest("#horTabs button");
-    if(hb){
-      requestAnimationFrame(function(){
-        cascade(document.getElementById("htab-"+hb.dataset.htab));
-      });
-      return;
-    }
+    /* Horario/Tareas/Clases ya no usan cascade del contenedor:
+       encimaba el movimiento del padre con el stagger de las
+       tarjetas. Solo stagger (script de tips). */
     var sb=e.target.closest("#settingsTabs button");
     if(sb){
       requestAnimationFrame(function(){
@@ -7282,7 +7300,7 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     var d=document.createElement("div"); d.className="desc"; d.textContent=desc;
     txt.append(l,d);
     var sw=document.createElement("button");
-    sw.type="button"; sw.className="switch"+(initialOn?" on":"");
+    sw.type="button"; sw.className="switch"+(initialOn?" on":"")+(key==="menu-animations"?" pv-anim-switch":"");
     sw.setAttribute("aria-label",label);
     sw.setAttribute("aria-pressed",initialOn?"true":"false");
     sw.onclick=function(){
@@ -7317,7 +7335,14 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     }catch(e){}
     animGroup.appendChild(makeToggle("Animaciones",
       "Movimiento al cambiar de apartado y abrir ventanas.",
-      "menu-animations",animStored,function(){ applyAnimPref(); }));
+      "menu-animations",animStored,function(on){
+        /* Al apagar, pv-no-anim mata TODAS las transiciones al
+           instante y la perilla saltaba sin animacion (al
+           prender si se veia). Se aplica tras la animacion de
+           la perilla para que se vea en ambos sentidos. */
+        if(on) applyAnimPref();
+        else setTimeout(applyAnimPref,340);
+      }));
     animGroup.appendChild(makeToggle("Sonidos",
       "Sonidos suaves al cambiar de apartado y tocar botones. Apagado por defecto.",
       "menu-sounds",soundStored,null));
@@ -7407,24 +7432,39 @@ body .pv-seg>button{transition:color .18s ease 40ms,font-weight .18s ease 40ms}
      el reloj de cada minuto no deben re-animar la lista), con
      tope de tarjetas para que una lista larga no tarde ni pese. */
   var CARD=".subj-card,.prof-card,.task-card,.class-card,.aviso-card";
-  function stagger(scope){
+  function stagger(scope,baseDelay){
     if(!scope||!animOn()) return;
     var cards=Array.prototype.slice.call(scope.querySelectorAll(CARD))
-      .filter(function(n){ return n.offsetParent!==null; }).slice(0,12);
+      .filter(function(n){
+        /* Visible dentro del scope, aunque el apartado/ventana
+           aun este oculto (la animacion se crea antes de que
+           se muestre, con fill backwards). offsetParent seria
+           null en ese caso y se perderian todas. */
+        var el=n;
+        while(el&&el!==scope){
+          if(el.hidden||(el.style&&el.style.display==="none")) return false;
+          el=el.parentElement;
+        }
+        return true;
+      }).slice(0,12);
     cards.forEach(function(n,i){
       if(n.getAnimations) n.getAnimations().forEach(function(a){ a.cancel(); });
       n.animate([
         {opacity:0,transform:"translate3d(0,8px,0)"},
         {opacity:1,transform:"translate3d(0,0,0)"}
-      ],{duration:280,delay:i*50,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
+      ],{duration:280,delay:(baseDelay||0)+i*50,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
     });
   }
-  function staggerLater(scope,ms){ setTimeout(function(){ stagger(scope); },ms); }
+  /* Antes: setTimeout 70-320ms y las tarjetas se veian un
+     instante a opacidad completa y luego desaparecian para
+     re-entrar escalonadas: ese era el fantasma/rebote. Ahora
+     la animacion se crea en el mismo toque con fill backwards
+     (opacidad 0 durante el delay), sin flash. */
   function byId(id){ return document.getElementById(id); }
 
   /* 5) Aplasta y estira al deslizarse */
-  function squash(el){
-    if(!el||!animOn()) return;
+  function squash(el,force){
+    if(!el||(!animOn()&&!force)) return;
     /* pointerup y click del mismo toque no deben rearrancarlo */
     var now=performance.now();
     if(el._pvSquashAt&&now-el._pvSquashAt<350) return;
@@ -7443,37 +7483,50 @@ body .pv-seg>button{transition:color .18s ease 40ms,font-weight .18s ease 40ms}
   document.addEventListener("click",function(e){
     if(!e.target.closest) return;
     var t=e.target;
-    /* interruptores */
-    var sw=t.closest(".switch");
-    if(sw){ squash(sw); return; }
+    /* interruptores: el squash va en pointerdown (abajo),
+       antes de que el click cambie el estado; en click, al
+       apagar Animaciones animOn() ya era false y no corria. */
+    if(t.closest(".switch")) return;
     /* barras segmentadas + barra inferior */
     var segBtn=t.closest(".pv-seg>button");
     if(segBtn) squash(pillOf(segBtn.closest(".pv-seg")));
     var navBtn=t.closest(".bottom-nav button");
     if(navBtn){
       squash(pillOf(navBtn.closest(".bottom-nav")));
-      if(navBtn.dataset.bottomGo==="horario")
-        staggerLater(byId("viewHorario"),180);
+      if(navBtn.dataset.bottomGo==="horario"&&byId("viewHorario").hidden){
+        var act=document.querySelector("#horTabs button.active");
+        stagger(byId("htab-"+(act?act.dataset.htab:"horario")),110);
+      }
       return;
     }
     /* listas segun el subapartado elegido */
     var hb=t.closest("#horTabs button");
-    if(hb){ staggerLater(byId("htab-"+hb.dataset.htab),90); return; }
-    if(t.closest("#dayTabs button")){ staggerLater(byId("horBody"),70); return; }
+    if(hb){ stagger(byId("htab-"+hb.dataset.htab),0); return; }
+    if(t.closest("#dayTabs button")){ stagger(byId("horBody"),0); return; }
     var jump=t.closest("#clasesJump button");
     if(jump){
-      staggerLater(byId(jump.dataset.jump==="profesores"?"profBody":"subjBody"),160);
+      stagger(byId(jump.dataset.jump==="profesores"?"profBody":"subjBody"),0);
       return;
     }
     if(t.closest(".show-more-link")){
       var body=t.closest("#subjBody,#profBody");
-      if(body) staggerLater(body,70);
+      if(body) stagger(body,0);
       return;
     }
     if(t.closest("#pvAvisosBell,#avisosBtn")){
-      staggerLater(byId("avisosBody"),320);
+      stagger(byId("avisosBody"),240);
     }
   });
+  document.addEventListener("pointerdown",function(e){
+    if(!e.target.closest) return;
+    var sw=e.target.closest(".switch");
+    if(!sw) return;
+    /* El interruptor de Animaciones se anima en ambos sentidos
+       aunque la preferencia este apagada; los demas respetan
+       la preferencia. */
+    if(animOn()||(sw.classList.contains("pv-anim-switch")&&!reduced.matches))
+      squash(sw,true);
+  },{passive:true});
   /* arrastre en barras: al soltar, la pastilla se asienta estirandose */
   document.addEventListener("pointerup",function(e){
     if(!e.target.closest) return;
@@ -7532,7 +7585,9 @@ body .sug-menu{transform-origin:top center;animation:pvDropIn .2s cubic-bezier(.
 body .show-more-link{transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .18s ease,color .18s ease}
 /* 4) confirmaciones/popovers desde 0.95, nunca desde 0 */
 @keyframes pvPop95{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
-body .confirm-card,body .pv-confirm-card{animation:pvPop95 .22s cubic-bezier(.22,1,.36,1)}
+body .confirm-card,body .pv-confirm-card,
+body .confirm-backdrop:not([hidden])>.confirm-card,
+body .confirm-backdrop:not([hidden])>.pv-confirm-card{animation:pvPop95 .22s cubic-bezier(.22,1,.36,1)}
 /* 8) curvas: la bolita/pastilla sube un pelito a mitad de camino
    (translate es aparte de transform, no pelea con su colocación) */
 @keyframes pvArcMove{0%{translate:0 0}45%{translate:0 -2px}100%{translate:0 0}}
