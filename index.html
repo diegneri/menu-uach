@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FBFAF7">
 <meta name="apple-mobile-web-app-title" content="Menú UACh">
 <link rel="apple-touch-icon" href="icon.png">
@@ -560,7 +560,7 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
     <p class="sec-title">Ajustes</p>
     <div class="toggle-row">
       <div><div class="lbl">Barra de accesos rápidos</div><div class="desc">La barra fija de Desayuno, Comida y Cena que aparece arriba del menú.</div></div>
-      <button class="switch on" id="jumpToggle" aria-label="Barra de accesos rápidos"></button>
+      <button type="button" class="switch on" id="jumpToggle" aria-label="Barra de accesos rápidos" aria-pressed="true"></button>
     </div>
     <div class="backup-btns" style="margin-top:16px">
       <button class="btn-surface" id="cfgFs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>Ampliar</button>
@@ -603,7 +603,7 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
       <a href="https://whatsapp.com/channel/0029Va9MYRD9MF8yC9NvBG0J" target="_blank" rel="noopener"><span class="ic wa"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><span><span class="t1">Universidad Autónoma Chapingo</span><br><span class="t2">Canal de WhatsApp oficial (2023-2027)</span></span><span class="arr">→</span></a>
     </div>
     <div class="personal">
-      <p><b>Página desarrollada por alumno.</b> <button class="wrench-inline" id="wrenchBtn" aria-label="Actualizar menú"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button></p>
+      <p><b>Página desarrollada por alumno.</b></p>
       <p style="margin-top:6px">Proyecto independiente y sin fines de lucro, sin afiliación oficial con la Universidad Autónoma Chapingo ni con la Comisión de Alimentación: solo muestra el menú que la comisión publica en su Instagram para que sea más fácil consultarlo.</p>
       <p style="margin-top:6px">Para dudas, aclaraciones o recomendaciones, contáctate conmigo por Instagram.</p>
       <div class="links personal-ig" style="margin-top:12px"><a href="https://www.instagram.com/diegnneri" aria-label="Ir a Instagram" target="_blank" rel="noopener"><span class="ic ig"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></span><span><span class="t1">Ir a Instagram</span></span><span class="arr">→</span></a></div>
@@ -635,15 +635,6 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
       <li>Confirma con <b>Agregar</b>. Listo, el menú quedará como una app en tu inicio.</li>
     </ol>
     <button class="wide-btn" id="autoInstallBtn">Agregar automáticamente</button>
-  </div>
-</div>
-
-<div class="code-backdrop" id="codeBackdrop">
-  <div class="code-modal" role="dialog" aria-label="Código">
-    <p class="code-title">Código</p>
-    <input type="password" id="codeInput" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <button class="code-update" id="codeUpdateBtn" style="display:none">ACTUALIZAR MENÚ</button>
-    <p class="code-msg" id="codeMsg"></p>
   </div>
 </div>
 
@@ -686,6 +677,7 @@ function isDark(){
   const t = store.get('menu-theme','light');
   return t==='dark' || (t==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 }
+try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>{ if(store.get('menu-theme','light')==='auto') applyTheme(); }); }catch(e){}
 function applyTheme(){
   const t = store.get('menu-theme','light');
   const dark = isDark();
@@ -710,7 +702,8 @@ function applyAccent(){
 }
 function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 function parseHM(s){ const [h,mi]=s.split(':').map(Number); return h+mi/60; }
-function mealRange(meal){ const p = meal.horario.split('–'); return [parseHM(p[0].trim()), parseHM(p[1].trim())]; }
+function escHtml(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function mealRange(meal){ const p = String((meal&&meal.horario)||'').split('–'); if(p.length<2) return [0,0]; return [parseHM(p[0].trim()), parseHM(p[1].trim())]; }
 function nowMeal(){
   if(selected !== todayStr(0)) return null;
   const m = menus.find(x=>x.menuDate===selected); if(!m) return null;
@@ -721,8 +714,8 @@ function nowMeal(){
 }
 function section(cls, id, title, meal, key){
   if(!meal) return '';
-  const items = meal.items.map((it,i)=>`<li>${i===0?'<b>'+cap(it)+'</b>':cap(it)}</li>`).join('');
-  return `<section class="${cls}" id="${id}"><h2><span class="bar"></span>${title}<span class="time">${meal.horario} hrs</span></h2><ul>${items}</ul></section>`;
+  const items = (meal.items||[]).map((it,i)=>`<li>${i===0?'<b>'+escHtml(cap(it))+'</b>':escHtml(cap(it))}</li>`).join('');
+  return `<section class="${cls}" id="${id}"><h2><span class="bar"></span>${title}<span class="time">${escHtml(meal.horario||'')} hrs</span></h2><ul>${items}</ul></section>`;
 }
 function render(){
   const box = $('menu');
@@ -734,14 +727,17 @@ function render(){
   else if (st.lastStatus === 'error' && st.lastMessage) reviewText = st.lastMessage;
   else if (st.lastCheckedAt) reviewText = 'Última revisión: ' + cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(st.lastCheckedAt))) + '.';
   else reviewText = 'La página se actualiza sola cuando la comisión publica un menú nuevo.';
-  $('updated').innerHTML = reviewText + (m ? ` <a href="${m.postUrl}" target="_blank" rel="noopener">Ver la publicación de este menú</a>` : '');
+  $('updated').innerHTML = escHtml(reviewText) + (m && /^https:\/\/(www\.)?instagram\.com\//.test(m.postUrl||'') ? ` <a href="${escHtml(m.postUrl)}" target="_blank" rel="noopener">Ver la publicación de este menú</a>` : '');
   const off = Math.round((parseDate(selected) - parseDate(todayStr(0))) / 86400000);
   $('days').style.display = off < -1 ? 'none' : 'flex'; /* flex como Horario/Tareas/Clases, no grid */
   document.querySelectorAll('#days button').forEach(b=>b.classList.toggle('active', b.dataset.date===selected));
   if(!m){
     $('shareMenuBtn').style.display = 'none';
     const isTomorrow = selected === todayStr(1);
-    box.innerHTML = `<div class="empty"><p>El menú de ${isTomorrow?'mañana':'hoy'} aún no se sube a la página de Instagram de la comisión.</p><p>Estaremos pendientes para actualizarlo en cuanto lo publiquen.</p><p class="empty-note">Las revisiones automáticas son a las 12:50 AM, 4:50 AM, 6:50 AM, 7:50 AM, 11:50 AM y 11:50 PM (hora de CDMX). Si todavía no es hora de la siguiente revisión, el menú puede no estar publicado aún: consúltalo directamente en <a href="https://www.instagram.com/comisiondealimentacionuach" target="_blank" rel="noopener">@comisiondealimentacionuach</a>.</p></div>`;
+    const isToday = selected === todayStr(0);
+    box.innerHTML = (isToday || isTomorrow)
+      ? `<div class="empty"><p>El menú de ${isTomorrow?'mañana':'hoy'} aún no se sube a la página de Instagram de la comisión.</p><p>Estaremos pendientes para actualizarlo en cuanto lo publiquen.</p><p class="empty-note">Las revisiones automáticas son a las 12:50 AM, 4:50 AM, 6:50 AM, 7:50 AM, 11:50 AM y 11:50 PM (hora de CDMX). Si todavía no es hora de la siguiente revisión, el menú puede no estar publicado aún: consúltalo directamente en <a href="https://www.instagram.com/comisiondealimentacionuach" target="_blank" rel="noopener">@comisiondealimentacionuach</a>.</p></div>`
+      : `<div class="empty"><p>No hay menú publicado para este día en la página.</p><p class="empty-note">Consúltalo directamente en <a href="https://www.instagram.com/comisiondealimentacionuach" target="_blank" rel="noopener">@comisiondealimentacionuach</a>.</p></div>`;
     $('jumpBar').style.display = 'none';
     return;
   }
@@ -771,7 +767,7 @@ async function shareText(title, text, url){
   catch(e){ alert('No se pudo compartir desde aquí.'); }
 }
 function openSheet(id){ closeSheets(); $(id).classList.add('open'); $('overlay').classList.add('open'); }
-function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open')); $('overlay').classList.remove('open'); $('codeBackdrop').classList.remove('open'); resetCode(); }
+function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open')); $('overlay').classList.remove('open'); }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick = closeSheets);
 $('overlay').onclick = closeSheets;
 /* calendar */
@@ -795,6 +791,8 @@ function renderCal(){
     for(let d=1; d<=daysIn; d++){
       const ds = new Date(Date.UTC(y,mo-1,d)).toISOString().slice(0,10);
       const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', label(ds));
       b.textContent = d;
       const has = menus.some(x=>x.menuDate===ds);
       const inRange = ds >= minD && ds <= maxD;
@@ -818,7 +816,7 @@ $('calBtn').onclick = ()=>{ renderCal(); openSheet('calSheet'); };
   $('days').appendChild(b);
 });
 document.querySelectorAll('.jump button').forEach(b=>{
-  b.onclick = ()=>{ const el=$(b.dataset.target); if(el) el.scrollIntoView({behavior:'smooth'}); };
+  b.onclick = ()=>{ const el=$(b.dataset.target); if(el) el.scrollIntoView({behavior:(matchMedia('(prefers-reduced-motion: reduce)').matches||store.get('menu-animations','1')==='0')?'auto':'smooth'}); };
 });
 /* share */
 $('sharePageBtn').onclick = async ()=>{
@@ -839,6 +837,7 @@ document.querySelectorAll('#settingsTabs button').forEach(b=>{
 });
 $('jumpToggle').onclick = ()=>{
   const on = $('jumpToggle').classList.toggle('on');
+  $('jumpToggle').setAttribute('aria-pressed', on ? 'true' : 'false');
   store.set('menu-del-dia-jump-bar', on ? '1' : '0');
   render();
 };
@@ -871,44 +870,6 @@ $('autoInstallBtn').onclick = async ()=>{
   if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
   else alert('En este navegador no está disponible la instalación automática. Sigue los pasos de arriba.');
 };
-/* discreet admin access (wrench in settings) */
-const ADMIN_PASS = 'muse1406';
-function resetCode(){ $('codeInput').value=''; $('codeUpdateBtn').style.display='none'; $('codeMsg').textContent=''; }
-$('wrenchBtn').onclick = ()=>{ resetCode(); $('codeBackdrop').classList.add('open'); setTimeout(()=>$('codeInput').focus(), 60); };
-$('codeBackdrop').addEventListener('click', e=>{ if(e.target===$('codeBackdrop')){ $('codeBackdrop').classList.remove('open'); resetCode(); } });
-$('codeInput').addEventListener('input', ()=>{ $('codeUpdateBtn').style.display = $('codeInput').value===ADMIN_PASS ? 'block' : 'none'; $('codeMsg').textContent=''; });
-$('codeInput').addEventListener('keydown', e=>{ if(e.key==='Enter' && $('codeInput').value===ADMIN_PASS) doCodeUpdate(); });
-$('codeUpdateBtn').onclick = doCodeUpdate;
-function fmtChecked(iso){ return cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(iso))); }
-function fmt12(h,m){ const hh=h%12||12; return hh + ':' + String(m).padStart(2,'0') + ' ' + (h<12?'AM':'PM'); }
-function nextCheck(){
-  const slots=[[0,50],[4,50],[6,50],[7,50],[11,50],[23,50]];
-  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
-  const now=(+parts.find(p=>p.type==='hour').value)*60 + (+parts.find(p=>p.type==='minute').value);
-  for(const [sh,sm] of slots){ if(sh*60+sm>now) return 'hoy a las ' + fmt12(sh,sm); }
-  return 'mañana a las ' + fmt12(0,50);
-}
-async function doCodeUpdate(){
-  const msg = $('codeMsg'); msg.textContent = 'Revisando si hay un menú nuevo…';
-  const prevLatest = menus.length ? menus[menus.length-1].menuDate : '';
-  try{
-    const res = await fetch('menu.json',{cache:'no-store'});
-    if(!res.ok) throw new Error('http '+res.status);
-    const d = await res.json();
-    menuData = d; menus = d.menus || [];
-    const latest = menus.length ? menus[menus.length-1] : null;
-    render();
-    const last = menuData.lastCheckedAt ? fmtChecked(menuData.lastCheckedAt) : null;
-    const errNote = (menuData.lastStatus==='error' && menuData.lastMessage) ? ' ' + menuData.lastMessage : '';
-    if(latest && latest.menuDate > prevLatest){
-      msg.textContent = '¡Hay menú nuevo! Ya está publicado el del ' + latest.fechaLabel + '.';
-    }else if(latest && latest.menuDate === todayStr(0)){
-      msg.textContent = 'Ya está al día. El menú de hoy ya está publicado.' + (last ? ' Última revisión de Instagram: ' + last + '.' : '') + errNote;
-    }else{
-      msg.textContent = 'No hay menú nuevo publicado.' + (last ? ' Última revisión de Instagram: ' + last + '.' : '') + ' Próxima revisión: ' + nextCheck() + '.' + errNote + ' Si quieres revisar Instagram en este momento, pídemelo en el chat.';
-    }
-  }catch(e){ msg.textContent = 'No se pudo revisar. Revisa tu conexión e inténtalo de nuevo.'; }
-}
 /* load */
 function loadMenus(attempt){
   fetch('menu.json',{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); }).then(data=>{
@@ -929,7 +890,7 @@ function loadMenus(attempt){
 });
 }
 applyTheme();
-$('jumpToggle').classList.toggle('on', store.get('menu-del-dia-jump-bar','1')==='1');
+{ const _jo = store.get('menu-del-dia-jump-bar','1')==='1'; $('jumpToggle').classList.toggle('on', _jo); $('jumpToggle').setAttribute('aria-pressed', _jo ? 'true' : 'false'); }
 loadMenus();
 /* Cambio de día sin recargar: antes, si el día elegido no era hoy
    (por ejemplo al moverte con las flechas), este temporizador recargaba
@@ -1258,6 +1219,7 @@ function defaultHor(){
 }
 function validColor(c){ return /^#[0-9a-fA-F]{6}$/.test(c||'') ? c : HOR_PALETTE[0]; }
 function validTime(t){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(t||''); }
+function validISODate(d){ if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')) return false; const dt=parseDate(d); return !isNaN(dt) && dt.toISOString().slice(0,10)===d; }
 function sanitizeHor(raw){
   const h = defaultHor();
   if(!raw || typeof raw !== 'object') return h;
@@ -1314,7 +1276,7 @@ function sanitizeHor(raw){
     raw.tasks.slice(0,500).forEach(t=>{
       if(!t || typeof t!=='object') return;
       const name = cleanText(t.name,120);
-      if(!name || !/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')) return;
+      if(!name || !validISODate(t.due)) return;
       h.tasks.push({id:cleanText(t.id,40)||('t'+Math.random().toString(36).slice(2,10)),
         subject:cleanText(t.subject,80), name, notes:cleanText(t.notes,300), due:t.due, done:!!t.done});
     });
@@ -1323,11 +1285,12 @@ function sanitizeHor(raw){
     raw.events.slice(0,500).forEach(e=>{
       if(!e || typeof e!=='object') return;
       const name = cleanText(e.name,120);
-      if(!name || !/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')) return;
+      if(!name || !validISODate(e.date)) return;
       h.events.push({id:cleanText(e.id,40)||('e'+Math.random().toString(36).slice(2,10)),
         name, date:e.date, note:cleanText(e.note,300)});
     });
   }
+  ['classes','tasks','events'].forEach(k=>{ const seen=new Set(); h[k].forEach(x=>{ if(seen.has(x.id)) x.id=x.id+'-'+Math.random().toString(36).slice(2,8); seen.add(x.id); }); });
   reconcileHor(h);
   return h;
 }
@@ -1569,17 +1532,25 @@ function formFail(msg){
   err.className = 'f-error show';
 }
 function confirmDialog(title,text,buttons){
+  const prevFocus=document.activeElement;
   const dlg=document.createElement('div'); dlg.className='confirm-backdrop';
   const card=document.createElement('div'); card.className='confirm-card';
+  card.setAttribute('role','alertdialog'); card.setAttribute('aria-modal','true');
+  card.setAttribute('aria-label', title);
   const t=document.createElement('p'); t.className='confirm-title'; t.textContent=title;
   const tx=document.createElement('p'); tx.className='confirm-text'; tx.textContent=text;
   card.appendChild(t); card.appendChild(tx);
+  const btnEls=[];
+  function close(fn){ document.removeEventListener('keydown',onKey,true); dlg.remove(); if(prevFocus&&prevFocus.focus) try{prevFocus.focus();}catch(e){} if(fn) fn(); }
+  function onKey(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); const last=buttons[buttons.length-1]; close(last&&last[2]); } }
   buttons.forEach(([label,cls,fn])=>{
     const b=document.createElement('button'); b.type='button'; b.className='confirm-btn'+(cls?' '+cls:''); b.textContent=label;
-    b.onclick=()=>{ dlg.remove(); if(fn) fn(); };
-    card.appendChild(b);
+    b.onclick=()=>close(fn);
+    btnEls.push(b); card.appendChild(b);
   });
   dlg.appendChild(card); document.body.appendChild(dlg);
+  document.addEventListener('keydown',onKey,true);
+  if(btnEls.length) btnEls[btnEls.length-1].focus();
 }
 $('formSave').onclick = ()=>{
   if(!formState) return;
@@ -1744,7 +1715,7 @@ function renderDayTabs(){
     b.onclick = ()=>{
       if(day===horDay){
         const cur = document.querySelector('.class-card[data-en-curso="1"]');
-        if(cur) cur.scrollIntoView({behavior:'smooth', block:'center'});
+        if(cur) cur.scrollIntoView({behavior:(matchMedia('(prefers-reduced-motion: reduce)').matches||store.get('menu-animations','1')==='0')?'auto':'smooth', block:'center'});
         return;
       }
       horDay = day; renderDayTabs(); renderHorarioBody();
@@ -1931,6 +1902,9 @@ function professorForm(existing){
     onSave(v){
       const name = cleanText(v.name, 80);
       if(!name) return 'Escribe el nombre del profesor.';
+      const _em = cleanText(v.email, 80), _ph = cleanText(v.phone, 30);
+      if(_em && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(_em)) return 'Revisa el correo electrónico del profesor.';
+      if(_ph && (_ph.replace(/\D/g,'').length < 10 || _ph.replace(/\D/g,'').length > 15)) return 'Revisa el teléfono del profesor (10 dígitos).';
       if(hor.professors.some(x=>x!==existing && x.name.toLowerCase()===name.toLowerCase())) return 'Ya tienes un profesor con ese nombre.';
       if(existing && existing.name!==name){
         Object.keys(hor.subjects).forEach(s=>{ const sub=hor.subjects[s]; if(Array.isArray(sub.professors)) sub.professors=sub.professors.map(x=>x===existing.name?name:x); if(sub.professor===existing.name) sub.professor=name; });
@@ -2054,7 +2028,7 @@ function setupClasesJump(){
         if(!target) return;
         const barH=bar.getBoundingClientRect().height||54;
         const top=Math.max(0, target.getBoundingClientRect().top + window.scrollY - barH - 18);
-        window.scrollTo({top, behavior:'smooth'});
+        window.scrollTo({top, behavior:(matchMedia('(prefers-reduced-motion: reduce)').matches||store.get('menu-animations','1')==='0')?'auto':'smooth'});
       };
       bar.appendChild(b);
     });
@@ -2193,7 +2167,7 @@ function showView(name){
   document.body.className = 'view-' + name;
   document.querySelectorAll('.view-nav button').forEach(b=>{
     b.classList.toggle('active', b.dataset.go===name);
-    b.setAttribute('aria-current', b.dataset.go===name ? 'page' : 'false');
+    if(b.dataset.go===name) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
   });
   const hash = name==='menu' ? '' : '#' + name;
   if(location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
@@ -2512,7 +2486,7 @@ if('serviceWorker' in navigator){
 }
 
 /* --- Tareas y eventos personales --- */
-function validDate(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d||'') && !isNaN(parseDate(d)); }
+function validDate(d){ return validISODate(d); }
 function taskForm(existing){
   const t = existing || {subject:'', name:'', notes:'', due:todayStr(0)};
   const subjectNames = Object.keys(hor.subjects).sort((a,b)=>a.localeCompare(b,'es'));
@@ -3430,6 +3404,7 @@ body.pv-sheet-open .bottom-nav{opacity:0;pointer-events:none;transform:translate
 
 /* Fluidez en todo (vista previa) */
 html{scroll-behavior:smooth}
+html:has(body.pv-no-anim){scroll-behavior:auto}
 body button,body a,body .switch,body input,body select,body textarea{transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .18s cubic-bezier(.22,1,.36,1),opacity .22s ease}
 body button:active{transform:scale(.97)}
 body .days button,body .tabs button,body .jump button,body .day-tabs button{transition:background-color .28s ease,color .28s ease,box-shadow .28s ease,transform .18s cubic-bezier(.22,1,.36,1)}
@@ -7022,6 +6997,7 @@ html[data-theme="dark"] body #viewCalendario #calAddEvent{box-shadow:0 1px 3px r
    menos capas permanentes, menos blur/sombra en movimiento y
    animaciones solo de transform/opacity/clip-path. */
 body .sheet{will-change:auto}
+body #overlay{will-change:auto}
 body .sheet.pv-invading,body #settingsSheet.pv-invading{will-change:clip-path}
 .bottom-nav .nav-pill{will-change:auto}
 .bottom-nav.dragging .nav-pill{will-change:transform}
