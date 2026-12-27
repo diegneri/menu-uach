@@ -788,7 +788,7 @@ function render(){
   let reviewText;
   if (st.lastStatus === 'revisando') reviewText = 'Revisando si hay un menú nuevo…';
   else if (st.lastStatus === 'error' && st.lastMessage) reviewText = st.lastMessage;
-  else if (st.lastCheckedAt) reviewText = 'Última revisión: ' + cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(st.lastCheckedAt))) + '.';
+  else if (st.lastCheckedAt) { const rev = cap(new Intl.DateTimeFormat('es-MX',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(st.lastCheckedAt))); reviewText = 'Última revisión: ' + rev + (rev.endsWith('.') ? '' : '.'); }
   else reviewText = 'La página se actualiza sola cuando la comisión publica un menú nuevo.';
   $('updated').innerHTML = escHtml(reviewText) + (m && /^https:\/\/(www\.)?instagram\.com\//.test(m.postUrl||'') ? ` <a href="${escHtml(m.postUrl)}" target="_blank" rel="noopener">Ver la publicación de este menú</a>` : '');
   const off = Math.round((parseDate(selected) - parseDate(todayStr(0))) / 86400000);
@@ -6665,7 +6665,7 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
   touch-action:none;overscroll-behavior:contain;
   background:rgba(20,26,22,.48);opacity:0;transition:opacity .32s ease}
 #pvHomeSuggestBackdrop.show{opacity:1}
-#pvHomeSuggest{position:relative;width:min(520px,100%);min-height:min(50dvh,560px);
+#pvHomeSuggest{position:relative;width:min(520px,100%);min-height:0;height:fit-content;
   max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;box-sizing:border-box;
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
   display:block;text-align:center;
@@ -6737,7 +6737,7 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
     if(document.getElementById('pvHomeSuggestBackdrop')) return;
     /* No encimarse con otra ventana ni con la guía de iconos:
        espera a que la pantalla esté libre. */
-    if(document.hidden||document.querySelector('.sheet.open')||document.getElementById('pvTourBlur')){
+    if(!forced&&(document.hidden||document.querySelector('.sheet.open')||document.getElementById('pvTourBlur'))){
       setTimeout(show,1500); return;
     }
     markSeen();
@@ -6935,7 +6935,7 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
     })();
     requestAnimationFrame(function(){ backdrop.classList.add('show'); });
   }
-  setTimeout(show,4000);
+  setTimeout(show,forced?0:4000);
 })();
 </script>
 <style id="pvTapFix20261221">
@@ -7634,7 +7634,8 @@ body.pv-no-anim .switch.pv-anim-switch.pv-squash::after{
 </style>
 <style id="pvRevision20261222">
 /* Revisión 2026-12-22: el botón Subir no tapa Compartir al final */
-body main{padding-bottom:calc(198px + env(safe-area-inset-bottom))}
+html{scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+body main{padding-bottom:calc(220px + env(safe-area-inset-bottom))}
 body #settingsSheet main,body #viewConfig{padding-bottom:8px}
 /* Fuentes: el usuario no se parte a mitad de palabra */
 #viewConfig .links .t2{font-size:12.8px;overflow-wrap:break-word;word-break:normal}
