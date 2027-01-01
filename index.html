@@ -329,7 +329,9 @@ html[data-theme="dark"].sk-anim #pvMenuSkeleton .sk::after{background:linear-gra
   .esc-day{position:relative}
   .hoy-chip{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:999px;vertical-align:2px;margin-right:8px}
   .guide-art{background:var(--accent-soft);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;justify-content:center;margin:14px 0}
+  .browser-toggle{display:inline-block;background:none;border:none;padding:0;margin:14px 0 2px;font-family:inherit;font-size:15px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
   .browser-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .browser-chips[hidden]{display:none}
   .browser-chips button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 15px;font-family:inherit;font-size:14.5px;cursor:pointer}
   .browser-chips button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
   .guide-note{background:var(--accent-soft);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:14px}
@@ -586,7 +588,7 @@ body .jump button.now,body .jump button.active{box-shadow:none !important}
 
 <div class="sheet" id="calSheet">
   <div class="sheet-head"><h3 class="plain">Elegir día</h3><button type="button" class="x" data-close aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-  <p class="cal-note" style="margin-top:4px">Toca un día para ver su menú. De días pasados solo se pueden elegir los que tienen menú publicado, hasta 2 semanas atrás; hoy y mañana siempre se pueden elegir.</p>
+  <p class="cal-note" style="margin-top:4px">Toca un día para ver su menú. Puedes elegir el menú publicado de hasta 2 semanas atrás.</p>
   <div id="calMonths"></div>
   <p class="cal-note">El punto marca los días con menú publicado.</p>
 </div>
@@ -2494,8 +2496,16 @@ function guideSteps(items){
   if(android){
     android.innerHTML='';
     const img = el('img','guide-img'); img.src = GUIDE_IMG_ANDROID; img.alt = 'En Chrome toca el menú de tres puntos y luego Instalar'; android.appendChild(img);
-    android.appendChild(el('p','sec-label','Elige el navegador de tu dispositivo'));
+    const browserToggle = el('button','browser-toggle','Elige el navegador de tu dispositivo');
+    browserToggle.type = 'button';
+    browserToggle.setAttribute('aria-expanded','false');
+    android.appendChild(browserToggle);
     const chips = el('div','browser-chips');
+    chips.hidden = true;
+    browserToggle.onclick = ()=>{
+      chips.hidden = !chips.hidden;
+      browserToggle.setAttribute('aria-expanded', String(!chips.hidden));
+    };
     const body = el('div');
     android.appendChild(chips);
     android.appendChild(body);
@@ -5783,7 +5793,10 @@ body.pv-sheet-lock{overflow:hidden}
     });
   }
 
-  /* ===== Historial de versiones ===== */
+  /* ===== Historial de versiones =====
+     VERSION_ACTUAL: el numero final es el de la cache (menu-uach-vNN
+     en sw.js). Debe subir con cada publicacion/cambio: 1.1.74, 1.1.75... */
+  var VERSION_ACTUAL='1.1.74';
   var versionP=null;
   document.querySelectorAll('#viewConfig p.desc').forEach(function(p){
     if(p.textContent.trim()==='Versión 1.0') versionP=p;
@@ -5811,7 +5824,7 @@ body.pv-sheet-lock{overflow:hidden}
       +'<button type="button" class="pv-version-opt selected" data-version="1.1" aria-current="true">'
       +'<span class="pv-radio" aria-hidden="true">'
       +'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
-      +'</span><span>Versión 1.1<small>Actual</small></span></button>'
+      +'</span><span>Versión '+VERSION_ACTUAL+'<small>Actual</small></span></button>'
       +'<p class="pv-version-status" role="status"></p>';
     var confirm=document.createElement('div');
     confirm.className='pv-confirm-backdrop';
@@ -5834,7 +5847,7 @@ body.pv-sheet-lock{overflow:hidden}
     backdrop.onclick=closePanel;
     panel.querySelector('.pv-version-x').onclick=closePanel;
     panel.querySelector('[data-version="1.1"]').onclick=function(){
-      status.textContent='Ya estás en la versión 1.1, la actual.';
+      status.textContent='Ya estás en la versión '+VERSION_ACTUAL+', la actual.';
       status.classList.add('show');
     };
     panel.querySelector('[data-version="1.0"]').onclick=function(){
@@ -6929,6 +6942,18 @@ body.pv-tour-on .bottom-nav{z-index:1004 !important;filter:none !important}
       /* La guía se clona con cloneNode(true), que NO copia los onclick:
          hay que enlazar aquí los chips de navegador de la copia. */
       var androidPanel=panels.android;
+      if(androidPanel){
+        var browserToggle=androidPanel.querySelector('.browser-toggle');
+        var chipsToggleBox=androidPanel.querySelector('.browser-chips');
+        if(browserToggle&&chipsToggleBox){
+          chipsToggleBox.hidden=true;
+          browserToggle.setAttribute('aria-expanded','false');
+          browserToggle.addEventListener('click',function(){
+            chipsToggleBox.hidden=!chipsToggleBox.hidden;
+            browserToggle.setAttribute('aria-expanded',String(!chipsToggleBox.hidden));
+          });
+        }
+      }
       if(androidPanel&&typeof ANDROID_BROWSERS!=='undefined'){
         var chipsBox=androidPanel.querySelector('.browser-chips');
         var browserBody=chipsBox?chipsBox.nextElementSibling:null;
@@ -7150,8 +7175,8 @@ html[data-theme="dark"] body .task-delete-btn{color:#F2B8B5}
 #viewConfig .personal-ig .t1{font-size:16px}
 </style>
 
-<style id="pvAnimSound20261221">
-/* Animaciones/sonidos configurables + Método de contacto desplegable */
+<style id="pvAnim20261221">
+/* Animaciones configurables + Método de contacto desplegable */
 body.pv-no-anim *,body.pv-no-anim *::before,body.pv-no-anim *::after{
  animation:none !important;transition:none !important}
 /* La cascada WAAPI sustituye las entradas CSS antiguas. Si ambas
@@ -7185,11 +7210,6 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     try{ return localStorage.getItem("menu-animations")!=="0" && !reduced.matches; }
     catch(e){ return !reduced.matches; }
   }
-  function soundOn(){
-    /* Apagado por defecto: solo suena si la persona lo activó
-       en Configuración (queda guardado como "1"). */
-    try{ return localStorage.getItem("menu-sounds")==="1"; }catch(e){ return false; }
-  }
   function applyAnimPref(){
     document.body.classList.toggle("pv-no-anim",!animOn());
   }
@@ -7207,50 +7227,6 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
       return origAnimate.call(this,frames,options);
     };
   }
-
-  /* ===== Sonidos elementales generados, sin archivos =====
-     Solo cambiar de apartado, abrir, cerrar y confirmar.
-     Apagados por defecto: solo si la persona los activó. */
-  var audioCtx=null,lastSound={};
-  function tone(f0,f1,dur,delay,vol,type){
-    var t=audioCtx.currentTime+(delay||0);
-    var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-    osc.type=type||"sine";
-    osc.frequency.setValueAtTime(Math.max(40,f0),t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
-    gain.gain.setValueAtTime(0.0001,t);
-    gain.gain.exponentialRampToValueAtTime(vol||0.04,t+0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(t); osc.stop(t+dur+0.02);
-  }
-  function playSound(kind){
-    if(!soundOn()) return;
-    var now=performance.now();
-    if(lastSound[kind]&&now-lastSound[kind]<80) return;
-    lastSound[kind]=now;
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC) return;
-      if(!audioCtx) audioCtx=new AC();
-      if(audioCtx.state==="suspended") audioCtx.resume();
-      switch(kind){
-        /* Solo elementales, un tono simple cada uno */
-        case "section": tone(560,700,0.07,0,0.03); break;
-        case "open": tone(520,720,0.09,0,0.032); break;
-        case "close": tone(680,500,0.08,0,0.028); break;
-        case "confirm": tone(660,880,0.09,0,0.032); break;
-      }
-    }catch(e){}
-  }
-  document.addEventListener("click",function(e){
-    if(!e.target.closest||!soundOn()) return;
-    var t=e.target;
-    if(t.closest("[data-bottom-go]")){ playSound("section"); return; }
-    if(t.closest("[data-close],.sheet .x,#pvHomeSuggest .x")){ playSound("close"); return; }
-    if(t.closest("#formSave,.start-save,.confirm-btn.primary")){ playSound("confirm"); return; }
-    if(t.closest(".pv-config-top,#settingsBtn,.cfg-open,#calBtn,#calAddEvent,#savedBtn,#savedHorBtn,.add-btn")){ playSound("open"); return; }
-  },true);
 
   /* ===== Cascada estilo reel: título primero, tarjetas en su lugar =====
      Fluidez: una sola animación por elemento, solo opacity +
@@ -7376,7 +7352,6 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
       sw.setAttribute("aria-pressed",on?"true":"false");
       try{ localStorage.setItem(key,on?"1":"0"); }catch(e){}
       if(onChange) onChange(on);
-      if(key==="menu-sounds"&&on) playSound("confirm");
     };
     row.append(txt,sw);
     return row;
@@ -7394,12 +7369,11 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
     var qrGroup=groupByLabel("Compartir por QR");
     var animGroup=document.createElement("div"); animGroup.className="set-group";
     var gl=document.createElement("p"); gl.className="sec-label";
-    gl.textContent="Animaciones y sonidos";
+    gl.textContent="Animaciones";
     animGroup.appendChild(gl);
-    var animStored=true,soundStored=false;
+    var animStored=true;
     try{
       animStored=localStorage.getItem("menu-animations")!=="0";
-      soundStored=localStorage.getItem("menu-sounds")==="1";
     }catch(e){}
     animGroup.appendChild(makeToggle("Animaciones",
       "Movimiento al cambiar de apartado y abrir ventanas.",
@@ -7413,9 +7387,6 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
            que su perilla anime tambien al apagar. */
         applyAnimPref();
       }));
-    animGroup.appendChild(makeToggle("Sonidos",
-      "Sonidos simples al cambiar de apartado, abrir, cerrar y confirmar. Apagado por defecto.",
-      "menu-sounds",soundStored,null));
     if(qrGroup) ajustes.insertBefore(animGroup,qrGroup);
     else ajustes.appendChild(animGroup);
 
