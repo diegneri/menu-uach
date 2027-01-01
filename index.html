@@ -259,9 +259,10 @@ html[data-theme="dark"].sk-anim #pvMenuSkeleton .sk::after{background:linear-gra
   }
   .class-card{position:relative;display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--accent);border-radius:20px;padding:14px 56px 14px 16px;margin-bottom:10px;font-family:inherit;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .edit-btn{position:absolute;top:12px;right:12px;height:38px;width:38px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-  .class-card .c-time{font-size:13px;font-weight:700;color:var(--dim);letter-spacing:.02em}
-  .class-card .c-subj{font-size:17px;font-weight:700;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
-  .class-card .c-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .class-card .c-time{display:inline-flex;align-items:center;font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.02em;background:var(--accent-soft);border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);border-radius:999px;padding:4px 12px}
+  .class-card .c-subj{font-size:17px;font-weight:700;line-height:1.3;margin-top:8px;overflow-wrap:anywhere}
+  .class-card .c-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+  .class-card .c-type{font-size:13px;color:var(--dim);line-height:1.5}
   .class-card .c-tag{font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px}
   .class-card .c-line{font-size:13px;color:var(--dim);margin-top:6px;line-height:1.5;overflow-wrap:anywhere}
   .empty-card{margin-top:16px;background:var(--surface);border:1px dashed var(--border);border-radius:20px;padding:32px 20px;text-align:center}
@@ -1710,18 +1711,23 @@ function classCard(c){
     card.style.borderColor = subjectColor(c.subject);
     card.style.borderLeftWidth = '8px';
   }
-  const timeLine = el('div','c-time', fmtHora(c.start) + ' – ' + fmtHora(c.end) + ' hrs');
+  const timeRow = el('div','c-meta');
+  timeRow.style.marginTop = '0';
+  timeRow.appendChild(el('span','c-time', fmtHora(c.start) + ' – ' + fmtHora(c.end) + ' hrs'));
   if(enCurso){
     const tag = el('span','en-curso','En curso');
     tag.style.background = subjectColor(c.subject);
-    timeLine.appendChild(tag);
+    tag.style.marginLeft = '0';
+    timeRow.appendChild(tag);
   }
-  card.appendChild(timeLine);
+  card.appendChild(timeRow);
   card.appendChild(el('div','c-subj', c.subject));
-  const meta = el('div','c-meta');
-  meta.appendChild(el('span','c-tag', c.type));
-  if(c.room) meta.appendChild(el('span','c-tag', c.room));
-  card.appendChild(meta);
+  if(c.room || c.type){
+    const meta = el('div','c-meta');
+    if(c.room) meta.appendChild(el('span','c-tag', c.room));
+    if(c.type) meta.appendChild(el('span','c-type', c.type));
+    card.appendChild(meta);
+  }
   if(c.professor) card.appendChild(el('div','c-line', c.professor));
   card.appendChild(pencilBtn('Editar clase', ()=>classForm(c)));
   return card;
