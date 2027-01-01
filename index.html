@@ -810,7 +810,7 @@ function render(){
   const showJump = store.get('menu-del-dia-jump-bar','1') === '1';
   $('jumpBar').style.display = showJump ? 'flex' : 'none';
   $('shareMenuBtn').style.display = m ? 'inline-flex' : 'none';
-  const cur = nowMeal() || ['desayuno','comida','cena'].find(k=>m[k]);
+  const cur = (nowMeal() && m[nowMeal()]) ? nowMeal() : ['desayuno','comida','cena'].find(k=>m[k]);
   ['desayuno','comida','cena'].forEach(k=>{ $('jb-'+k).classList.toggle('current', k===cur); $('jb-'+k).style.display = m[k] ? '' : 'none'; });
 }
 function setDay(dateStr){ selected = dateStr; render(); }
@@ -4064,7 +4064,8 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
     var pill=bar.querySelector(':scope > .pv-seg-pill');
     if(!pill) return;
     var btns=buttons(bar), idx=selectedIdx(bar,btns);
-    if(idx<0||!bar.offsetWidth||!btns[idx].offsetWidth){ pill.style.opacity='0'; return; }
+    if(idx<0){ pill.style.opacity='0'; pill._pvPlaced=false; if(bar.id==='jumpBar') delete pill.dataset.meal; return; }
+    if(!bar.offsetWidth||!btns[idx].offsetWidth){ pill.style.opacity='0'; return; }
     if(!pill._pvPlaced){
       /* primera colocacion: sin animacion, para que no entre desde la
          izquierda (pasaba al redibujarse los dias de Horario) */
@@ -4132,6 +4133,7 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
     }
     function preview(idx){
       var btns=buttons(bar);
+      if(!btns[idx]||btns[idx].disabled) return;
       btns.forEach(function(b,i){
         if(bar.classList.contains('jump')){
           b.classList.toggle('current',i===idx);
@@ -4161,6 +4163,8 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
     bar.addEventListener('pointerdown',function(e){
       if(e.pointerType==='mouse'&&e.button!==0) return;
       if(drag) return;
+      var _tb=e.target.closest?e.target.closest('button'):null;
+      if(_tb&&_tb.disabled) return;
       var btns=buttons(bar);
       if(btns.length<2) return;
       sync(bar);
@@ -4232,12 +4236,16 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
           p.style.transform='translateX('+xOf(bar,btns[idx])+'px)';
         }
       }
-      if(btns[idx]) btns[idx].click();
-      if(bar.id==='jumpBar') preview(idx);
-      /* Una sola fuente de animacion: la transicion CSS de la pastilla.
-         sync inmediato en el mismo cuadro del toque (antes a los 60ms,
-         y encima FLIP WAAPI + squash: doble rebote / sin rebote). */
-      sync(bar);
+      if(!btns[idx]||btns[idx].disabled){ restore(d.orig); sync(bar); return; }
+      btns[idx].click();
+      if(bar.id==='jumpBar'){
+        preview(idx);
+        sync(bar);
+      }else{
+        /* Animacion original de Horario/Tareas/Clases, tal cual:
+           sync a los 60ms del toque, como en el respaldo pre-v63. */
+        setTimeout(function(){ sync(bar); },60);
+      }
     }
     bar.addEventListener('pointerup',function(e){ end(e,false); });
     bar.addEventListener('pointercancel',function(e){ end(e,true); });
@@ -7516,8 +7524,12 @@ body .pv-seg>button{transition:color .18s ease 40ms,font-weight .18s ease 40ms}
        antes de que el click cambie el estado; en click, al
        apagar Animaciones animOn() ya era false y no corria. */
     if(t.closest(".switch")) return;
-    /* barras segmentadas + barra inferior */
-    /* pastillas segmentadas: sin squash, solo su transicion con rebote */
+    /* barras segmentadas + barra inferior: squash/arc original
+       (pvPillSquash .3s + pvArcMove .3s), tal cual en Horario/Tareas/
+       Clases y copiado a dias, Ajustes/Apariencia/Fuentes y Vista al
+       abrir. Desayuno/Comida/Cena conserva su arreglo v66. */
+    var segBtn=t.closest("#horTabs>button,#dayTabs>button,#settingsTabs>button,#startViewSeg>button");
+    if(segBtn&&!segBtn.disabled) squash(pillOf(segBtn.closest(".pv-seg")));
     var navBtn=t.closest(".bottom-nav button");
     if(navBtn){
       squash(pillOf(navBtn.closest(".bottom-nav")));
@@ -7558,7 +7570,7 @@ body .pv-seg>button{transition:color .18s ease 40ms,font-weight .18s ease 40ms}
   /* arrastre en barras: al soltar, la pastilla se asienta estirandose */
   document.addEventListener("pointerup",function(e){
     if(!e.target.closest) return;
-    var bar=e.target.closest(".bottom-nav");
+    var bar=e.target.closest("#horTabs,#dayTabs,#settingsTabs,#startViewSeg,.bottom-nav");
     if(bar) setTimeout(function(){ squash(pillOf(bar)); },30);
   },{passive:true});
 
