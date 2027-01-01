@@ -1761,7 +1761,7 @@ function renderHorarioBody(){
   body.appendChild(btnTask);
 }
 function renderDayTabs(){
-  const tabs = $('dayTabs'); tabs.innerHTML='';
+  const tabs = $('dayTabs'); tabs.querySelectorAll(':scope > button').forEach(b=>b.remove());
   const todayDow = calDow(todayStr(0)) || 7;
   visibleHorDays().forEach(day=>{
     const d = HOR_DAYS[day-1];
@@ -2291,7 +2291,7 @@ function setGroup(tab, title, nodes){
     const backupMsg = $('backupMsg');
     ajustes.innerHTML='';
     if(title) ajustes.appendChild(title);
-    const seg = el('div','seg');
+    const seg = el('div','seg'); seg.id='startViewSeg';
     [['menu','Menú'],['horario','Horario'],['calendario','Calendario']].forEach(([val,labelText])=>{
       const b = el('button',null,labelText);
       b.type='button'; b.dataset.startView = val;
@@ -4035,7 +4035,7 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
   /* Barras principales sueltas, deslizables como la de abajo.
      Excepto las de adentro de tarjeta/grupo: esas no se tocan. */
   /* Materias/Profesores (#clasesJump) NO va aqui: no debe ser deslizable, solo toque. */
-  var SELECTORS=['#days','#jumpBar','#horTabs','#dayTabs','#settingsTabs','#homeTabs'];
+  var SELECTORS=['#days','#jumpBar','#horTabs','#dayTabs','#settingsTabs','#homeTabs','#startViewSeg'];
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function buttons(bar){
@@ -7811,6 +7811,29 @@ document.addEventListener('DOMContentLoaded',function(){
   if(vh&&!vh.hidden&&typeof renderHorario==='function') renderHorario();
 });
 </script>
+<style id="pvSegBounceSpace20270101">
+/* 2027-01-01, pedido de Diego: la misma animacion con rebote de
+   Horario/Tareas/Clases (pastilla .pv-seg: .28s cubic-bezier(.22,1.12,.36,1)
+   + squash/arco) en dias, Ajustes/Apariencia/Fuentes y Vista al abrir.
+   Dias y Ajustes ya eran .pv-seg; en dias la pastilla se destruia al
+   redibujar y perdia el rebote (corregido en renderDayTabs).
+   Vista al abrir entra ahora; Modo Claro/Oscuro/Sistema NO se toca. */
+body #viewConfig #tab-ajustes .pv-v1-start #startViewSeg.pv-seg{
+  position:relative;display:flex;min-height:56px;padding:4px;gap:4px}
+body #viewConfig #tab-ajustes .pv-v1-start #startViewSeg.pv-seg>button{
+  height:46px;min-height:46px;max-height:46px;padding:0 4px}
+body #viewConfig #tab-ajustes .pv-v1-start #startViewSeg.pv-seg .pv-seg-pill{
+  top:4px;height:46px}
+body #viewConfig #tab-ajustes .pv-v1-start #startViewSeg.pv-seg>button.active,
+html[data-theme="dark"] body #viewConfig #tab-ajustes .pv-v1-start #startViewSeg.pv-seg>button.active{
+  background:transparent !important;box-shadow:none !important;border-color:transparent !important}
+/* Blanco inferior minimo: barra 60px a 12px sobre el area segura +
+   16px de separacion pareja = 88px. Antes 220px dejaba muchisimo
+   blanco bajo Compartir (captura de Diego). */
+html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+body main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+body #settingsSheet main,body #viewConfig{padding-bottom:8px}
+</style>
 </body>
 
 </html>
