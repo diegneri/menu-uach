@@ -4077,6 +4077,10 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       pill.style.transition='';
       pill._pvPlaced=true;
     }else{
+      /* Nunca dejar un transition:none inline de una colocacion
+         anterior: al tocar solo cambia transform/width y corre la
+         transicion original de la pastilla. */
+      pill.style.transition='';
       pill.style.opacity='1';
       pill.style.width=btns[idx].offsetWidth+'px';
       pill.style.transform='translateX('+xOf(bar,btns[idx])+'px)';
@@ -4089,6 +4093,17 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
      primer toque solo cambia transform/width con la transicion
      original .28s cubic-bezier(.22,1.12,.36,1). */
   var syncAllRaf=0; function syncAll(){ if(syncAllRaf) return; syncAllRaf=requestAnimationFrame(function(){ requestAnimationFrame(function(){ syncAllRaf=0; document.querySelectorAll('.pv-seg').forEach(sync); }); }); }
+  /* Al abrir Configuracion, colocar sus pastillas en doble rAF tras
+     visible (pintadas antes del toque). El observer de clase de
+     body no basta: no observa el subtree y la invasion cambia
+     clases de la hoja, no del body en cada apertura. */
+  window.__pvPlaceSegBars=syncAll;
+  var _settingsSheet=document.getElementById('settingsSheet');
+  if(_settingsSheet){
+    new MutationObserver(function(){
+      if(_settingsSheet.classList.contains('open')) syncAll();
+    }).observe(_settingsSheet,{attributes:true,attributeFilter:['class']});
+  }
 
   function init(bar){
     if(!bar||bar._pvSeg) return;
@@ -4113,6 +4128,21 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       if(!bar.contains(pill)) bar.insertBefore(pill,bar.firstChild);
       syncAll();
     }).observe(bar,{childList:true});
+    /* Barras que nacen ocultas (Configuracion: #settingsTabs y
+       #startViewSeg dentro de #settingsSheet display:none; dias en
+       vista oculta): al init offsetWidth=0 y la pastilla queda sin
+       colocar. En cuanto la barra gana ancho real al hacerse
+       visible, se coloca sin transicion sobre el elegido y el
+       navegador la pinta antes de cualquier toque. Sin esto, el
+       primer toque la colocaba ya en el destino y en el iPhone no
+       se percibia animacion alguna en Configuracion. */
+    if(window.ResizeObserver){
+      new ResizeObserver(function(entries){
+        entries.forEach(function(en){
+          if(en.contentRect.width>0&&!pill._pvPlaced) syncAll();
+        });
+      }).observe(bar);
+    }
 
     var drag=null, suppressClickUntil=0, raf=0, pillX=0, targetX=0;
     function idxAt(x){
@@ -8070,6 +8100,18 @@ body #jumpBar.pv-seg>button{border:none !important;box-shadow:none !important}
   },{passive:true});
 })();
 </script>
+<style id="pvSegConfigSquashV70">
+/* v70: la regla de ventanas «#settingsSheet *{animation:none}»
+   apagaba el squash/arco de la pastilla dentro de Configuracion:
+   Ajustes/Apariencia/Fuentes y Vista al abrir se movian sin el
+   rebote que si se ve en Horario/Tareas/Clases. Excepcion solo
+   para esa pastilla, misma animacion original, respetando
+   Animaciones apagadas y reduced-motion. */
+body:not(.pv-no-anim) #settingsSheet .pv-seg .pv-seg-pill.pv-squash{
+ animation:pvPillSquash .3s cubic-bezier(.22,1,.36,1),pvArcMove .3s cubic-bezier(.45,0,.25,1) !important}
+@media (prefers-reduced-motion:reduce){
+ body:not(.pv-no-anim) #settingsSheet .pv-seg .pv-seg-pill.pv-squash{animation:none !important}}
+</style>
 </body>
 
 </html>
