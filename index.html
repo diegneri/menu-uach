@@ -7963,6 +7963,145 @@ body #calSheet #calMonths .cal-grid{margin-bottom:4px}
   }
 })();
 </script>
+
+<style id="pvFixesV65Style">
+/* 2027-01-01 v65: sin doble pastilla en Desayuno/Comida/Cena (el anillo
+   del boton .current se encimaba con la pastilla deslizante) y el borde
+   del dia actual alineado con la pastilla cuando ese dia esta elegido. */
+body #jumpBar.pv-seg>button.current{box-shadow:none !important;background:transparent !important;border-color:transparent !important}
+body #dayTabs.pv-seg>button.today-tab.active{box-shadow:none !important}
+body #dayTabs.pv-seg:has(>button.today-tab.active) .pv-seg-pill{box-shadow:inset 0 0 0 1px var(--accent),var(--shadow)}
+</style>
+<script id="pvFixesV65">
+(function(){
+  "use strict";
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  function animOn(){
+    try{ return localStorage.getItem("menu-animations")!=="0" && !reduced.matches; }
+    catch(e){ return !reduced.matches; }
+  }
+
+  /* ===== 3) Iconos de Método de contacto =====
+     Causa: las opciones se construyen al parsear, antes de que
+     datos-pesados.js asigne LOGO_* en DOMContentLoaded, y nadie las
+     refrescaba: nacian sin icono para siempre. Se reinyectan al
+     cargar los datos (y al abrir Configuracion, por si acaso). */
+  function restoreContactIcons(){
+    var logos={};
+    try{
+      logos={"WhatsApp":LOGO_WA,"Teléfono":LOGO_PHONE,"Mensajes de texto":LOGO_MSG,
+             "Outlook":LOGO_OUTLOOK,"Gmail":LOGO_GMAIL};
+    }catch(e){ return; }
+    document.querySelectorAll(".contact-opt").forEach(function(b){
+      if(b.querySelector("img,svg")) return;
+      var label=(b.textContent||"").replace("✓","").trim();
+      var logo=logos[label];
+      if(logo) b.insertAdjacentHTML("afterbegin",logo);
+    });
+  }
+  document.addEventListener("DOMContentLoaded",restoreContactIcons);
+  document.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest("#settingsBtn,.cfg-open,.pv-config-top"))
+      setTimeout(restoreContactIcons,60);
+  },true);
+  restoreContactIcons();
+
+  /* ===== 1+2) Pastilla con rebote desde el PRIMER toque =====
+     Causa: en barras dentro de vistas/ventanas ocultas (dias,
+     Ajustes/Apariencia/Fuentes, Vista al abrir) la pastilla no tenia
+     posicion previa valida al primer toque y la transicion CSS no
+     corria; recien al segundo toque ya estaba colocada. Ahora el
+     deslizamiento se anima explicitamente (FLIP) desde el boton que
+     estaba elegido antes del toque, igual que Horario/Tareas/Clases:
+     .28s cubic-bezier(.22,1.12,.36,1). */
+  var BARS="#dayTabs,#settingsTabs,#startViewSeg,#jumpBar";
+  var press=null;
+  function xOf(bar,btn){ return btn.offsetLeft-bar.clientLeft; }
+  document.addEventListener("pointerdown",function(e){
+    if(!e.target.closest) return;
+    var bar=e.target.closest(BARS);
+    if(!bar){ press=null; return; }
+    var btns=Array.prototype.slice.call(bar.querySelectorAll(":scope > button"))
+      .filter(function(b){ return b.style.display!=="none"; });
+    var prev=null;
+    btns.forEach(function(b){
+      if(b.classList.contains("active")||b.classList.contains("current")) prev=b;
+    });
+    press={bar:bar,x:e.clientX,y:e.clientY,moved:false,
+           fromX:prev?xOf(bar,prev):null,fromW:prev?prev.offsetWidth:null};
+  },true);
+  document.addEventListener("pointermove",function(e){
+    if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8) press.moved=true;
+  },true);
+  document.addEventListener("click",function(e){
+    if(!e.target.closest||!animOn()) return;
+    var bar=e.target.closest(BARS);
+    if(!bar) return;
+    var pill=bar.querySelector(":scope > .pv-seg-pill");
+    if(!pill) return;
+    var btns=Array.prototype.slice.call(bar.querySelectorAll(":scope > button"))
+      .filter(function(b){ return b.style.display!=="none"; });
+    var target=null;
+    btns.forEach(function(b){
+      if(b.classList.contains("active")||b.classList.contains("current")) target=b;
+    });
+    if(!target||!target.offsetWidth) return;
+    var toX=xOf(bar,target), toW=target.offsetWidth;
+    var fromX=(press&&press.bar===bar&&press.fromX!==null&&!press.moved)?press.fromX:null;
+    var fromW=(press&&press.bar===bar&&press.fromW)?press.fromW:toW;
+    press=null;
+    if(fromX===null||Math.abs(fromX-toX)<1) return;
+    /* estado final sin transicion CSS (la pone el sync de siempre a
+       los 60ms con el mismo valor, sin pelear) y deslizamiento WAAPI */
+    pill.style.transition="none";
+    pill.style.opacity="1";
+    pill.style.width=toW+"px";
+    pill.style.transform="translateX("+toX+"px)";
+    if(bar.id==="jumpBar") pill.dataset.meal=target.id.replace("jb-","");
+    var anim=pill.animate([
+      {transform:"translateX("+fromX+"px)",width:fromW+"px"},
+      {transform:"translateX("+toX+"px)",width:toW+"px"}
+    ],{duration:280,easing:"cubic-bezier(.22,1.12,.36,1)"});
+    var done=function(){ pill.style.transition=""; };
+    anim.onfinish=done; anim.oncancel=done;
+    setTimeout(done,400);
+  });
+
+  /* ===== 1) Salto a comida limpio =====
+     Causa: durante el scroll suave el scroll-spy marcaba cada comida
+     que pasaba y la pastilla iba y venia (doble pastilla/fantasma en
+     el video de Diego). Al tocar una comida se bloquea el spy hasta
+     que el desplazamiento termina; al bajar a mano sigue normal. */
+  var jumpBar=document.getElementById("jumpBar");
+  if(jumpBar){
+    var lockKey=null,lockTimer=0;
+    function mark(key){
+      jumpBar.querySelectorAll(":scope > button").forEach(function(b){
+        b.classList.toggle("current",b.id==="jb-"+key);
+      });
+      var pill=jumpBar.querySelector(":scope > .pv-seg-pill");
+      if(pill) pill.dataset.meal=key;
+    }
+    jumpBar.addEventListener("click",function(e){
+      var b=e.target.closest?e.target.closest("button[data-target]"):null;
+      if(!b) return;
+      lockKey=b.id.replace("jb-","");
+      mark(lockKey);
+      clearTimeout(lockTimer);
+      lockTimer=setTimeout(function(){ lockKey=null; },1200);
+    },true);
+    /* corre despues del spy de v64 y re-marca la comida tocada */
+    window.addEventListener("scroll",function(){
+      if(!lockKey) return;
+      mark(lockKey);
+      clearTimeout(lockTimer);
+      lockTimer=setTimeout(function(){ lockKey=null; },350);
+    },{passive:true});
+    window.addEventListener("touchstart",function(){ lockKey=null; },{passive:true});
+    window.addEventListener("wheel",function(){ lockKey=null; },{passive:true});
+  }
+})();
+</script>
 </body>
 
 </html>
