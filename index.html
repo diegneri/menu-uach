@@ -4014,7 +4014,7 @@ body .pv-seg>button{position:relative;z-index:1;flex:1 1 0;min-width:0;box-sizin
  background:transparent;border:none;border-radius:999px;box-shadow:none}
 body .pv-seg .pv-seg-pill{position:absolute;left:0;top:4px;height:44px;width:0;border-radius:999px;z-index:0;
  pointer-events:none;background:var(--surface);box-shadow:var(--shadow);border:1px solid transparent;box-sizing:border-box;
- transition:transform .28s cubic-bezier(.22,1.12,.36,1),width .28s cubic-bezier(.22,1.12,.36,1),background-color .2s ease,opacity .2s ease}
+ transition:transform .3s cubic-bezier(.45,0,.25,1),width .3s cubic-bezier(.45,0,.25,1),background-color .2s ease,opacity .2s ease}
 body .pv-seg.pv-dragging .pv-seg-pill{transition:background-color .15s ease}
 /* La pastilla que se desliza lleva el aspecto del elegido y el boton elegido
    la deja ver. OJO: #days y .day-tabs traian su propio fondo opaco de
@@ -4088,15 +4088,37 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       pill.style.transform='translateX('+xOf(bar,btns[idx])+'px)';
       void pill.offsetWidth;
       pill.style.transition='';
+      pill._pvX=xOf(bar,btns[idx]); pill._pvW=btns[idx].offsetWidth;
       pill._pvPlaced=true;
     }else{
-      /* Nunca dejar un transition:none inline de una colocacion
-         anterior: al tocar solo cambia transform/width y corre la
-         transicion original de la pastilla. */
-      pill.style.transition='';
+      /* v75, rebote estandarizado (pedido de Diego): el overshoot de
+         la curva anterior era proporcional a la distancia: a la
+         derecha rebotaba mas y se salia del borde, a la izquierda
+         menos, y avanzar se sentia mas rapido que regresar. Ahora
+         una sola animacion para todas las barras: misma duracion y
+         curva simetrica en ambas direcciones y overshoot FIJO de
+         5px pasado el destino, contenido dentro de la barra. */
+      var tx=xOf(bar,btns[idx]), tw=btns[idx].offsetWidth;
+      var fromX=(typeof pill._pvX==='number')?pill._pvX:tx;
+      var fromW=(typeof pill._pvW==='number')?pill._pvW:tw;
+      pill.style.transition='none';
       pill.style.opacity='1';
-      pill.style.width=btns[idx].offsetWidth+'px';
-      pill.style.transform='translateX('+xOf(bar,btns[idx])+'px)';
+      pill.style.width=tw+'px';
+      pill.style.transform='translateX('+tx+'px)';
+      pill._pvX=tx; pill._pvW=tw;
+      var animOn=true;
+      try{ animOn=localStorage.getItem('menu-animations')!=='0'&&!reduced; }catch(e){ animOn=!reduced; }
+      if(animOn&&pill.animate&&Math.abs(tx-fromX)>1){
+        if(pill._pvAnim) pill._pvAnim.cancel();
+        var dir=tx>fromX?1:-1;
+        var minX=xOf(bar,btns[0]), maxX=bar.clientWidth-4-tw;
+        var over=Math.max(minX,Math.min(maxX,tx+dir*5));
+        pill._pvAnim=pill.animate([
+          {transform:'translateX('+fromX+'px)',width:fromW+'px',offset:0},
+          {transform:'translateX('+over+'px)',width:tw+'px',offset:.72},
+          {transform:'translateX('+tx+'px)',width:tw+'px',offset:1}
+        ],{duration:300,easing:'cubic-bezier(.45,0,.25,1)'});
+      }
     }
     if(bar.id==='jumpBar') pill.dataset.meal=mealOf(btns[idx]);
   }
@@ -4198,7 +4220,7 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       pillX+=(targetX-pillX)*0.45;
       if(Math.abs(targetX-pillX)<0.4) pillX=targetX;
       var p=bar.querySelector(':scope > .pv-seg-pill');
-      if(p) p.style.transform='translateX('+pillX+'px)';
+      if(p){ p.style.transform='translateX('+pillX+'px)'; p._pvX=pillX; }
       if(pillX!==targetX) raf=requestAnimationFrame(follow);
     }
     bar.addEventListener('pointerdown',function(e){
@@ -5796,7 +5818,7 @@ body.pv-sheet-lock{overflow:hidden}
   /* ===== Historial de versiones =====
      VERSION_ACTUAL: el numero final es el de la cache (menu-uach-vNN
      en sw.js). Debe subir con cada publicacion/cambio: 1.1.74, 1.1.75... */
-  var VERSION_ACTUAL='1.1.74';
+  var VERSION_ACTUAL='1.1.75';
   var versionP=null;
   document.querySelectorAll('#viewConfig p.desc').forEach(function(p){
     if(p.textContent.trim()==='Versión 1.0') versionP=p;
@@ -7437,7 +7459,7 @@ body.pv-cascade-done #viewConfig .set-group{animation:none !important}
    scale es propiedad aparte de transform, asi no pelea con el
    translateX que coloca la pastilla ni con el left de la perilla. */
 @keyframes pvPillSquash{
-  0%{scale:1 1}35%{scale:1.07 .93}70%{scale:.99 1.01}100%{scale:1 1}}
+  0%{scale:1 1}35%{scale:1.03 .97}70%{scale:.995 1.005}100%{scale:1 1}}
 @keyframes pvKnobSquash{
   0%{scale:1 1}35%{scale:1.28 .88}70%{scale:.96 1.04}100%{scale:1 1}}
 body .pv-seg .pv-seg-pill.pv-squash,
@@ -7634,7 +7656,7 @@ body .confirm-backdrop:not([hidden])>.confirm-card,
 body .confirm-backdrop:not([hidden])>.pv-confirm-card{animation:pvPop95 .22s cubic-bezier(.22,1,.36,1)}
 /* 8) curvas: la bolita/pastilla sube un pelito a mitad de camino
    (translate es aparte de transform, no pelea con su colocación) */
-@keyframes pvArcMove{0%{translate:0 0}45%{translate:0 -2px}100%{translate:0 0}}
+@keyframes pvArcMove{0%{translate:0 0}45%{translate:0 -1px}100%{translate:0 0}}
 body .pv-seg .pv-seg-pill.pv-squash,body .bottom-nav .nav-pill.pv-squash{
  animation:pvPillSquash .3s cubic-bezier(.22,1,.36,1),pvArcMove .3s cubic-bezier(.45,0,.25,1)}
 /* 9) nada lineal: perilla de interruptores con acelera/desacelera */
