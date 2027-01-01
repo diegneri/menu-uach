@@ -7828,8 +7828,10 @@ document.addEventListener('DOMContentLoaded',function(){
   LOGO_WA=d.LOGO_WA||''; LOGO_OUTLOOK=d.LOGO_OUTLOOK||''; LOGO_GMAIL=d.LOGO_GMAIL||'';
   LOGO_PHONE=d.LOGO_PHONE||''; LOGO_MSG=d.LOGO_MSG||'';
   var qr=document.querySelector('.qr-box img'); if(qr&&QR_IMG) qr.src=QR_IMG;
-  var gi=document.querySelector('#home-iphone .guide-img'); if(gi&&GUIDE_IMG_IPHONE) gi.src=GUIDE_IMG_IPHONE;
-  var ga=document.querySelector('#home-android .guide-img'); if(ga&&GUIDE_IMG_ANDROID) ga.src=GUIDE_IMG_ANDROID;
+  /* NO tocar las imagenes de la guia: las elegidas por Diego ya viven
+     inline en #home-iphone/#home-android (ultima iteracion, con sus
+     captions) y la sugerencia clona ese panel. Sobrescribirlas aqui
+     con las GUIDE_IMG diferidas se las llevaba. */
   var vh=document.getElementById('viewHorario');
   if(vh&&!vh.hidden&&typeof renderHorario==='function') renderHorario();
 });
