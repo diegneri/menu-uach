@@ -810,7 +810,7 @@ function render(){
   const showJump = store.get('menu-del-dia-jump-bar','1') === '1';
   $('jumpBar').style.display = showJump ? 'flex' : 'none';
   $('shareMenuBtn').style.display = m ? 'inline-flex' : 'none';
-  const cur = nowMeal();
+  const cur = nowMeal() || ['desayuno','comida','cena'].find(k=>m[k]);
   ['desayuno','comida','cena'].forEach(k=>{ $('jb-'+k).classList.toggle('current', k===cur); $('jb-'+k).style.display = m[k] ? '' : 'none'; });
 }
 function setDay(dateStr){ selected = dateStr; render(); }
@@ -1474,7 +1474,10 @@ function openForm(opts){
       formState._subjects = [...(f.value||[])];
       const draw = ()=>{
         rows.innerHTML='';
-        if(!formState._subjects.length) rows.appendChild(el('p','view-sub', f.empty||'Sin materias todavía.'));
+        if(!formState._subjects.length){
+          const _existing = (f.list==='dlProfesores') ? hor.professors.map(p=>p.name) : Object.keys(hor.subjects);
+          rows.appendChild(el('p','view-sub', _existing.length ? 'Elige de la lista de abajo o escribe uno nuevo.' : (f.empty||'Sin materias todavía.')));
+        }
         formState._subjects.forEach((name,i)=>{
           const row = el('div','srow');
           const dot = el('i'); dot.style.background = hor.subjects[name] ? subjectColor(name) : 'var(--border)';
@@ -1512,8 +1515,7 @@ function openForm(opts){
       addInput.addEventListener('focus', drawSug);
       addInput.addEventListener('input', drawSug);
       addInput.addEventListener('blur', ()=>setTimeout(()=>{ sug.style.display='none'; },200));
-      draw();
-      sug.style.display='none';
+      draw(); /* sugerencias visibles desde que abre: las existentes se ofrecen sin tener que tocar el campo */
       box.appendChild(wrap);
       return;
     }
@@ -4220,9 +4222,11 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       }
       if(btns[idx]) btns[idx].click();
       if(bar.id==='jumpBar'){
-        /* Desayuno/Comida/Cena: tocar solo baja a esa comida; el marcado
-           sigue siendo la comida en curso, como estaba */
-        setTimeout(function(){ restore(d.orig); sync(bar); },reduced?0:320);
+        /* Desayuno/Comida/Cena: la comida tocada queda marcada (antes se
+           restauraba el estado anterior y en dias que no eran hoy, o fuera
+           de horario de comida, ninguna quedaba marcada). */
+        preview(idx);
+        setTimeout(function(){ sync(bar); },60);
       }else{
         setTimeout(function(){ sync(bar); },60);
       }
@@ -7834,6 +7838,131 @@ html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 body main{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 body #settingsSheet main,body #viewConfig{padding-bottom:8px}
 </style>
+
+<style id="pvFixesV64Style">
+/* Calendario mensual del menu: el titulo del mes siguiente no se encima
+   con el circulo del ultimo dia del mes anterior. */
+body #calSheet #calMonths .cal-month{margin:24px 0 10px}
+body #calSheet #calMonths .cal-month:first-child{margin-top:14px}
+body #calSheet #calMonths .cal-grid{margin-bottom:4px}
+/* Aviso breve de compartir (copiado / no se pudo), siempre visible. */
+#pvShareToast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:1300;max-width:min(92vw,420px);padding:12px 18px;border-radius:999px;background:var(--text);color:var(--bg);font-family:inherit;font-size:14px;font-weight:600;text-align:center;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+#pvShareToast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#pvShareToast{transition:none}}
+</style>
+<script id="pvFixesV64">
+(function(){
+  "use strict";
+  /* ===== 1) Compartir siempre responde =====
+     Antes: si navigator.share existia pero fallaba (escritorio) o el
+     portapapeles era rechazado, el catch era silencioso y el boton
+     parecia muerto. Ahora: compartir nativo; si falla (no cancelacion),
+     copiar con respaldo y aviso visible siempre. */
+  var toast=null, toastTimer=0;
+  function showToast(msg){
+    if(!toast){
+      toast=document.createElement('div');
+      toast.id='pvShareToast'; toast.setAttribute('role','status');
+      toast.setAttribute('aria-live','polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent=msg;
+    requestAnimationFrame(function(){ toast.classList.add('show'); });
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toast.classList.remove('show'); },2400);
+  }
+  function copyText(text){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){return true;},function(){return legacyCopy(text);});
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      ta.setSelectionRange(0,text.length);
+      var ok=document.execCommand('copy');
+      ta.remove(); return ok;
+    }catch(e){ return false; }
+  }
+  function shareOrCopy(data, copyPayload, copiedMsg){
+    function fallback(){
+      return copyText(copyPayload).then(function(ok){
+        showToast(ok?copiedMsg:'No se pudo compartir desde aquí. Copia el enlace de la barra del navegador.');
+      });
+    }
+    if(navigator.share){
+      var can=true;
+      try{ if(navigator.canShare) can=navigator.canShare(data); }catch(e){ can=false; }
+      if(can){
+        return navigator.share(data).then(function(){},function(e){
+          if(e&&e.name==='AbortError') return; /* cancelo en la ventana nativa: ya hubo respuesta visible */
+          return fallback();
+        });
+      }
+    }
+    return fallback();
+  }
+  var PAGE={title:'Menú UACh',text:'Menú del día, mi horario y calendario escolar de Chapingo',url:'https://diegneri.github.io/menu-uach/'};
+  function bindPageShare(btn){
+    if(!btn||btn._pvShareFixed) return; btn._pvShareFixed=true;
+    btn.onclick=function(){ shareOrCopy(PAGE,PAGE.url,'Enlace copiado'); };
+  }
+  document.querySelectorAll('.share-strip button').forEach(function(b){ bindPageShare(b); });
+  bindPageShare(document.getElementById('sharePageBtn'));
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.trim()==='Compartir la página') bindPageShare(b);
+  });
+  var shareMenu=document.getElementById('shareMenuBtn');
+  if(shareMenu&&!shareMenu._pvShareFixed){
+    shareMenu._pvShareFixed=true;
+    shareMenu.onclick=function(){
+      var t=(typeof menuText==='function')?menuText():null;
+      if(!t){ showToast('Este día no tiene menú para compartir.'); return; }
+      shareOrCopy({title:'Menú del día — UACh',text:t},t,'Menú copiado; pégalo donde quieras compartirlo.');
+    };
+  }
+  /* Franjas creadas despues (Horario/Calendario se dibujan al entrar) */
+  new MutationObserver(function(){
+    document.querySelectorAll('.share-strip button').forEach(function(b){ bindPageShare(b); });
+  }).observe(document.body,{childList:true,subtree:true});
+
+  /* ===== 2) Pastilla Desayuno/Comida/Cena sigue la comida en vista ===== */
+  var jumpBar=document.getElementById('jumpBar');
+  if(jumpBar){
+    var spyRaf=0;
+    function markMeal(key){
+      jumpBar.querySelectorAll(':scope > button').forEach(function(b){
+        b.classList.toggle('current', b.id==='jb-'+key);
+      });
+    }
+    jumpBar.querySelectorAll(':scope > button[data-target]').forEach(function(b){
+      b.addEventListener('click',function(){ markMeal(b.id.replace('jb-','')); });
+    });
+    function spy(){
+      spyRaf=0;
+      var view=document.getElementById('viewMenu');
+      if(!view||view.hidden||jumpBar.style.display==='none') return;
+      var line=jumpBar.getBoundingClientRect().bottom+24;
+      var best=null,bestTop=-Infinity;
+      ['desayuno','comida','cena'].forEach(function(k){
+        var sec=document.getElementById('sec-'+k);
+        var btn=document.getElementById('jb-'+k);
+        if(!sec||!btn||btn.style.display==='none') return;
+        var top=sec.getBoundingClientRect().top;
+        if(top<=line&&top>bestTop){ bestTop=top; best=k; }
+      });
+      if(best) markMeal(best);
+    }
+    window.addEventListener('scroll',function(){
+      if(!spyRaf) spyRaf=requestAnimationFrame(spy);
+    },{passive:true});
+  }
+})();
+</script>
 </body>
 
 </html>
