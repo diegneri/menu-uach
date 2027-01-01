@@ -4083,7 +4083,12 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
     }
     if(bar.id==='jumpBar') pill.dataset.meal=mealOf(btns[idx]);
   }
-  var syncAllRaf=0; function syncAll(){ if(syncAllRaf) return; syncAllRaf=requestAnimationFrame(function(){ syncAllRaf=0; document.querySelectorAll('.pv-seg').forEach(sync); }); }
+  /* Doble rAF: si una barra nace oculta (vista/modal), su pastilla se
+     coloca sin transicion al hacerse visible y el navegador la PINTA
+     antes de cualquier toque; despues ya nunca se resetea, asi el
+     primer toque solo cambia transform/width con la transicion
+     original .28s cubic-bezier(.22,1.12,.36,1). */
+  var syncAllRaf=0; function syncAll(){ if(syncAllRaf) return; syncAllRaf=requestAnimationFrame(function(){ requestAnimationFrame(function(){ syncAllRaf=0; document.querySelectorAll('.pv-seg').forEach(sync); }); }); }
 
   function init(bar){
     if(!bar||bar._pvSeg) return;
@@ -4096,25 +4101,18 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
        innerHTML='' en cada toque), regresa LA MISMA pastilla con su posicion
        anterior: asi se desliza desde donde estaba, como en Horario/Tareas/
        Clases, en vez de nacer otra en cero y brincar. */
+    /* Solo reinsertar LA MISMA pastilla si un redibujo la quito, y
+       recolocar en el siguiente cuadro (syncAll, doble rAF). Nada de
+       sync() inmediato aqui: corria en microtarea justo despues del
+       click del toque y, si la pastilla venia sin colocar, la ponia
+       sin transicion ya en el destino: en el iPhone no se veia
+       ninguna animacion en dias/Ajustes/Vista al abrir. Sin
+       IntersectionObserver: resetear _pvPlaced al salir de vista era
+       lo que dejaba la pastilla sin posicion pintada al tocar. */
     new MutationObserver(function(){
       if(!bar.contains(pill)) bar.insertBefore(pill,bar.firstChild);
-      sync(bar);
-    }).observe(bar,{childList:true,attributes:true,attributeFilter:['class','style']});
-    if(window.IntersectionObserver){
-      new IntersectionObserver(function(entries){
-        entries.forEach(function(en){
-          var pill=bar.querySelector(':scope > .pv-seg-pill');
-          if(!en.isIntersecting){
-            /* oculta: la proxima vez que se vea, la pastilla se coloca
-               sin transicion sobre el elegido (posicion inicial valida),
-               para que el PRIMER toque ya deslice con rebote */
-            if(pill){ pill._pvPlaced=false; pill.style.opacity='0'; }
-          }else{
-            sync(bar);
-          }
-        });
-      }).observe(bar);
-    }
+      syncAll();
+    }).observe(bar,{childList:true});
 
     var drag=null, suppressClickUntil=0, raf=0, pillX=0, targetX=0;
     function idxAt(x){
@@ -4167,7 +4165,11 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       if(_tb&&_tb.disabled) return;
       var btns=buttons(bar);
       if(btns.length<2) return;
-      sync(bar);
+      /* Solo si nunca se coloco: se pone sobre el elegido ACTUAL,
+         antes de que el toque cambie el destino. Si ya tiene
+         posicion pintada no se toca nada aqui. */
+      var _p0=bar.querySelector(':scope > .pv-seg-pill');
+      if(_p0&&!_p0._pvPlaced) sync(bar);
       drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false,
         tapIdx:idxAt(e.clientX),nearest:idxAt(e.clientX),
         from:selectedIdx(bar,btns),
@@ -4238,14 +4240,12 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       }
       if(!btns[idx]||btns[idx].disabled){ restore(d.orig); sync(bar); return; }
       btns[idx].click();
-      if(bar.id==='jumpBar'){
-        preview(idx);
-        sync(bar);
-      }else{
-        /* Animacion original de Horario/Tareas/Clases, tal cual:
-           sync a los 60ms del toque, como en el respaldo pre-v63. */
-        setTimeout(function(){ sync(bar); },60);
-      }
+      if(bar.id==='jumpBar') preview(idx);
+      /* Sync inmediato, en el mismo cuadro del click: la pastilla ya
+         tiene posicion pintada valida y solo cambia transform/width
+         con la transicion original. El sync tardio a 60ms llegaba
+         cuando otro observer ya habia recolocado sin transicion. */
+      sync(bar);
     }
     bar.addEventListener('pointerup',function(e){ end(e,false); });
     bar.addEventListener('pointercancel',function(e){ end(e,true); });
