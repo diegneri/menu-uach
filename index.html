@@ -259,8 +259,8 @@ html[data-theme="dark"].sk-anim #pvMenuSkeleton .sk::after{background:linear-gra
   }
   .class-card{position:relative;display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--accent);border-radius:20px;padding:14px 56px 14px 16px;margin-bottom:10px;font-family:inherit;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .edit-btn{position:absolute;top:12px;right:12px;height:38px;width:38px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-  .class-card .c-time{display:inline-flex;align-items:center;font-size:18px;font-weight:800;color:var(--accent);letter-spacing:0;line-height:1.25}
-  .class-card .c-subj{font-size:17px;font-weight:700;line-height:1.3;margin-top:8px;overflow-wrap:anywhere}
+  .class-card .c-time{font-size:13px;font-weight:700;color:var(--dim);letter-spacing:.02em}
+  .class-card .c-subj{font-size:17px;font-weight:700;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
   .class-card .c-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
   .class-card .c-type{font-size:13px;color:var(--dim);line-height:1.5}
   .class-card .c-tag{font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px}
@@ -1711,16 +1711,13 @@ function classCard(c){
     card.style.borderColor = subjectColor(c.subject);
     card.style.borderLeftWidth = '8px';
   }
-  const timeRow = el('div','c-meta');
-  timeRow.style.marginTop = '0';
-  timeRow.appendChild(el('span','c-time', fmtHora(c.start) + ' – ' + fmtHora(c.end) + ' hrs'));
+  const timeLine = el('div','c-time', fmtHora(c.start) + ' – ' + fmtHora(c.end) + ' hrs');
   if(enCurso){
     const tag = el('span','en-curso','En curso');
     tag.style.background = subjectColor(c.subject);
-    tag.style.marginLeft = '0';
-    timeRow.appendChild(tag);
+    timeLine.appendChild(tag);
   }
-  card.appendChild(timeRow);
+  card.appendChild(timeLine);
   card.appendChild(el('div','c-subj', c.subject));
   if(c.room || c.type){
     const meta = el('div','c-meta');
