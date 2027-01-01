@@ -2300,7 +2300,7 @@ function setGroup(tab, title, nodes){
       b.classList.toggle('active', store.get('menu-start-view','menu')===val);
       b.onclick = ()=>{
         store.set('menu-start-view', val);
-        [...seg.children].forEach(x=>x.classList.toggle('active', x===b));
+        [...seg.querySelectorAll(':scope > button')].forEach(x=>x.classList.toggle('active', x===b));
       };
       seg.appendChild(b);
     });
@@ -4100,7 +4100,19 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
       sync(bar);
     }).observe(bar,{childList:true,attributes:true,attributeFilter:['class','style']});
     if(window.IntersectionObserver){
-      new IntersectionObserver(function(){ sync(bar); }).observe(bar);
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          var pill=bar.querySelector(':scope > .pv-seg-pill');
+          if(!en.isIntersecting){
+            /* oculta: la proxima vez que se vea, la pastilla se coloca
+               sin transicion sobre el elegido (posicion inicial valida),
+               para que el PRIMER toque ya deslice con rebote */
+            if(pill){ pill._pvPlaced=false; pill.style.opacity='0'; }
+          }else{
+            sync(bar);
+          }
+        });
+      }).observe(bar);
     }
 
     var drag=null, suppressClickUntil=0, raf=0, pillX=0, targetX=0;
@@ -4221,15 +4233,11 @@ html[data-theme="dark"] body .pv-seg:not(.jump) .pv-seg-pill{background:#333E35;
         }
       }
       if(btns[idx]) btns[idx].click();
-      if(bar.id==='jumpBar'){
-        /* Desayuno/Comida/Cena: la comida tocada queda marcada (antes se
-           restauraba el estado anterior y en dias que no eran hoy, o fuera
-           de horario de comida, ninguna quedaba marcada). */
-        preview(idx);
-        setTimeout(function(){ sync(bar); },60);
-      }else{
-        setTimeout(function(){ sync(bar); },60);
-      }
+      if(bar.id==='jumpBar') preview(idx);
+      /* Una sola fuente de animacion: la transicion CSS de la pastilla.
+         sync inmediato en el mismo cuadro del toque (antes a los 60ms,
+         y encima FLIP WAAPI + squash: doble rebote / sin rebote). */
+      sync(bar);
     }
     bar.addEventListener('pointerup',function(e){ end(e,false); });
     bar.addEventListener('pointercancel',function(e){ end(e,true); });
@@ -7509,8 +7517,7 @@ body .pv-seg>button{transition:color .18s ease 40ms,font-weight .18s ease 40ms}
        apagar Animaciones animOn() ya era false y no corria. */
     if(t.closest(".switch")) return;
     /* barras segmentadas + barra inferior */
-    var segBtn=t.closest(".pv-seg>button");
-    if(segBtn) squash(pillOf(segBtn.closest(".pv-seg")));
+    /* pastillas segmentadas: sin squash, solo su transicion con rebote */
     var navBtn=t.closest(".bottom-nav button");
     if(navBtn){
       squash(pillOf(navBtn.closest(".bottom-nav")));
@@ -7551,7 +7558,7 @@ body .pv-seg>button{transition:color .18s ease 40ms,font-weight .18s ease 40ms}
   /* arrastre en barras: al soltar, la pastilla se asienta estirandose */
   document.addEventListener("pointerup",function(e){
     if(!e.target.closest) return;
-    var bar=e.target.closest(".pv-seg,.bottom-nav");
+    var bar=e.target.closest(".bottom-nav");
     if(bar) setTimeout(function(){ squash(pillOf(bar)); },30);
   },{passive:true});
 
@@ -7930,37 +7937,6 @@ body #calSheet #calMonths .cal-grid{margin-bottom:4px}
     document.querySelectorAll('.share-strip button').forEach(function(b){ bindPageShare(b); });
   }).observe(document.body,{childList:true,subtree:true});
 
-  /* ===== 2) Pastilla Desayuno/Comida/Cena sigue la comida en vista ===== */
-  var jumpBar=document.getElementById('jumpBar');
-  if(jumpBar){
-    var spyRaf=0;
-    function markMeal(key){
-      jumpBar.querySelectorAll(':scope > button').forEach(function(b){
-        b.classList.toggle('current', b.id==='jb-'+key);
-      });
-    }
-    jumpBar.querySelectorAll(':scope > button[data-target]').forEach(function(b){
-      b.addEventListener('click',function(){ markMeal(b.id.replace('jb-','')); });
-    });
-    function spy(){
-      spyRaf=0;
-      var view=document.getElementById('viewMenu');
-      if(!view||view.hidden||jumpBar.style.display==='none') return;
-      var line=jumpBar.getBoundingClientRect().bottom+24;
-      var best=null,bestTop=-Infinity;
-      ['desayuno','comida','cena'].forEach(function(k){
-        var sec=document.getElementById('sec-'+k);
-        var btn=document.getElementById('jb-'+k);
-        if(!sec||!btn||btn.style.display==='none') return;
-        var top=sec.getBoundingClientRect().top;
-        if(top<=line&&top>bestTop){ bestTop=top; best=k; }
-      });
-      if(best) markMeal(best);
-    }
-    window.addEventListener('scroll',function(){
-      if(!spyRaf) spyRaf=requestAnimationFrame(spy);
-    },{passive:true});
-  }
 })();
 </script>
 
@@ -8006,100 +7982,78 @@ body #dayTabs.pv-seg:has(>button.today-tab.active) .pv-seg-pill{box-shadow:inset
   },true);
   restoreContactIcons();
 
-  /* ===== 1+2) Pastilla con rebote desde el PRIMER toque =====
-     Causa: en barras dentro de vistas/ventanas ocultas (dias,
-     Ajustes/Apariencia/Fuentes, Vista al abrir) la pastilla no tenia
-     posicion previa valida al primer toque y la transicion CSS no
-     corria; recien al segundo toque ya estaba colocada. Ahora el
-     deslizamiento se anima explicitamente (FLIP) desde el boton que
-     estaba elegido antes del toque, igual que Horario/Tareas/Clases:
-     .28s cubic-bezier(.22,1.12,.36,1). */
-  var BARS="#dayTabs,#settingsTabs,#startViewSeg,#jumpBar";
-  var press=null;
-  function xOf(bar,btn){ return btn.offsetLeft-bar.clientLeft; }
-  document.addEventListener("pointerdown",function(e){
-    if(!e.target.closest) return;
-    var bar=e.target.closest(BARS);
-    if(!bar){ press=null; return; }
-    var btns=Array.prototype.slice.call(bar.querySelectorAll(":scope > button"))
-      .filter(function(b){ return b.style.display!=="none"; });
-    var prev=null;
-    btns.forEach(function(b){
-      if(b.classList.contains("active")||b.classList.contains("current")) prev=b;
-    });
-    press={bar:bar,x:e.clientX,y:e.clientY,moved:false,
-           fromX:prev?xOf(bar,prev):null,fromW:prev?prev.offsetWidth:null};
-  },true);
-  document.addEventListener("pointermove",function(e){
-    if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8) press.moved=true;
-  },true);
-  document.addEventListener("click",function(e){
-    if(!e.target.closest||!animOn()) return;
-    var bar=e.target.closest(BARS);
-    if(!bar) return;
-    var pill=bar.querySelector(":scope > .pv-seg-pill");
-    if(!pill) return;
-    var btns=Array.prototype.slice.call(bar.querySelectorAll(":scope > button"))
-      .filter(function(b){ return b.style.display!=="none"; });
-    var target=null;
-    btns.forEach(function(b){
-      if(b.classList.contains("active")||b.classList.contains("current")) target=b;
-    });
-    if(!target||!target.offsetWidth) return;
-    var toX=xOf(bar,target), toW=target.offsetWidth;
-    var fromX=(press&&press.bar===bar&&press.fromX!==null&&!press.moved)?press.fromX:null;
-    var fromW=(press&&press.bar===bar&&press.fromW)?press.fromW:toW;
-    press=null;
-    if(fromX===null||Math.abs(fromX-toX)<1) return;
-    /* estado final sin transicion CSS (la pone el sync de siempre a
-       los 60ms con el mismo valor, sin pelear) y deslizamiento WAAPI */
-    pill.style.transition="none";
-    pill.style.opacity="1";
-    pill.style.width=toW+"px";
-    pill.style.transform="translateX("+toX+"px)";
-    if(bar.id==="jumpBar") pill.dataset.meal=target.id.replace("jb-","");
-    var anim=pill.animate([
-      {transform:"translateX("+fromX+"px)",width:fromW+"px"},
-      {transform:"translateX("+toX+"px)",width:toW+"px"}
-    ],{duration:280,easing:"cubic-bezier(.22,1.12,.36,1)"});
-    var done=function(){ pill.style.transition=""; };
-    anim.onfinish=done; anim.oncancel=done;
-    setTimeout(done,400);
-  });
-
-  /* ===== 1) Salto a comida limpio =====
-     Causa: durante el scroll suave el scroll-spy marcaba cada comida
-     que pasaba y la pastilla iba y venia (doble pastilla/fantasma en
-     el video de Diego). Al tocar una comida se bloquea el spy hasta
-     que el desplazamiento termina; al bajar a mano sigue normal. */
+})();
+</script>
+<style id="pvFixesV66Style">
+/* v66: en Desayuno/Comida/Cena solo la pastilla marca la comida;
+   los botones sin borde propio (se veia doble borde/pastilla). */
+body #jumpBar.pv-seg>button{border:none !important;box-shadow:none !important}
+</style>
+<script id="pvFixesV66">
+(function(){
+  "use strict";
+  /* Unico scroll-spy de comidas, con bloqueo real durante el salto:
+     al tocar una comida el spy NO corre hasta que el desplazamiento
+     termina (antes el spy con rAF re-marcaba la comida anterior en
+     cada cuadro y la pastilla iba un paso atras, con color de otra
+     comida). Tocar una comida solo desplaza el scroll y desliza la
+     pastilla una vez: sin re-render, sin cascada, sin FLIP. */
   var jumpBar=document.getElementById("jumpBar");
-  if(jumpBar){
-    var lockKey=null,lockTimer=0;
-    function mark(key){
-      jumpBar.querySelectorAll(":scope > button").forEach(function(b){
-        b.classList.toggle("current",b.id==="jb-"+key);
-      });
-      var pill=jumpBar.querySelector(":scope > .pv-seg-pill");
-      if(pill) pill.dataset.meal=key;
-    }
-    jumpBar.addEventListener("click",function(e){
-      var b=e.target.closest?e.target.closest("button[data-target]"):null;
-      if(!b) return;
-      lockKey=b.id.replace("jb-","");
-      mark(lockKey);
-      clearTimeout(lockTimer);
-      lockTimer=setTimeout(function(){ lockKey=null; },1200);
-    },true);
-    /* corre despues del spy de v64 y re-marca la comida tocada */
-    window.addEventListener("scroll",function(){
-      if(!lockKey) return;
-      mark(lockKey);
-      clearTimeout(lockTimer);
-      lockTimer=setTimeout(function(){ lockKey=null; },350);
+  if(!jumpBar) return;
+  var locked=false, lockTimer=0, spyRaf=0;
+  function unlock(){ locked=false; }
+  jumpBar.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest("button[data-target]"):null;
+    if(!b||b.disabled) return;
+    locked=true;
+    clearTimeout(lockTimer);
+    lockTimer=setTimeout(unlock,1000);
+  },true);
+  if("onscrollend" in window)
+    window.addEventListener("scrollend",function(){
+      clearTimeout(lockTimer); lockTimer=setTimeout(unlock,80);
     },{passive:true});
-    window.addEventListener("touchstart",function(){ lockKey=null; },{passive:true});
-    window.addEventListener("wheel",function(){ lockKey=null; },{passive:true});
+  ["touchstart","wheel"].forEach(function(ev){
+    window.addEventListener(ev,function(){
+      if(locked){ clearTimeout(lockTimer); unlock(); }
+    },{passive:true});
+  });
+  function spy(){
+    spyRaf=0;
+    if(locked) return;
+    var view=document.getElementById("viewMenu");
+    if(!view||view.hidden||jumpBar.style.display==="none") return;
+    var line=jumpBar.getBoundingClientRect().bottom+24;
+    var best=null,bestTop=-Infinity;
+    ["desayuno","comida","cena"].forEach(function(k){
+      var sec=document.getElementById("sec-"+k);
+      var btn=document.getElementById("jb-"+k);
+      if(!sec||!btn||btn.disabled) return;
+      var top=sec.getBoundingClientRect().top;
+      if(top<=line&&top>bestTop){ bestTop=top; best=k; }
+    });
+    if(!best) return;
+    var changed=false;
+    jumpBar.querySelectorAll(":scope > button").forEach(function(b){
+      var on=b.id==="jb-"+best;
+      if(b.classList.contains("current")!==on){ b.classList.toggle("current",on); changed=true; }
+    });
+    if(changed){
+      var pill=jumpBar.querySelector(":scope > .pv-seg-pill");
+      var btn=document.getElementById("jb-"+best);
+      if(pill&&btn){
+        pill.dataset.meal=best;
+        /* misma colocacion que el sync base: la unica transicion CSS
+           de la pastilla hace el deslizamiento con rebote */
+        pill.style.opacity="1";
+        pill.style.width=btn.offsetWidth+"px";
+        pill.style.transform="translateX("+(btn.offsetLeft-jumpBar.clientLeft)+"px)";
+      }
+    }
   }
+  window.addEventListener("scroll",function(){
+    if(!spyRaf) spyRaf=requestAnimationFrame(spy);
+  },{passive:true});
 })();
 </script>
 </body>
